@@ -90,6 +90,16 @@ don't pick a winner between them.
 
 ## Promotion: what happens when a variant wins
 
+> **⚠ Superseded 2026-09-07 — see `DIARY.md`, "Downstream verdict".** The 0.28 target below was
+> set against an ECAPA baseline of 0.133; that baseline is now **0.0624** (2 s → 5 s clips), and
+> a shuffle control showed FiLM cannot use the fingerprint's identity content at all. Fusion
+> arithmetic at rho = 0.22 bounds a perfect promotion's payoff at **+0.0023 EER, below this
+> loop's own 0.0031 noise floor.** The promotion test is still worth running to put the transfer
+> number on record, but it can no longer change the outcome, and steps 3-4 below (cell 15 fusion,
+> then a FiLM run) should **not** follow from a positive Part B — §11 tested that directly and it
+> came back null. The fingerprint EER that would actually pay is **~0.20**, not 0.28.
+
+
 The sweep is a **cheap proxy**, not the goal. A winner must survive the real test:
 
 1. Regenerate **one full shard** with the winning settings (`prepare_fingerprints.ipynb`,

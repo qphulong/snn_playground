@@ -1,8 +1,20 @@
 # ECAPA + SNN FiLM — results report
 
-**Date:** 2026-09-02
+**Date:** 2026-09-02, **superseded in part 2026-09-07 — read §11 first.**
 **Scope:** everything measured in `training/ecapa_film_snn/` to date — two full 80-epoch
 training runs plus four diagnostic experiments run from temporary notebook cells.
+
+> **⚠ Sections 1–9 are the 2 s-clip era and two of their numbers no longer hold.**
+> The 2026-09-06/07 shuffle-control runs at `CLIP_SEC = 5.0` (§11) changed both ends of the
+> comparison:
+> - **ECAPA from audio alone is 0.0624, not 0.133.** Every "vs ECAPA" ratio below is ~2× too
+>   generous to the fingerprint.
+> - **The FiLM delta is not identity information.** A shuffled-fingerprint control ties the real
+>   run exactly (best EER 0.0624 both arms), so §2's 0.0014 was parameter count / noise, as §2
+>   itself suspected.
+>
+> The diagnostics in §3–§5 (what is *in* the fingerprint) are unaffected — they never involved
+> ECAPA. §2's and §6's conclusions about *fusion* are superseded by §11.
 
 ---
 
@@ -348,15 +360,26 @@ a real gain.
 
 ## 10. How to reproduce
 
-The five diagnostic cells are **temporary** and live at the end of `ecapa_film_snn.ipynb`.
-Delete them when done — nothing else in the notebook reads anything they define.
+The diagnostic cells have been **moved out of `ecapa_film_snn.ipynb` into `temp.py`**, which is
+an archive, not an importable module: each block still reads the notebook's globals, so to run
+one, paste it back after the cells listed below and execute it there. Nothing in the training
+pipeline reads anything they define, which is why they could be lifted out cleanly.
 
-| cell | experiment | prerequisites | runtime |
+| was cell | experiment | prerequisites | runtime |
 |---|---|---|---|
 | 12 | Exp. 2 — L1 retrieval on raw fingerprints | cells 1, 2, 3 | ~1 min |
 | 13 | Exp. 3 — variance / PCA / Fisher diagnostic | cells 1, 2, 3 | ~2 min |
 | 14 | Exp. 4 — energy removal + supervised probe | cells 1, 2, 3 | ~5 min |
 | 15 | Exp. 5 — score fusion with saved ECAPA | cells 1, 2, 3, 4, 14 | ~5 min |
+
+They read the fingerprint memmaps directly rather than through `FingerprintBank.batch()`, so the
+`FP_SHUFFLE` control does not reach them — they always measure real fingerprints.
+
+**Exp. 5 is stale as written.** It decodes its own eval clips at `-t CLIP_SEC` and scores them
+with `best_ecapa_C1024_nofilm.pt`, a checkpoint trained at `CLIP_SEC = 2.0`. The notebook now
+uses 5.0, so that checkpoint would be fed 5 s audio and the `w = 0` baseline of EER 0.1353 will
+not reproduce. Re-running it needs either a 5 s-trained checkpoint or a local
+`_r4_cap = int(2.0 * SR)` override.
 
 None of them need the ~90-minute corpus audio decode. Cell 15 decodes only the 5000 evaluation
 clips it needs (~3 min) and requires `best_ecapa_C1024_nofilm.pt` to be present in `CKPT_DIR`.
@@ -364,3 +387,122 @@ clips it needs (~3 min) and requires `best_ecapa_C1024_nofilm.pt` to be present 
 Full training runs (Experiment 1): set `USE_FILM` / `FINGERPRINT_PARTS` in the CONFIG cell and
 run everything. `TAG` encodes the active configuration so checkpoints from different ablations
 never collide.
+
+
+---
+
+## 11. Experiment 6 — the shuffle control. The fingerprint's identity content does nothing.
+
+**Date:** 2026-09-06 → 2026-09-07. Two complete runs at `CLIP_SEC = 5.0`, `EPOCHS = 20`,
+`USE_FILM = True` with all four components. Corpus unchanged (150480 train / 6112 spk,
+22496 eval).
+
+### The control
+
+Every previous test asked "does adding the fingerprint help?" and got ~1%. That leaves the
+question of *why* it is 1% and not 0%: extra parameters, per-clip noise injection, or a small
+amount of real identity information. `FP_SHUFFLE` separates them. Each clip is served a random
+**other** clip's **real** fingerprint. The distribution FiLM sees is bit-identical to a real run;
+only the clip↔fingerprint pairing is destroyed. Parameter count, input statistics and gradient
+scale are all held constant. Independent permutations for train and eval, so there is no
+train/eval mismatch to confound it.
+
+Critically, **a permutation is a bijection**: shuffled fingerprints are just as unique-per-clip
+as real ones. Both arms have exactly the same opportunity to memorise a clip by its fingerprint.
+The only thing removed is the correspondence to the audio.
+
+### Result
+
+| epoch | real EER | shuffled EER | Δ (shuf − real) |
+|---|---|---|---|
+| e00 | 0.1346 | 0.1324 | −0.0022 |
+| e01 | 0.0897 | 0.0909 | +0.0012 |
+| e02 | 0.0784 | 0.0798 | +0.0014 |
+| e03 | 0.0712 | 0.0715 | +0.0003 |
+| e04 | 0.0663 | 0.0656 | −0.0007 |
+| e05 | 0.0641 | 0.0636 | −0.0005 |
+| e06 | 0.0625 | **0.0624** | −0.0001 |
+| e07 | **0.0624** | 0.0626 | +0.0002 |
+| e08 | 0.0634 | 0.0631 | −0.0003 |
+| e09 | 0.0628 | 0.0636 | +0.0008 |
+| e10 | 0.0657 | 0.0655 | −0.0002 |
+| e11 | 0.0676 | 0.0675 | −0.0001 |
+| e12 | 0.0718 | 0.0717 | −0.0001 |
+| e13 | 0.0715 | 0.0716 | +0.0001 |
+| e14 | 0.0747 | 0.0733 | −0.0014 |
+| e15 | 0.0748 | 0.0738 | −0.0010 |
+| e16 | 0.0775 | 0.0769 | −0.0006 |
+
+(The real arm was cut during e17 and the shuffled arm during e18; both were 10 epochs past peak,
+so nothing is lost.)
+
+- **Best EER is an exact tie: 0.0624.** Real at e07, shuffled at e06.
+- **Mean Δ = −0.00019**, mean |Δ| = 0.00066, sd 0.00086 — an order of magnitude below the ~0.003
+  noise floor established by the sweep's replicates.
+- Shuffled wins **11 of 17** epochs, and is ahead on the secondary metrics at the joint peak
+  (e06–e08 R@1 0.828 / mAP 0.495 vs real's 0.823 / 0.486).
+- Real fingerprints give a marginally **higher** train loss all the way down (e12: 0.4577 vs
+  0.4376) with no generalisation payoff.
+
+### What it settles
+
+1. **The FiLM gain is not identity information.** §2's 0.0014 was parameter count and per-clip
+   noise, exactly as §2 suspected. Serving a clip somebody else's fingerprint costs nothing.
+2. **§2's overfitting caveat is dead.** The 2 s runs' apparent FiLM edge appeared only from e09,
+   inside the collapse, and it was argued that regime had not been reached at 5 s. It has now —
+   e08 through e16 — and there the **shuffled** arm is consistently ahead (mean Δ = −0.00031).
+   No late divergence, and the sign points away from the hypothesis.
+3. **The memorisation-key hypothesis is controlled for**, by the bijection argument above. It
+   cannot explain the tie.
+4. **This is a stronger negative than §6's fusion result**, because it removes the last "maybe
+   the fusion mechanism was wrong" defence. FiLM was given real, correctly-paired, unshuffled
+   fingerprints for 17 epochs and could not tell them from a permutation of themselves.
+
+### What it does not settle
+
+**There is no `USE_FILM = False` arm at 5 s.** Shuffled == real rules out identity information,
+but does not separate "the extra 1.2M parameters do nothing either" from "they provide a small
+regularisation that both arms get equally". Answering that needs the third arm; the 0.1328
+no-FiLM checkpoint is from the 2 s era and is not comparable. **This is the one remaining
+control, and it is the one that makes the negative result complete** — three arms
+(no-FiLM / shuffled-FiLM / real-FiLM) is the publishable form.
+
+### Two numbers that change everywhere else
+
+- **ECAPA from audio alone is 0.0624**, not 0.133. The 2 s → 5 s change roughly halved it. Every
+  ratio in §1–§6 comparing the fingerprint to the audio is ~2× too generous. The ladder's last
+  rung is wrong:
+
+  ```
+  chance                          0.500
+  raw unsupervised (best)         0.403
+  energy directions removed       0.373
+  learned readout (unseen spk)    0.345
+  ECAPA from audio alone          0.0624   (was 0.133)
+  ```
+
+  The fingerprint is now ~5.5× worse than the audio, not 2.6×.
+- **The 0.28 promotion target in `../fingerprint_sweep/PROTOCOL.md` was set against 0.133** and
+  no longer means what it was chosen to mean. Against 0.0624 a fingerprint at 0.28 is still 4.5×
+  worse than the audio — around where 0.345 stood when the fusion was judged not worth it.
+
+### Consequence for the sweep
+
+`../fingerprint_sweep/` closed after six rounds at EER 0.3330 (−17.6% from 0.4042), short of the
+−19% its gate required. Its promotion test — regenerate one shard at the champion config, run
+cell 14 Part B — has still never been run. §11 does not make that test wrong, but it removes most
+of its point: even a successful promotion would be feeding a stronger version of a signal that
+the decisive control just showed ECAPA does not use at all.
+
+### Recommended next steps, replacing §9
+
+1. **Run the `USE_FILM = False` arm at `CLIP_SEC = 5.0`, `EPOCHS = 10`.** ~6 h. It is the only
+   missing control and it completes the three-arm negative result.
+2. **Cut `EPOCHS` to 10.** Both arms peak at e06–e07 and decay monotonically after; epochs 8–20
+   are wasted in every future run.
+3. **Do not run the sweep's promotion test** unless the direction is being revived for a reason
+   §11 does not cover. Say so explicitly in `../fingerprint_sweep/DIARY.md` rather than leaving
+   it as an open action item.
+4. If the direction is to continue at all, the question is no longer "how do we fuse it" or even
+   "how do we make it stronger" — it is **what the fingerprint would have to become** for a
+   0.0624 system to want it. That is a design question, not a tuning one.

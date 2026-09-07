@@ -850,6 +850,107 @@ If Part B lands near 0.28, cell 15 fusion and a short FiLM run follow. If it lan
 i.e. the sweep's −17.6% did not transfer to a learned readout — then the sweep was measuring
 something the downstream model does not use, and that is the answer.
 
+## Downstream verdict — the shuffle control closes the direction the sweep was serving (2026-09-07)
+
+Not a sweep round. This records what happened in `../ecapa_film_snn/` after the loop closed,
+because it changes what the sweep's remaining action item is worth. Full write-up:
+`../ecapa_film_snn/RESULTS.md` §11.
+
+### What was run
+
+Two complete ECAPA runs at `CLIP_SEC=5.0`, `EPOCHS=20`, `USE_FILM=True` (all four components) —
+one on real fingerprints, one on the `FP_SHUFFLE` control, where each clip is served a random
+**other** clip's **real** fingerprint. Same distribution, same parameter count, same gradient
+scale; only the clip↔fingerprint pairing is destroyed.
+
+| | real | shuffled |
+|---|---|---|
+| best EER | **0.0624** @ e07 | **0.0624** @ e06 |
+| mean Δ (shuf − real) over 17 epochs | | **−0.00019** |
+| mean abs Δ | | 0.00066 (sd 0.00086) |
+| epochs won | 6 / 17 | 11 / 17 |
+| R@1 / mAP at joint peak (e06–e08) | 0.823 / 0.486 | 0.828 / 0.495 |
+
+Every gap is an order of magnitude under the pooled 0.0031 noise floor this loop measured.
+
+**A permutation is a bijection**, so shuffled fingerprints are just as unique-per-clip as real
+ones — both arms had identical opportunity to memorise a clip by its fingerprint. The only thing
+removed was the correspondence to the audio. FiLM could not tell real fingerprints from a
+permutation of themselves over 17 epochs, including 9 epochs inside the overfitting collapse
+where the 2 s runs' apparent FiLM edge had previously appeared.
+
+### The fusion arithmetic, and what it does to this loop's target
+
+A Gaussian score-fusion model fitted to the measured pair-score correlation (rho = 0.22)
+reproduces every fusion result on record:
+
+| regime | predicted gain | observed |
+|---|---|---|
+| 2 s, score fusion | +0.0023 | +0.0018 |
+| 2 s, FiLM | +0.0022 | +0.0014 |
+| 5 s, shuffle control | +0.0001 | 0.0000 |
+
+Applied forward, against the current ECAPA baseline of **0.0624** (not 0.133 — the 2 s → 5 s
+change roughly halved it):
+
+| fingerprint EER | fused EER | relative gain |
+|---|---|---|
+| 0.345 (today) | 0.0623 | +0.2% |
+| **0.284** (this loop's −17.6%, if it transfers) | 0.0604 | **+3.2%** |
+| 0.28 (**the loop's target**) | 0.0601 | +3.7% |
+| 0.25 | 0.0580 | +7.0% |
+| 0.20 | 0.0529 | +15.2% |
+
+**The 0.28 gate was set against an ECAPA baseline that no longer exists.** Even a perfect
+promotion — the full −17.6% transferring to the learned readout — predicts a fusion gain of
+**+0.0023, below this loop's own 0.0031 noise floor.** The target that would actually pay is
+**~0.20**, i.e. −42% from 0.345, where six rounds of knob-tuning bought −17.6%.
+
+### Consequence for the promotion test
+
+It is still the only measurement that answers "did the sweep's −17.6% transfer to a learned
+readout", and it is cheap (one shard regeneration + cell 14 Part B). **But it can no longer
+change the direction's outcome**, because the fusion arithmetic above bounds its payoff below
+the noise floor before it is run.
+
+**Run it only to put the transfer number on record for the write-up**, and report the fusion
+consequence honestly as "below noise floor" rather than as a win. Do not follow it with cell 15
+fusion or a FiLM run on the strength of a positive Part B alone — §11 already tested that step
+directly and it came back null.
+
+### Corrected summary of the whole direction
+
+Two statements that are easy to get backwards, both worth pinning:
+
+1. **The fingerprint is weak, not redundant.** ECAPA has *not* already seen what it carries —
+   rho = 0.22 means the two systems rank pairs differently, and RESULTS.md §3–§5 (Fisher 3.0–5.7
+   against a null of 0.99) stand untouched by §11, since they never involved ECAPA. The
+   complementarity is real; it fails only on strength (d' 0.80 vs 3.07). This matters because
+   redundancy would close the direction permanently, whereas weakness makes strengthening
+   worthwhile — with a steep payoff curve once past ~0.25.
+2. **"Lucky seed" is the wrong diagnosis, and the two fusion results differ.** The FiLM +0.0014
+   is proven by the shuffle control not to be identity information at all (parameter count /
+   noise injection, plus selection noise from a min over 80 epochs). The score-fusion +0.0018 was
+   probably a *real* effect — the model predicted +0.0023, and the weight curve was clean and
+   unimodal — just negligible, and tuned on the test set. Real but negligible, not luck.
+
+One-line form:
+
+> The SNN fingerprint carries genuine speaker information that ECAPA does not already have
+> (rho = 0.22), but it is far too weak (0.345 vs 0.0624) for that complementarity to pay off. The
+> shuffle control shows the observed FiLM gain was parameter count, not identity. The direction
+> is bottlenecked by fingerprint strength — it needs ~0.20 to matter.
+
+### What this implies for any future sweep
+
+This loop searched hyperparameters and exhausted them (54 variants, six rounds, −17.6%). The
+gap to −42% will not be closed by knobs. The untouched structural fact is that **the fingerprint
+has no time axis** — it is one static vector summarising a whole ~5 s utterance, while ECAPA's
+strength comes from frame-level features plus attentive pooling. The frame-level variant (200 ms
+windows at 100 ms hop, binned post-hoc from the same continuous STDP run — no re-simulation) is
+the one lever with plausibly that much headroom, and it is an architecture change rather than
+another knob. If this loop reopens, it should reopen there.
+
 <!-- ─────────────────────────────────────────────────────────────────────────────
 TEMPLATE for each new round — copy below and fill in.
 
