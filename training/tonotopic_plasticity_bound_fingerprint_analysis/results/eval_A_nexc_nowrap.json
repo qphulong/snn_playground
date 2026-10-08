@@ -1,0 +1,148 @@
+{
+ "name": "A_nexc_nowrap",
+ "meta": {
+  "name": "A_nexc_nowrap",
+  "replicate": 0,
+  "spec": {
+   "family": "A",
+   "encoder": "gamma",
+   "gains": {
+    "sust": 1.0,
+    "onset": 3.0
+   },
+   "net": {
+    "n_types": 2,
+    "hpb": 2,
+    "R": 5,
+    "wrap": false,
+    "mode": "continuous",
+    "n_epochs": 2,
+    "readout": "final",
+    "vth_rest": 0.35,
+    "tau_a": 40.0,
+    "beta": 3.5,
+    "tau_h": 150.0,
+    "tau_vth": 60.0,
+    "vth_jump": 1.0,
+    "apre": 0.008,
+    "apost": -0.0096,
+    "norm_limit_inh": 0.4,
+    "norm_dt": 25,
+    "norm_limit_exc": 1.5
+   },
+   "rate_match": null
+  },
+  "exc_scale": 1.0,
+  "drive_hz": null,
+  "n_in": 128,
+  "n_hidden": 128,
+  "frame_ms": 50,
+  "sec_per_clip_worker": 0.450683483282725,
+  "cal_sec": 2.8152287006378174
+ },
+ "health": {
+  "hidden_hz": 10.202815785723606,
+  "input_hz": 10.729251661650068,
+  "hidden_silent_pct": 1.2273137019230769,
+  "hidden_dead_units_pct": 0.0,
+  "input_silent_pct": 5.488581730769231,
+  "weight_zero_pct": 24.80930397727273,
+  "n_weight_dims": 2816,
+  "sec_per_clip_worker": 0.450683483282725,
+  "exc_scale": 1.0
+ },
+ "lda": {
+  "full": {
+   "eer": 0.3401642326214406,
+   "sd": 0.0038374565781806405,
+   "clean_query": 0.3387158448492462,
+   "aug_query": 0.37687499999999996
+  },
+  "rates": {
+   "eer": 0.3562975031407035,
+   "sd": 0.004414486744380593
+  },
+  "input": {
+   "eer": 0.3563010364321608,
+   "sd": 0.004565152193828003
+  },
+  "weights": {
+   "eer": 0.36916679752931325,
+   "sd": 0.0035614234305047796
+  }
+ },
+ "mlp": {
+  "full": {
+   "eer": 0.26965783780011165,
+   "sd": 0.0006294912309350472,
+   "seeds": [
+    0.26895820247068675,
+    0.26983694514237855,
+    0.2701783657872697
+   ]
+  },
+  "rates": {
+   "eer": 0.310295400614182,
+   "sd": 0.008090808893881463,
+   "seeds": [
+    0.3029344639865996,
+    0.31895820247068674,
+    0.30899353538525964
+   ]
+  },
+  "input": {
+   "eer": 0.2905548140005583,
+   "sd": 0.00917929227229215,
+   "seeds": [
+    0.28166679752931323,
+    0.30000000000000004,
+    0.2899976444723618
+   ]
+  },
+  "weights": {
+   "eer": 0.28013409059184813,
+   "sd": 0.00679052978080615,
+   "seeds": [
+    0.28166679752931323,
+    0.2727082024706868,
+    0.2860272717755444
+   ]
+  }
+ },
+ "convergence_weights": {
+  "auc_session_vs_other_speaker": 0.9457075,
+  "auc_session_vs_same_speaker": 0.840505,
+  "auc_speaker_vs_other_speaker": 0.7251425,
+  "cos_same_session": 0.5334329009056091,
+  "cos_same_speaker": 0.22754694521427155,
+  "cos_other_speaker": 0.004428617190569639
+ },
+ "convergence_rates": {
+  "auc_session_vs_other_speaker": 0.9249525,
+  "auc_session_vs_same_speaker": 0.8444262499999999,
+  "auc_speaker_vs_other_speaker": 0.64784,
+  "cos_same_session": 0.7767198085784912,
+  "cos_same_speaker": 0.26724696159362793,
+  "cos_other_speaker": 0.008596926927566528
+ },
+ "attn": {
+  "frames+weights": {
+   "eer": 0.23508078587381354,
+   "sd": 0.005997929554847535,
+   "seeds": [
+    0.23875000000000002,
+    0.23833320247068673,
+    0.2281591551507538
+   ]
+  },
+  "frames": {
+   "eer": 0.23439083438023448,
+   "sd": 0.0047971636207119655,
+   "seeds": [
+    0.23062499999999997,
+    0.23275570561139025,
+    0.2397917975293132
+   ]
+  }
+ }
+}

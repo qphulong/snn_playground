@@ -1,0 +1,227 @@
+"""fullscale.py — extract fingerprints for one version over a whole corpus, shard by shard.
+
+  python fullscale.py --version A_final --corpus vox2 \
+      --roots "/kaggle/input/datasets/qphulong/vox2-voices-200person-shard*" \
+      --cal-root /kaggle/input/datasets/qphulong/vox2-voices-200person-shard01 \
+      --out /kaggle/working --aug-copies 1
+  python fullscale.py --version A_final --corpus vox1 \
+      --roots "/kaggle/input/datasets/qphulong/vox1-voices/dev_*" --cal-root ... --out ...
+
+Protocol (as be_ann_w_fingerprints): every session, 1 random utterance per session (seeded by
+the session path, so reruns pick the same file), whole clip up to --max-ms. A shard = one
+directory matched by --roots; output = one npz per shard, written atomically and skipped if it
+already exists, so a killed session resumes where it stopped. --part i/n splits the shards
+over n parallel sessions (calibration is deterministic, so every session computes the same).
+
+Augmentation (--aug-copies K): K extra fingerprints per utterance, each from an independently
+corrupted copy of the audio (noise / babble / reverb / reverb+noise, see snnfp/audio.py).
+Babble is built from other speakers' clips of the same shard. Use it for the TRAIN corpus;
+the eval corpus is normally clean (--aug-copies 0).
+
+Calibration (zca20 encoder statistics + hidden-drive exc_scale, only for versions that need
+them) is computed deterministically from --cal-root (training corpus!) and saved to
+<out>/calibration_<version>.json; if that file exists it is loaded instead, so every session
+of a run uses identical constants. Copy it between sessions or always attach the same cal-root.
+
+npz per shard:
+  weights (N, n_types, 2R+1, H) f16 | in_counts (N, n_in) u16 | hid_counts (N, H) u16
+  in_frames (N, n_in, F) u8 | hid_frames (N, H, F) u8 | n_frames (N,) | T_ms (N,)
+  person_ids, session_ids, labels, aug_kind ('' = clean) | in_idx | meta_json
+"""
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import argparse
+import glob
+import json
+import multiprocessing as mp
+import sys
+import time
+import zlib
+from pathlib import Path
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from snnfp import audio, encoders as E, extract as X, variants as V   # noqa: E402
+
+AUDIO_EXTS = (".m4a", ".wav")
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def enumerate_shard(root, per_session=1):
+    """{root}/**/{person}/{session}/{utt}: person/session = the last two dirs before the file."""
+    sessions = {}
+    for f in sorted(Path(root).rglob("*")):
+        if f.suffix.lower() in AUDIO_EXTS and f.is_file():
+            sessions.setdefault((f.parent.parent.name, f.parent.name), []).append(f)
+    out = []
+    for (pid, sid), files in sorted(sessions.items()):
+        rng = np.random.default_rng(zlib.crc32(f"{pid}/{sid}".encode()))
+        for k in sorted(rng.choice(len(files), min(per_session, len(files)), replace=False)):
+            f = files[k]
+            out.append(dict(person_id=pid, session_id=sid, path=str(f),
+                            label=f"{pid}/{sid}/{f.name}"))
+    return out
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Calibration
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def calibration(version, cal_root, out_dir, max_ms, n_cal=64, n_drive=8):
+    path = os.path.join(out_dir, f"calibration_{version}.json")
+    if os.path.exists(path):
+        c = json.load(open(path))
+        log(f"[cal] loaded {path}")
+    else:
+        spec = V.get(version)
+        c = dict(version=version, cal_root=cal_root, exc_scale=1.0, zca=None)
+        if spec["encoder"] == "zca20" or spec.get("rate_match"):
+            ents = enumerate_shard(cal_root)
+            pick = np.random.default_rng(0).choice(len(ents), min(n_cal, len(ents)), replace=False)
+            sigs = [s for s in (audio.load(ents[k]["path"], max_ms) for k in sorted(pick))
+                    if s is not None]
+            cal, k, hz = X.calibrate_version(spec, sigs, n_drive=n_drive, log=log)
+            c["exc_scale"], c["drive_hz"] = k, hz
+            if cal is not None:
+                c["zca"] = dict(mu=cal["mu"].tolist(), W=cal["W"].tolist(), gains=cal["gains"],
+                                target_hz=cal["target_hz"])
+        os.makedirs(out_dir, exist_ok=True)
+        json.dump(c, open(path, "w"))
+        log(f"[cal] computed -> {path}")
+    zca = None
+    if c["zca"] is not None:
+        zca = dict(mu=np.array(c["zca"]["mu"]), W=np.array(c["zca"]["W"]), gains=c["zca"]["gains"])
+    return zca, c["exc_scale"]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Workers
+# ═══════════════════════════════════════════════════════════════════════════════
+
+_W = {}
+
+
+def _init(version, zca, exc_scale, max_ms, babble_paths):
+    _W["ex"] = X.Extractor(V.get(version), zca, exc_scale)
+    _W["max_ms"] = max_ms
+    pool = [s for s in (audio.load(p, max_ms) for p in babble_paths) if s is not None]
+    _W["aug"] = audio.Augmenter(babble_pool=pool)
+
+
+def _one(job):
+    e, copy = job
+    sig = audio.load(e["path"], _W["max_ms"])
+    if sig is None:
+        return e, copy, None, ""
+    kind = ""
+    label = e["label"]
+    if copy > 0:
+        rng = np.random.default_rng(X.label_seed(label, 1000 + copy))
+        # babble must not contain this speaker: the pool is other speakers by construction
+        # except by chance; drop it to noise if the shard is tiny.
+        sig, kind = _W["aug"](sig, rng)
+        label = f"{label}#aug{copy}"
+    return e, copy, _W["ex"](sig, label), kind
+
+
+def run_shard(args, root, zca, exc_scale):
+    name = Path(root).name
+    out = os.path.join(args.out, f"fp_{args.version}__{args.corpus}__{name}.npz")
+    if os.path.exists(out):
+        log(f"[{name}] exists, skip")
+        return
+    ents = enumerate_shard(root, args.per_session)
+    if args.limit:
+        ents = ents[:args.limit]
+    rng = np.random.default_rng(zlib.crc32(name.encode()))
+    babble = [ents[k]["path"] for k in rng.choice(len(ents), min(32, len(ents)), replace=False)]
+    jobs = [(e, c) for e in ents for c in range(1 + args.aug_copies)]
+    log(f"[{name}] {len(ents)} utterances x {1 + args.aug_copies} = {len(jobs)} fingerprints")
+    rows = []
+    t0 = time.time()
+    with mp.get_context("fork").Pool(args.workers, _init,
+                                     (args.version, zca, exc_scale, args.max_ms, babble)) as pool:
+        for n, (e, copy, fp, kind) in enumerate(pool.imap_unordered(_one, jobs, 4), 1):
+            if fp is not None:
+                rows.append((e, copy, fp, kind))
+            if n % 500 == 0 or n == len(jobs):
+                el = time.time() - t0
+                log(f"[{name}] {n}/{len(jobs)} {el:.0f}s eta {el / n * (len(jobs) - n):.0f}s")
+    rows.sort(key=lambda r: (r[0]["label"], r[1]))
+    nf = max(r[2]["in_frames"].shape[1] for r in rows)
+
+    def pad(key):
+        o = np.zeros((len(rows),) + rows[0][2][key].shape[:1] + (nf,), np.uint8)
+        for k, r in enumerate(rows):
+            f = r[2][key]
+            o[k, :, :f.shape[1]] = f
+        return o
+
+    ex = X.Extractor(V.get(args.version), zca, exc_scale)
+    meta = dict(version=args.version, spec=V.get(args.version), exc_scale=exc_scale,
+                corpus=args.corpus, shard=name, per_session=args.per_session,
+                aug_copies=args.aug_copies, max_ms=args.max_ms, frame_ms=X.FRAME_MS,
+                n_in=ex.P.n_in, n_hidden=ex.P.n_hidden,
+                sec_per_fp_worker=(time.time() - t0) * args.workers / max(len(rows), 1))
+    tmp = out + ".tmp.npz"
+    np.savez(tmp,
+             weights=np.stack([r[2]["weights"] for r in rows]),
+             in_counts=np.stack([r[2]["in_counts"] for r in rows]),
+             hid_counts=np.stack([r[2]["hid_counts"] for r in rows]),
+             in_frames=pad("in_frames"), hid_frames=pad("hid_frames"),
+             n_frames=np.array([r[2]["in_frames"].shape[1] for r in rows]),
+             T_ms=np.array([r[2]["T"] for r in rows]),
+             person_ids=np.array([r[0]["person_id"] for r in rows]),
+             session_ids=np.array([r[0]["session_id"] for r in rows]),
+             labels=np.array([r[0]["label"] + (f"#aug{r[1]}" if r[1] else "") for r in rows]),
+             aug_kind=np.array([r[3] for r in rows]),
+             in_idx=ex.in_idx, meta_json=np.array(json.dumps(meta)))
+    os.replace(tmp, out)
+    log(f"[{name}] {len(rows)} fingerprints -> {out} ({os.path.getsize(out) / 1e6:.0f} MB)")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--version", required=True)
+    ap.add_argument("--corpus", required=True, help="tag used in file names, e.g. vox2 / vox1")
+    ap.add_argument("--roots", required=True, help="glob of shard directories")
+    ap.add_argument("--cal-root", required=True, help="a TRAINING-corpus shard for calibration")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--aug-copies", type=int, default=0)
+    ap.add_argument("--per-session", type=int, default=1)
+    ap.add_argument("--max-ms", type=int, default=8000)
+    ap.add_argument("--workers", type=int, default=os.cpu_count() or 2)
+    ap.add_argument("--budget-h", type=float, default=11.0, help="stop starting new shards after")
+    ap.add_argument("--limit", type=int, default=0, help="debug: utterances per shard")
+    ap.add_argument("--part", default="1/1",
+                    help="i/n: this session takes shards i, i+n, i+2n, ... (parallel sessions)")
+    args = ap.parse_args()
+    t_start = time.time()
+    roots = sorted(r for r in glob.glob(args.roots) if os.path.isdir(r))
+    assert roots, f"no directory matches {args.roots}"
+    i, n = (int(x) for x in args.part.split("/"))
+    roots = roots[i - 1::n]
+    log(f"part {args.part}: {len(roots)} shards {[Path(r).name for r in roots]}")
+    zca, k = calibration(args.version, args.cal_root, args.out, args.max_ms)
+    durations = []
+    for r in roots:
+        el = (time.time() - t_start) / 3600
+        est = (max(durations) if durations else 0.0) * 1.15
+        if el + est > args.budget_h:
+            log(f"[budget] {el:.1f} h used, next shard ~{est:.1f} h -> stop. Not run: "
+                f"{[Path(x).name for x in roots[roots.index(r):]]}")
+            break
+        t0 = time.time()
+        run_shard(args, r, zca, k)
+        durations.append((time.time() - t0) / 3600)
+    log(f"done in {(time.time() - t_start) / 3600:.2f} h")
+
+
+if __name__ == "__main__":
+    main()

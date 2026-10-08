@@ -1,0 +1,91 @@
+{
+ "name": "A_nexc",
+ "meta": {
+  "name": "A_nexc",
+  "replicate": 0,
+  "spec": {
+   "family": "A",
+   "encoder": "gamma",
+   "gains": {
+    "sust": 1.0,
+    "onset": 3.0
+   },
+   "net": {
+    "n_types": 2,
+    "hpb": 2,
+    "R": 5,
+    "wrap": true,
+    "mode": "continuous",
+    "n_epochs": 2,
+    "readout": "final",
+    "vth_rest": 0.35,
+    "tau_a": 40.0,
+    "beta": 3.5,
+    "tau_h": 150.0,
+    "tau_vth": 60.0,
+    "vth_jump": 1.0,
+    "apre": 0.008,
+    "apost": -0.0096,
+    "norm_limit_inh": 0.4,
+    "norm_dt": 25,
+    "norm_limit_exc": 1.5
+   },
+   "rate_match": null
+  },
+  "exc_scale": 1.0,
+  "drive_hz": null,
+  "n_in": 128,
+  "n_hidden": 128,
+  "frame_ms": 50,
+  "sec_per_clip_worker": 0.36673288345336913,
+  "cal_sec": 0.013469934463500977
+ },
+ "health": {
+  "hidden_hz": 10.267802527605221,
+  "input_hz": 10.729251661650068,
+  "hidden_silent_pct": 0.8335336538461537,
+  "hidden_dead_units_pct": 0.0,
+  "input_silent_pct": 5.488581730769231,
+  "weight_zero_pct": 22.923828125,
+  "n_weight_dims": 2816,
+  "sec_per_clip_worker": 0.36673288345336913,
+  "exc_scale": 1.0
+ },
+ "lda": {
+  "full": {
+   "eer": 0.3416667975293132,
+   "sd": 0.00428291828192547,
+   "clean_query": 0.33562499999999995,
+   "aug_query": 0.3751681585008375
+  },
+  "rates": {
+   "eer": 0.35520820247068674,
+   "sd": 0.0046820465109028535
+  },
+  "input": {
+   "eer": 0.3563010364321608,
+   "sd": 0.004565152193828003
+  },
+  "weights": {
+   "eer": 0.3687790515075377,
+   "sd": 0.0036428829985451845
+  }
+ },
+ "mlp": {},
+ "convergence_weights": {
+  "auc_session_vs_other_speaker": 0.9450625,
+  "auc_session_vs_same_speaker": 0.84381,
+  "auc_speaker_vs_other_speaker": 0.7160325,
+  "cos_same_session": 0.5543677806854248,
+  "cos_same_speaker": 0.22700907289981842,
+  "cos_other_speaker": 0.0020907106809318066
+ },
+ "convergence_rates": {
+  "auc_session_vs_other_speaker": 0.926905,
+  "auc_session_vs_same_speaker": 0.84676,
+  "auc_speaker_vs_other_speaker": 0.6469375,
+  "cos_same_session": 0.7719240784645081,
+  "cos_same_speaker": 0.26127371191978455,
+  "cos_other_speaker": 0.008832378312945366
+ }
+}
