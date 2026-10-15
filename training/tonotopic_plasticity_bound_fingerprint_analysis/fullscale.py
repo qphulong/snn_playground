@@ -37,6 +37,8 @@ import argparse
 import glob
 import json
 import multiprocessing as mp
+import pickle
+import shutil
 import sys
 import time
 import zlib
@@ -63,8 +65,10 @@ def enumerate_shard(root, per_session=1):
             sessions.setdefault((f.parent.parent.name, f.parent.name), []).append(f)
     out = []
     for (pid, sid), files in sorted(sessions.items()):
+        # nested: the k picks are the first k of one seeded permutation, so the k=1 set is
+        # contained in the k=6 set (comparable to the 1-per-session protocol)
         rng = np.random.default_rng(zlib.crc32(f"{pid}/{sid}".encode()))
-        for k in sorted(rng.choice(len(files), min(per_session, len(files)), replace=False)):
+        for k in sorted(rng.permutation(len(files))[:per_session]):
             f = files[k]
             out.append(dict(person_id=pid, session_id=sid, path=str(f),
                             label=f"{pid}/{sid}/{f.name}"))
@@ -130,29 +134,60 @@ def _one(job):
     return e, copy, _W["ex"](sig, label), kind
 
 
+def _save_pickle(obj, path):
+    tmp = path + ".tmp"
+    with open(tmp, "wb") as f:
+        pickle.dump(obj, f, protocol=pickle.HIGHEST_PROTOCOL)
+    os.replace(tmp, path)
+
+
 def run_shard(args, root, zca, exc_scale):
+    """Returns True when the shard's npz is complete, False when stopped by --stop-at.
+
+    Work is done in chunks of --chunk fingerprints, each saved to <out>.parts/ as soon as it is
+    done; a rerun (same args, earlier parts copied back into --out) skips finished chunks, and
+    the parts are merged into the single npz at the end."""
     name = Path(root).name
     out = os.path.join(args.out, f"fp_{args.version}__{args.corpus}__{name}.npz")
     if os.path.exists(out):
         log(f"[{name}] exists, skip")
-        return
+        return True
     ents = enumerate_shard(root, args.per_session)
     if args.limit:
         ents = ents[:args.limit]
     rng = np.random.default_rng(zlib.crc32(name.encode()))
     babble = [ents[k]["path"] for k in rng.choice(len(ents), min(32, len(ents)), replace=False)]
     jobs = [(e, c) for e in ents for c in range(1 + args.aug_copies)]
-    log(f"[{name}] {len(ents)} utterances x {1 + args.aug_copies} = {len(jobs)} fingerprints")
-    rows = []
-    t0 = time.time()
+    chunks = [jobs[k:k + args.chunk] for k in range(0, len(jobs), args.chunk)]
+    parts = out[:-4] + ".parts"
+    os.makedirs(parts, exist_ok=True)
+    part = [os.path.join(parts, f"chunk_{c:04d}_of_{len(chunks):04d}.pkl")
+            for c in range(len(chunks))]
+    todo = [c for c in range(len(chunks)) if not os.path.exists(part[c])]
+    log(f"[{name}] {len(ents)} utterances x {1 + args.aug_copies} = {len(jobs)} fingerprints, "
+        f"{len(chunks)} chunks, {len(chunks) - len(todo)} already done")
+    t_work, n_work, last = 0.0, 0, 0.0
     with mp.get_context("fork").Pool(args.workers, _init,
                                      (args.version, zca, exc_scale, args.max_ms, babble)) as pool:
-        for n, (e, copy, fp, kind) in enumerate(pool.imap_unordered(_one, jobs, 4), 1):
-            if fp is not None:
-                rows.append((e, copy, fp, kind))
-            if n % 500 == 0 or n == len(jobs):
-                el = time.time() - t0
-                log(f"[{name}] {n}/{len(jobs)} {el:.0f}s eta {el / n * (len(jobs) - n):.0f}s")
+        for c in todo:
+            if args.stop_at and time.time() + 1.2 * last > args.stop_at:
+                log(f"[{name}] [stop-at] {len(chunks) - todo.index(c)} chunks left, parts kept "
+                    f"in {parts}; rerun with them copied into --out to finish")
+                return False
+            t0 = time.time()
+            rows = [r for r in pool.imap_unordered(_one, chunks[c], 4) if r[2] is not None]
+            _save_pickle(rows, part[c])
+            last = time.time() - t0
+            t_work += last
+            n_work += len(chunks[c])
+            el = sum(len(chunks[x]) for x in todo[todo.index(c) + 1:])
+            log(f"[{name}] chunk {c + 1}/{len(chunks)} {last:.0f}s "
+                f"({len(chunks[c]) - len(rows)} failed) eta {el * t_work / n_work:.0f}s")
+
+    rows = []
+    for p in part:
+        with open(p, "rb") as f:
+            rows += pickle.load(f)
     rows.sort(key=lambda r: (r[0]["label"], r[1]))
     nf = max(r[2]["in_frames"].shape[1] for r in rows)
 
@@ -167,8 +202,8 @@ def run_shard(args, root, zca, exc_scale):
     meta = dict(version=args.version, spec=V.get(args.version), exc_scale=exc_scale,
                 corpus=args.corpus, shard=name, per_session=args.per_session,
                 aug_copies=args.aug_copies, max_ms=args.max_ms, frame_ms=X.FRAME_MS,
-                n_in=ex.P.n_in, n_hidden=ex.P.n_hidden,
-                sec_per_fp_worker=(time.time() - t0) * args.workers / max(len(rows), 1))
+                n_in=ex.P.n_in, n_hidden=ex.P.n_hidden, n_jobs=len(jobs),
+                sec_per_fp_worker=t_work * args.workers / max(n_work, 1))
     tmp = out + ".tmp.npz"
     np.savez(tmp,
              weights=np.stack([r[2]["weights"] for r in rows]),
@@ -183,7 +218,9 @@ def run_shard(args, root, zca, exc_scale):
              aug_kind=np.array([r[3] for r in rows]),
              in_idx=ex.in_idx, meta_json=np.array(json.dumps(meta)))
     os.replace(tmp, out)
+    shutil.rmtree(parts)
     log(f"[{name}] {len(rows)} fingerprints -> {out} ({os.path.getsize(out) / 1e6:.0f} MB)")
+    return True
 
 
 def main():
@@ -199,6 +236,9 @@ def main():
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--budget-h", type=float, default=11.0, help="stop starting new shards after")
     ap.add_argument("--limit", type=int, default=0, help="debug: utterances per shard")
+    ap.add_argument("--chunk", type=int, default=2000, help="fingerprints per saved part")
+    ap.add_argument("--stop-at", type=float, default=0.0,
+                    help="unix time: do not start a chunk that would end after it (0 = off)")
     ap.add_argument("--part", default="1/1",
                     help="i/n: this session takes shards i, i+n, i+2n, ... (parallel sessions)")
     args = ap.parse_args()
@@ -218,7 +258,8 @@ def main():
                 f"{[Path(x).name for x in roots[roots.index(r):]]}")
             break
         t0 = time.time()
-        run_shard(args, r, zca, k)
+        if not run_shard(args, r, zca, k):
+            break
         durations.append((time.time() - t0) / 3600)
     log(f"done in {(time.time() - t_start) / 3600:.2f} h")
 

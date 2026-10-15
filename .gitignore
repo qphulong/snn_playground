@@ -13,3 +13,4 @@ pretrained_models/
 *.png
 *.log
 *.pdf
+*.tex

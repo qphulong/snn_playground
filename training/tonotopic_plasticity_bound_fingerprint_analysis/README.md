@@ -27,25 +27,14 @@ last instant. B_final = B_r5_h40: the zca20 `r5` network with 2 hidden cells per
 
 ## Run at full scale on Kaggle
 
-1. `python build_kaggle_notebook.py` (already done; re-run after editing any `snnfp/*.py`).
-2. Upload `fullscale_kaggle.ipynb`. Accelerator: None (CPU). Internet: On. Attach the vox2
-   shards (train) or `vox1-voices` (eval).
-3. Edit only the CONFIG cell:
-   - `VERSION = "A_final"` or `"B_final"`
-   - train: `CORPUS = "vox2"`, `AUG_COPIES = 1`; eval: `CORPUS = "vox1"`, `AUG_COPIES = 0`
-   - `CAL_ROOT` — keep the same vox2 shard for every session of both corpora.
-   - `PART = "i/n"` — run n copies of the notebook in parallel, copy i takes shards i, i+n, ...
-4. Output: one `fp_<VERSION>__<CORPUS>__<shard>.npz` per shard + `calibration_<VERSION>.json`.
-   A killed session resumes: shards already written are skipped (attach the earlier output).
+Done on 2026-10-10 (k = 8 utterances per session, 38 sessions over 8 accounts). The exact procedure,
+which version of which notebook holds which shard, cost, and the pitfalls: `FULLSCALE_PROTOCOL.md`.
+Tools: `build_kaggle_notebook.py` (one notebook per session), `launch.py` (scheduled pushes),
+`push.py` (push + `kernels/PUSH_LOG.md`), `verify_outputs.py` (check downloaded outputs).
+`fullscale_kaggle.ipynb` (the earlier single notebook with `PART`) is obsolete.
 
-**Cost estimate** (local measurement 1.0 s per fingerprint per CPU incl. decode, augmentation
-and features; vox2 clips are longer → ~1.5 s): one vox2 shard (~4.7k utterances, clean + 1
-augmented copy) ≈ 1 h on 4 CPUs, all 31 shards ≈ 30 h per version → use `PART = "1/4"` ...
-`"4/4"` (~8 h each). VoxCeleb1 dev (~21.8k utterances, clean) ≈ 1.5 h in one session.
-These are estimates; the summary cell prints the real s/fp.
-
-Locally the same script runs as
-`python fullscale.py --version A_final --corpus vox1 --roots "../../datasets/vox1/dev_*" --cal-root <a train shard> --out <dir> [--aug-copies 1] [--part 1/2]`.
+Locally the same extraction runs as
+`python fullscale.py --version A_final --corpus vox1 --roots "../../datasets/vox1/dev_*" --cal-root <a train shard> --out <dir> --per-session 8 [--aug-copies 1]`.
 
 ## Output format (for the attention backend)
 
@@ -90,7 +79,7 @@ RIR file lists can be passed to `Augmenter(noise_files=..., rir_files=...)`.
 | | |
 |---|---|
 | `snnfp/` | network (numba, verified equal to Brian2), encoders, augmentation, extractor, versions |
-| `fullscale.py`, `build_kaggle_notebook.py`, `fullscale_kaggle.ipynb` | full-scale extraction |
+| `fullscale.py`, `build_kaggle_notebook.py`, `launch.py`, `push.py`, `verify_outputs.py` | full-scale extraction (`FULLSCALE_PROTOCOL.md`) |
 | `screen.py`, `evaluate.py`, `eval_loop.sh` | local screen: run versions, score them |
 | `validate_brian2.py` | numba vs Brian2 check |
 | `DIARY.md`, `results/` | decisions and numbers |
