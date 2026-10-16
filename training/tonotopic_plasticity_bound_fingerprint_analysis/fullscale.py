@@ -58,7 +58,8 @@ def log(*a):
 
 
 def enumerate_shard(root, per_session=1):
-    """{root}/**/{person}/{session}/{utt}: person/session = the last two dirs before the file."""
+    """{root}/**/{person}/{session}/{utt}: person/session = the last two dirs before the file.
+    per_session 0 = every utterance of every session."""
     sessions = {}
     for f in sorted(Path(root).rglob("*")):
         if f.suffix.lower() in AUDIO_EXTS and f.is_file():
@@ -68,7 +69,7 @@ def enumerate_shard(root, per_session=1):
         # nested: the k picks are the first k of one seeded permutation, so the k=1 set is
         # contained in the k=6 set (comparable to the 1-per-session protocol)
         rng = np.random.default_rng(zlib.crc32(f"{pid}/{sid}".encode()))
-        for k in sorted(rng.permutation(len(files))[:per_session]):
+        for k in sorted(rng.permutation(len(files))[:per_session or None]):
             f = files[k]
             out.append(dict(person_id=pid, session_id=sid, path=str(f),
                             label=f"{pid}/{sid}/{f.name}"))
@@ -231,7 +232,7 @@ def main():
     ap.add_argument("--cal-root", required=True, help="a TRAINING-corpus shard for calibration")
     ap.add_argument("--out", required=True)
     ap.add_argument("--aug-copies", type=int, default=0)
-    ap.add_argument("--per-session", type=int, default=1)
+    ap.add_argument("--per-session", type=int, default=1, help="0 = all utterances")
     ap.add_argument("--max-ms", type=int, default=8000)
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--budget-h", type=float, default=11.0, help="stop starting new shards after")

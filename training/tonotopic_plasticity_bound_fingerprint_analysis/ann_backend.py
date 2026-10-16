@@ -20,6 +20,9 @@ Control --shuffle-weights: every row keeps its own rates but takes the weight im
 row of a DIFFERENT speaker (one fixed seeded permutation per split, so each weight image is used
 exactly once; train and vox1 alike). If EER does not get worse, the weights add nothing over rates.
 
+Control --features weights|rates: tokens keep only the T*11 weight columns (B 44), or only the T*11
+input-rate columns + the hidden rate (the in_idx wiring and band/slot embeddings are fixed, so they stay).
+
 Control --no-aug: train on the clean vox2 rows only (augmented copies dropped; vox1 is clean anyway).
 Half the rows = half the steps per epoch, so match the updates of the main run with
 --epochs 80 --warmup 2 --margin-warmup 10. If EER gets clearly worse, the augmentation helps.
@@ -116,14 +119,18 @@ def codes(x):
 # ═══════════════════════════════ model ═══════════════════════════════
 
 class AttnNet(nn.Module):
-    def __init__(self, in_idx, n_in, n_bands, hpb, d=128, layers=4, heads=4, emb=256, drop=0.1):
+    def __init__(self, in_idx, n_in, n_bands, hpb, d=128, layers=4, heads=4, emb=256, drop=0.1,
+                 features="all"):
         super().__init__()
         T, O, H = in_idx.shape
         self.T, self.O, self.H, self.n_in = T, O, H, n_in
         self.register_buffer("in_idx", torch.as_tensor(in_idx).reshape(-1), persistent=False)
         self.register_buffer("band", torch.arange(H) // hpb, persistent=False)
         self.register_buffer("slot", torch.arange(H) % hpb, persistent=False)
-        self.n_feat = 2 * T * O + 1
+        wcols, rcols = torch.arange(T * O), torch.arange(T * O, 2 * T * O + 1)   # weights | in rates + hid rate
+        keep = {"all": torch.arange(2 * T * O + 1), "weights": wcols, "rates": rcols}[features]
+        self.register_buffer("keep", keep, persistent=False)
+        self.n_feat = len(keep)
         self.register_buffer("mu", torch.zeros(self.n_feat))
         self.register_buffer("sd", torch.ones(self.n_feat))
         self.proj = nn.Linear(self.n_feat, d)
@@ -141,7 +148,8 @@ class AttnNet(nn.Module):
         B = w.shape[0]
         irp = torch.cat([ir, ir.new_zeros(B, 1)], 1)          # index n_in = no synapse -> 0
         g = irp[:, self.in_idx].view(B, self.T * self.O, self.H)
-        return torch.cat([w.reshape(B, self.T * self.O, self.H), g, hr[:, None, :]], 1).transpose(1, 2)
+        x = torch.cat([w.reshape(B, self.T * self.O, self.H), g, hr[:, None, :]], 1)
+        return x[:, self.keep].transpose(1, 2)
 
     def forward(self, w, ir, hr):
         x = (self.tokens(w.float(), ir.float(), hr.float()) - self.mu) / self.sd
@@ -242,12 +250,16 @@ def main():
                     help="control: each row gets the weight image of a row of another speaker")
     ap.add_argument("--no-aug", action="store_true",
                     help="control: train on the clean vox2 rows only")
+    ap.add_argument("--features", choices=("all", "weights", "rates"), default="all",
+                    help="control: token holds weights + rates (all), only the weights, or only the rates")
     ap.add_argument("--cpu", action="store_true", help="force CPU (local tests)")
     a = ap.parse_args()
+    assert not (a.shuffle_weights and a.features == "rates"), "--shuffle-weights is moot with --features rates"
     if a.smoke:
         a.epochs = 2
     os.makedirs(a.out, exist_ok=True)
-    tag = a.family + ("_shufW" if a.shuffle_weights else "") + ("_noaug" if a.no_aug else "")
+    tag = (a.family + ("_shufW" if a.shuffle_weights else "") + ("_noaug" if a.no_aug else "")
+           + ("" if a.features == "all" else f"_{a.features}only"))
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     dev = torch.device("cpu" if a.cpu or not torch.cuda.is_available() else "cuda")
@@ -290,7 +302,8 @@ def main():
         f"RAM W {tr['W'].nbytes / 1e9:.1f} GB")
 
     g = GEOM[a.family]
-    net = AttnNet(tr["in_idx"], tr["IR"].shape[1], g["n_bands"], g["hpb"], a.d, a.layers, a.heads).to(dev)
+    net = AttnNet(tr["in_idx"], tr["IR"].shape[1], g["n_bands"], g["hpb"], a.d, a.layers, a.heads,
+                  features=a.features).to(dev)
     # token feature standardisation from 20k training rows
     k = rng.choice(len(y), min(20000, len(y)), replace=False)
     with torch.no_grad():

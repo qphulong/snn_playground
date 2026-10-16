@@ -4,7 +4,7 @@
 version_label="v<N>" (a bare "<N>" gives 404). One folder per session: outputs/<corpus>_<shard>/.
 Sessions without summary.json (not finished) are skipped; finished folders are not re-downloaded.
 
-  python fetch_outputs.py [--out outputs] [--only vox1] [--list]
+  python fetch_outputs.py [--set allclips_B] [--out outputs] [--only vox1] [--shards 1 2 3] [--list]
 """
 import argparse
 import os
@@ -23,6 +23,21 @@ SESSIONS = [(acc, "vox2", s, FIRST[acc] + i) for j, acc in enumerate(FIRST)
             for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
 SESSIONS += [("jselena", "vox2", 31, 24)] + [("jselena", "vox1", d, 24 + d) for d in (1, 2, 3, 4)]
 SESSIONS += [("longquanph", "vox1", 5, 24), ("longquanph", "vox1", 6, 27), ("longquanph", "vox1", 7, 26)]
+
+# the B-only, clean, all-clips launch of 2026-10-15 (kernels/schedule_allclips_B.json)
+FIRST_ALL = {"qphulong": 58, "phlongquan": 52, "phulongquan02": 51, "quanphulong03": 46,
+             "selenajexin": 42, "jexinselena": 41}
+SESSIONS_ALL = [(acc, "vox2", s, FIRST_ALL[acc] + i) for j, acc in enumerate(FIRST_ALL)
+                for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
+SESSIONS_ALL += [("jselena", "vox2", 31, 29)] + [("jselena", "vox1", d, 29 + d) for d in (1, 2, 3, 4)]
+SESSIONS_ALL += [("longquanph", "vox1", d, 23 + d) for d in (5, 6, 7)]
+# reruns of 2026-10-15 18:25 (kernels/schedule_rerun_B.json): shards 21/26 never started, vox1 02-04 hung;
+# shard 26 hung again (jexinselena v41, v46) -> qphulong v63 (hung too) -> v64 with loud, time-limited pip setup (schedule_rerun3_B.json)
+RERUN = {("vox2", 21): ("selenajexin", 47), ("vox2", 26): ("qphulong", 64),
+         ("vox1", 2): ("jselena", 34), ("vox1", 3): ("jselena", 35), ("vox1", 4): ("jselena", 36)}
+SESSIONS_ALL = [(acc, c, s, v) if (c, s) not in RERUN else (RERUN[c, s][0], c, s, RERUN[c, s][1])
+                for acc, c, s, v in SESSIONS_ALL]
+SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL}
 
 
 def shard_tag(corpus, shard):
@@ -65,10 +80,12 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "outputs"))
     ap.add_argument("--only", choices=("vox1", "vox2"))
     ap.add_argument("--list", action="store_true", help="only list, download nothing")
+    ap.add_argument("--set", choices=SETS, default="k8")
+    ap.add_argument("--shards", type=int, nargs="+", help="only these shard numbers")
     a = ap.parse_args()
     done, pending = 0, []
-    for acc, corpus, shard, v in SESSIONS:
-        if a.only and corpus != a.only:
+    for acc, corpus, shard, v in SETS[a.set]:
+        if (a.only and corpus != a.only) or (a.shards and shard not in a.shards):
             continue
         tag = shard_tag(corpus, shard)
         dst = os.path.join(a.out, f"{corpus}_{tag}")

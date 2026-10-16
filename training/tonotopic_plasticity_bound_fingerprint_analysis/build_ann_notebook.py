@@ -43,9 +43,11 @@ def build(family, smoke, epochs, extra=""):
                      f"```\n{doc}\n```\n"),
         ("code", "import os, time, subprocess\n"
                  "T_START = time.time()\n"
+                 f"print('session started', time.strftime('%H:%M:%S'), 'cpus:', os.cpu_count(), "
+                 f"'| {label}', flush=True)\n"
                  "print(subprocess.run(['nvidia-smi', '--query-gpu=name,memory.total', '--format=csv'],\n"
-                 "                     capture_output=True, text=True).stdout)\n"
-                 "print(subprocess.run(['free', '-g'], capture_output=True, text=True).stdout)\n"),
+                 "                     capture_output=True, text=True, timeout=60).stdout)\n"
+                 "print(subprocess.run(['free', '-g'], capture_output=True, text=True, timeout=60).stdout)\n"),
         ("code", f"FAMILY = \"{family}\"\n"
                  f"FLAGS  = \"{flags}\"\n"
                  f"STOP_AT = T_START + {STOP_H} * 3600     # no epoch starts if it would end after this\n\n"

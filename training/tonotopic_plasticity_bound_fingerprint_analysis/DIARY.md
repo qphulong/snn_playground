@@ -156,3 +156,89 @@ fingerprint per worker, with ffmpeg decode, augmentation and features included (
 VoxCeleb2 clips are longer (capped at 8 s) -> expect ~1.5 s/fp/worker on Kaggle, i.e.
 ~145k utterances x 2 (clean + 1 augmented) ≈ 30 h per version on 4 CPUs -> split over
 several parallel sessions with `PART`.
+
+## Entry 2 — attention backend on the k=8 extraction (2026-10-14/15)
+
+Data: Kaggle dataset `qphulong/vox1and2-fingerprints-tripletstdp` (version of 2026-10-10;
+superseded on 2026-10-16, see Entry 3): vox2 <= 8 clips per session, each clean + 1 augmented
+copy (780,009 x 2 rows, 6,112 speakers); vox1 <= 8 per session, clean (116,855 rows, 1,251
+speakers, 22,496 sessions). Backend `ann_backend.py` (tokens = hidden neurons: incoming weights +
+rates of the inputs behind them + own rate; 4-layer transformer, attentive stats pooling,
+AAM-softmax). Eval every epoch on vox1 over all pairs, same-session pairs excluded. One seed.
+Notebook `qphulong/ann-backend-triplet-fingerprints`. Write-up: `all_reports/20261014.tex`.
+
+| ver | family | setting | best (ep) | final | mean ep 11-39 | rank-1 final |
+|---|---|---|---|---|---|---|
+| v41 | A | full | 0.176 (22) | 0.181 | 0.180 | 0.345 |
+| v43 | A | shuffled weights | 0.192 (21) | 0.198 | 0.196 | 0.309 |
+| v42 | B | full | 0.174 (33) | 0.176 | 0.176 | 0.368 |
+| v44 | B | shuffled weights | 0.186 (17) | 0.190 | 0.189 | 0.344 |
+| v45 | B | clean only, 80 ep (= v42 updates) | 0.178 (11) | 0.1835 | 0.182 | 0.362 |
+
+- Weight effect (shuffled - full, mean of epochs): A +0.016, B +0.013, worse at every epoch.
+- Augmented copies help B a little (v45 - v42 ≈ +0.006 at matched updates), mostly by delaying
+  overfitting. Decision (user): no spike-frame reader (focus is the weights); next = all vox2
+  clips, clean, B only.
+
+## Entry 3 — all-clips extraction for B and the four-way feature control (2026-10-15/16)
+
+### Extraction
+
+`B_final` only, vox2 ALL clips clean (`--per-session 0`, no augmentation), vox1 unchanged
+(k = 8, picks identical to the local `datasets/vox1/dev_0N` = same test set as Entry 2). Same
+38-session / 8-account split (`kernels/schedule_allclips_B.json`). Result: vox2 **1,751,218**
+rows / 6,112 speakers (2.2x the clean rows of Entry 2), vox1 116,855 / 1,251. All 38 files
+pass `verify_outputs.py`, calibration identical to the k=8 run; uploaded as the new version of
+the dataset (38 files only — the A and k=8 files are in its older versions); names + byte sizes
+match the local copies, dev_07 md5 identical.
+
+Six of 43 pushes hung silently (no log, no output): shards 21/26 never started, vox1 dev_02-04
+stuck; reruns `schedule_rerun{,2,3}_B.json`. Shard 26 hung three times until the setup cell was
+changed to print `session started` first and run `pip install gammatone` under `timeout 300`
+with a git fallback (`build_kaggle_notebook.py`); it then ran first time (qphulong v64). The ANN
+notebook got the same first-line print (`build_ann_notebook.py`).
+
+### Backend runs (v47-v50; B, 40 epochs, all other settings = v42)
+
+New flag `--features {all, weights, rates}`: tokens keep all 89 columns, only the 44 weight
+columns, or only the 44 input-rate columns + the hidden rate (wiring `in_idx` and band/slot
+embeddings unchanged). Smoke v46: load 37-52 s, 22-23 ms/step (6,840 steps/epoch, ~2.7 min
+with eval), peak RAM 8.8 GB.
+
+| ver | tokens | best (ep) | final | mean ep 11-39 | rank-1 final | train acc final |
+|---|---|---|---|---|---|---|
+| v47 | weights + rates | 0.1868 (4) | 0.1905 | **0.1897** | **0.353** | 0.766 |
+| v48 | rates + shuffled weights | 0.1978 (5) | 0.2051 | 0.2039 | 0.330 | 0.747 |
+| v49 | rates only | 0.1976 (4) | 0.2053 | 0.2039 | 0.330 | 0.745 |
+| v50 | weights only | 0.2118 (10) | 0.2164 | 0.2155 | 0.246 | 0.623 |
+
+Paired by epoch vs v47 (epoch-to-epoch SD of v47 ≈ 0.002):
+v48 +0.0142 (40/40 worse, range +0.007..+0.016), v49 +0.0142 (40/40, +0.006..+0.016),
+v50 +0.0258 (40/40, +0.023..+0.031). v48 - v49: +0.0000, v48 worse at 17/40 epochs.
+
+- **Shuffled weights = no weights.** v48 and v49 are indistinguishable, so mismatched weights
+  are ignored rather than distracting: the shuffle control measures exactly the weights'
+  contribution (resolves the limitation stated in the 2026-10-14 report).
+- **Weights alone carry identity**: 0.216 with no rates at all (chance 0.5), close to rates
+  alone (0.204). Strongest direct evidence so far that the STDP weights encode the speaker.
+- **Complementary**: weights add -0.014 to rates, rates add -0.026 to weights, at every epoch.
+  Rates are the stronger single source (rank-1 0.330 vs 0.246).
+- One seed per run; EER over all vox1 pairs, not the official trial lists.
+
+### All clips is worse than <= 8 per session
+
+v47 (0.190) is worse than v45 (0.182, clean k=8) and v42 (0.176, k=8 + aug). At matched
+training samples seen (3M / 10M / 30M / 60M): v45 0.184 / 0.181 / 0.181 / 0.183, v47 0.191 /
+0.189 / 0.188 / 0.190 — worse from the start, not overtraining. Train accuracy is higher (0.77
+vs 0.73), vox1 worse.
+
+Imbalance measured on vox2 shard 31 (112 speakers, 2,389 sessions, 25,868 clips): clips per
+session median 5, max 284; sessions with > 8 clips are 33% of sessions but 80% of clips.
+Speaker imbalance grows moderately (max/min clips per speaker 20x -> 43x; top 10% of speakers
+hold 28% -> 35% of rows). Within-speaker session concentration grows a lot (biggest session's
+share of its speaker's rows: median 10% -> 24%, 90th pct 24% -> 44%).
+
+Hypothesis (untested): the backend learns session/channel cues of the large sessions, which do
+not transfer to vox1's cross-session pairs. Proposed test: cap at <= 8 clips per session,
+resampled each epoch (optionally + speaker-balanced sampling as a second arm); then repeat the
+rates-only / weights-only controls on whichever data setup is best.

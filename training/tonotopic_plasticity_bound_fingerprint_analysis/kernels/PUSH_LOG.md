@@ -91,3 +91,54 @@ Kaggle's API cannot set a version message, so every push is recorded here (push.
 | 2026-10-14 14:54 | qphulong | ann-backend-triplet-fingerprints | 43 | ANN attn A e40 --shuffle-weights code@0bdf6c2+dirty 2026-10-14 14:48 | control: family A, weights shuffled across speakers, 40 epochs (approved) |
 | 2026-10-14 14:54 | qphulong | ann-backend-triplet-fingerprints | 44 | ANN attn B e40 --shuffle-weights code@0bdf6c2+dirty 2026-10-14 14:54 | control: family B, weights shuffled across speakers, 40 epochs (approved) |
 | 2026-10-15 08:34 | qphulong | ann-backend-triplet-fingerprints | 45 | ANN attn B e80 --no-aug --warmup 2 --margin-warmup 10 code@0bdf6c2+dirty 2026-10-15 08:33 | control: family B, clean vox2 rows only, 80 epochs (= v42 updates), warmup 2, margin-warmup 10 (approved) |
+| 2026-10-15 10:57 | phlongquan | prepare-fingerprint-triplet-stdp | 51 | vox2 s06 k=all aug=0 B code@67c75f7+dirty 2026-10-15 10:57 | smoke/check row 1 of all-clips B-only clean launch (approved) |
+| 2026-10-15 11:47 | phlongquan | prepare-fingerprint-triplet-stdp | 52 | vox2 s06 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:46 | scheduled 11:47:39, pushed 11:47:39 |
+| 2026-10-15 11:49 | qphulong | prepare-fingerprint-triplet-stdp | 58 | vox2 s01 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:47 | scheduled 11:49:39, pushed 11:49:39 |
+| 2026-10-15 11:49 | qphulong | prepare-fingerprint-triplet-stdp | 59 | vox2 s02 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:49 | scheduled 11:49:54, pushed 11:49:54 |
+| 2026-10-15 11:50 | qphulong | prepare-fingerprint-triplet-stdp | 60 | vox2 s03 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:49 | scheduled 11:50:09, pushed 11:50:09 |
+| 2026-10-15 11:50 | qphulong | prepare-fingerprint-triplet-stdp | 61 | vox2 s04 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:50 | scheduled 11:50:24, pushed 11:50:24 |
+| 2026-10-15 11:50 | qphulong | prepare-fingerprint-triplet-stdp | 62 | vox2 s05 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:50 | scheduled 11:50:39, pushed 11:50:39 |
+| 2026-10-15 11:50 | phlongquan | prepare-fingerprint-triplet-stdp | 53 | vox2 s07 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:50 | scheduled 11:50:54, pushed 11:50:54 |
+| 2026-10-15 11:51 | phlongquan | prepare-fingerprint-triplet-stdp | 54 | vox2 s08 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:50 | scheduled 11:51:09, pushed 11:51:09 |
+| 2026-10-15 11:51 | phlongquan | prepare-fingerprint-triplet-stdp | 55 | vox2 s09 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:51 | scheduled 11:51:24, pushed 11:51:24 |
+| 2026-10-15 11:51 | phlongquan | prepare-fingerprint-triplet-stdp | 56 | vox2 s10 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:51 | scheduled 11:51:39, pushed 11:51:39 |
+| 2026-10-15 11:51 | phulongquan02 | prepare-fingerprint-triplet-stdp | 51 | vox2 s11 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:51 | scheduled 11:51:54, pushed 11:51:54 |
+| 2026-10-15 11:52 | phulongquan02 | prepare-fingerprint-triplet-stdp | 52 | vox2 s12 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:51 | scheduled 11:52:09, pushed 11:52:09 |
+| 2026-10-15 11:52 | phulongquan02 | prepare-fingerprint-triplet-stdp | 53 | vox2 s13 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:52 | scheduled 11:52:24, pushed 11:52:24 |
+| 2026-10-15 11:52 | phulongquan02 | prepare-fingerprint-triplet-stdp | 54 | vox2 s14 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:52 | scheduled 11:52:39, pushed 11:52:39 |
+| 2026-10-15 11:52 | phulongquan02 | prepare-fingerprint-triplet-stdp | 55 | vox2 s15 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:52 | scheduled 11:52:54, pushed 11:52:54 |
+| 2026-10-15 11:53 | quanphulong03 | prepare-fingerprint-triplet-stdp | 46 | vox2 s16 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:52 | scheduled 11:53:09, pushed 11:53:09 |
+| 2026-10-15 11:53 | quanphulong03 | prepare-fingerprint-triplet-stdp | 47 | vox2 s17 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:53 | scheduled 11:53:24, pushed 11:53:24 |
+| 2026-10-15 11:53 | quanphulong03 | prepare-fingerprint-triplet-stdp | 48 | vox2 s18 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:53 | scheduled 11:53:39, pushed 11:53:39 |
+| 2026-10-15 11:53 | quanphulong03 | prepare-fingerprint-triplet-stdp | 49 | vox2 s19 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:53 | scheduled 11:53:54, pushed 11:53:54 |
+| 2026-10-15 11:54 | quanphulong03 | prepare-fingerprint-triplet-stdp | 50 | vox2 s20 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:53 | scheduled 11:54:09, pushed 11:54:09 |
+| 2026-10-15 11:54 | selenajexin | prepare-fingerprint-triplet-stdp | 42 | vox2 s21 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:54 | scheduled 11:54:24, pushed 11:54:24 |
+| 2026-10-15 11:54 | selenajexin | prepare-fingerprint-triplet-stdp | 43 | vox2 s22 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:54 | scheduled 11:54:39, pushed 11:54:39 |
+| 2026-10-15 11:54 | selenajexin | prepare-fingerprint-triplet-stdp | 44 | vox2 s23 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:54 | scheduled 11:54:54, pushed 11:54:54 |
+| 2026-10-15 11:55 | selenajexin | prepare-fingerprint-triplet-stdp | 45 | vox2 s24 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:54 | scheduled 11:55:09, pushed 11:55:09 |
+| 2026-10-15 11:55 | selenajexin | prepare-fingerprint-triplet-stdp | 46 | vox2 s25 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:55 | scheduled 11:55:24, pushed 11:55:24 |
+| 2026-10-15 11:55 | jexinselena | prepare-fingerprint-triplet-stdp | 41 | vox2 s26 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:55 | scheduled 11:55:39, pushed 11:55:39 |
+| 2026-10-15 11:55 | jexinselena | prepare-fingerprint-triplet-stdp | 42 | vox2 s27 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:55 | scheduled 11:55:54, pushed 11:55:54 |
+| 2026-10-15 11:56 | jexinselena | prepare-fingerprint-triplet-stdp | 43 | vox2 s28 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:55 | scheduled 11:56:09, pushed 11:56:09 |
+| 2026-10-15 11:56 | jexinselena | prepare-fingerprint-triplet-stdp | 44 | vox2 s29 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:56 | scheduled 11:56:24, pushed 11:56:24 |
+| 2026-10-15 11:56 | jexinselena | prepare-fingerprint-triplet-stdp | 45 | vox2 s30 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:56 | scheduled 11:56:39, pushed 11:56:39 |
+| 2026-10-15 11:56 | jselena | prepare-fingerprint-tripletstdp | 29 | vox2 s31 k=all aug=0 B code@67c75f7+dirty 2026-10-15 11:56 | scheduled 11:56:54, pushed 11:56:54 |
+| 2026-10-15 11:57 | jselena | prepare-fingerprint-tripletstdp | 30 | vox1 s01 k=8 aug=0 B code@67c75f7+dirty 2026-10-15 11:56 | scheduled 11:57:09, pushed 11:57:09 |
+| 2026-10-15 11:57 | jselena | prepare-fingerprint-tripletstdp | 31 | vox1 s02 k=8 aug=0 B code@67c75f7+dirty 2026-10-15 11:57 | scheduled 11:57:24, pushed 11:57:24 |
+| 2026-10-15 11:57 | jselena | prepare-fingerprint-tripletstdp | 32 | vox1 s03 k=8 aug=0 B code@67c75f7+dirty 2026-10-15 11:57 | scheduled 11:57:39, pushed 11:57:39 |
+| 2026-10-15 11:57 | jselena | prepare-fingerprint-tripletstdp | 33 | vox1 s04 k=8 aug=0 B code@67c75f7+dirty 2026-10-15 11:57 | scheduled 11:57:54, pushed 11:57:54 |
+| 2026-10-15 11:58 | longquanph | prepare-fingerprint-tripletstdp | 28 | vox1 s05 k=8 aug=0 B code@67c75f7+dirty 2026-10-15 11:57 | scheduled 11:58:09, pushed 11:58:09 |
+| 2026-10-15 11:58 | longquanph | prepare-fingerprint-tripletstdp | 29 | vox1 s06 k=8 aug=0 B code@67c75f7+dirty 2026-10-15 11:58 | scheduled 11:58:24, pushed 11:58:24 |
+| 2026-10-15 11:58 | longquanph | prepare-fingerprint-tripletstdp | 30 | vox1 s07 k=8 aug=0 B code@67c75f7+dirty 2026-10-15 11:58 | scheduled 11:58:39, pushed 11:58:39 |
+| 2026-10-15 18:25 | selenajexin | prepare-fingerprint-triplet-stdp | 47 | vox2 s21 k=all aug=0 B code@67c75f7+dirty 2026-10-15 18:24 | scheduled 18:25:42, pushed 18:25:42 |
+| 2026-10-15 18:26 | jexinselena | prepare-fingerprint-triplet-stdp | 46 | vox2 s26 k=all aug=0 B code@67c75f7+dirty 2026-10-15 18:25 | scheduled 18:26:02, pushed 18:26:02 |
+| 2026-10-15 18:26 | jselena | prepare-fingerprint-tripletstdp | 34 | vox1 s02 k=8 aug=0 B code@67c75f7+dirty 2026-10-15 18:26 | scheduled 18:26:22, pushed 18:26:22 |
+| 2026-10-15 18:26 | jselena | prepare-fingerprint-tripletstdp | 35 | vox1 s03 k=8 aug=0 B code@67c75f7+dirty 2026-10-15 18:26 | scheduled 18:26:42, pushed 18:26:42 |
+| 2026-10-15 18:27 | jselena | prepare-fingerprint-tripletstdp | 36 | vox1 s04 k=8 aug=0 B code@67c75f7+dirty 2026-10-15 18:26 | scheduled 18:27:02, pushed 18:27:02 |
+| 2026-10-16 00:12 | qphulong | prepare-fingerprint-triplet-stdp | 63 | vox2 s26 k=all aug=0 B code@67c75f7+dirty 2026-10-16 00:11 | scheduled 00:12:43, pushed 00:12:43 |
+| 2026-10-16 00:24 | qphulong | prepare-fingerprint-triplet-stdp | 64 | vox2 s26 k=all aug=0 B code@67c75f7+dirty 2026-10-16 00:23 | scheduled 00:24:10, pushed 00:24:10 |
+| 2026-10-16 10:24 | qphulong | ann-backend-triplet-fingerprints | 46 | ANN attn B smoke code@67c75f7+dirty 2026-10-16 10:24 | smoke test: family B on the all-clips clean dataset (1.75M vox2 rows), all data loaded, 2 epochs on 40k rows, full vox1 eval; code adds --features (approved) |
+| 2026-10-16 10:36 | qphulong | ann-backend-triplet-fingerprints | 47 | ANN attn B e40 code@67c75f7+dirty 2026-10-16 10:36 | run 1: family B, all-clips clean dataset, full fingerprint, 40 epochs; startup print first (approved) |
+| 2026-10-16 10:37 | qphulong | ann-backend-triplet-fingerprints | 48 | ANN attn B e40 --shuffle-weights code@67c75f7+dirty 2026-10-16 10:37 | run 2: family B, all-clips clean dataset, weights shuffled across speakers, 40 epochs (approved) |
+| 2026-10-16 15:02 | qphulong | ann-backend-triplet-fingerprints | 49 | ANN attn B e40 --features rates code@67c75f7+dirty 2026-10-16 15:02 | run 3: family B, all-clips clean dataset, --features rates (only rates in tokens), 40 epochs (approved) |
+| 2026-10-16 15:02 | qphulong | ann-backend-triplet-fingerprints | 50 | ANN attn B e40 --features weights code@67c75f7+dirty 2026-10-16 15:02 | run 4: family B, all-clips clean dataset, --features weights (only weights in tokens), 40 epochs (approved) |

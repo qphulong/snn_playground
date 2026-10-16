@@ -1,10 +1,10 @@
 """launch.py — push sessions at scheduled times (kernels/schedule_draft.json).
 
-Each row: build that account's Prepare_fingerprint notebook for the shard (new version), wait
+Each row (optional "per_session" overrides --per-session for that row): build that account's Prepare_fingerprint notebook for the shard (new version), wait
 until the row's time, push via push.py (which logs to kernels/PUSH_LOG.md), and record the
 actual push time; a push more than 10 s late is flagged.
 
-  python launch.py [--per-session 8] [--dry-run]
+  python launch.py [--per-session 8] [--versions B_final] [--aug-copies 0] [--schedule ...] [--dry-run]
 """
 import argparse
 import datetime as dt
@@ -38,7 +38,9 @@ NOTEBOOK.update({a: ("prepare-fingerprint-tripletstdp", "Prepare_fingerprint_tri
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--schedule", default=os.path.join(HERE, "kernels", "schedule_draft.json"))
-    ap.add_argument("--per-session", type=int, default=8)
+    ap.add_argument("--per-session", type=int, default=8, help="0 = all utterances")
+    ap.add_argument("--versions", nargs="+", default=["A_final", "B_final"])
+    ap.add_argument("--aug-copies", type=int, default=None, help="default: vox2 1, vox1 0")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     rows = json.load(open(a.schedule))
@@ -48,8 +50,9 @@ def main():
         slug, title = NOTEBOOK[r["account"]]
         kd = os.path.join(HERE, "kernels", f"{r['account']}__{slug}")
         subprocess.run([PY, os.path.join(HERE, "build_kaggle_notebook.py"), "--corpus", r["corpus"],
-                        "--shard", str(r["shard"]), "--per-session", str(a.per_session),
-                        "--account", r["account"], "--kernel", slug, title],
+                        "--shard", str(r["shard"]), "--per-session", str(r.get("per_session", a.per_session)),
+                        "--account", r["account"], "--kernel", slug, title, "--versions", *a.versions]
+                       + (["--aug-copies", str(a.aug_copies)] if a.aug_copies is not None else []),
                        check=True, capture_output=True)
         meta = json.load(open(os.path.join(kd, "kernel-metadata.json")))
         target = dt.datetime.combine(today, dt.time.fromisoformat(r["time"]))

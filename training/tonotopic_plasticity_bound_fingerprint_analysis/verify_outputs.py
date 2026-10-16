@@ -42,7 +42,8 @@ def check(f):
     ok(kinds[""] == len(clean), "aug_kind '' count != clean count")
     per_sess = Counter((p, s) for p, s, l in zip(z["person_ids"], z["session_ids"], labels)
                        if "#aug" not in l)
-    ok(max(per_sess.values()) <= m["per_session"], "more utterances per session than k")
+    ok(not m["per_session"] or max(per_sess.values()) <= m["per_session"],
+       "more utterances per session than k")   # per_session 0 = all utterances
     ok(z["weights"].shape[1:] == e["weights"], f"weights {z['weights'].shape}")
     ok(np.isfinite(z["weights"].astype(np.float32)).all(), "non-finite weights")
     ok(z["in_frames"].shape[1] == e["n_in"] and z["hid_frames"].shape[1] == e["H"], "frame dims")
