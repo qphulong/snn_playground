@@ -23,6 +23,11 @@ exactly once; train and vox1 alike). If EER does not get worse, the weights add 
 Control --features weights|rates: tokens keep only the T*11 weight columns (B 44), or only the T*11
 input-rate columns + the hidden rate (the in_idx wiring and band/slot embeddings are fixed, so they stay).
 
+Regularisation --w-noise S --neuron-drop P (training only, weights only; eval untouched): add
+Gaussian noise of S x (sd of the raw training weights) to every weight, and zero all incoming weights
+of a random fraction P of the hidden neurons, fresh each step. Rates are never touched, so it is
+moot with --features rates. Local subset test (weights only, 0.1 / 0.15): EER 0.2320 -> 0.2265.
+
 Control --no-aug: train on the clean vox2 rows only (augmented copies dropped; vox1 is clean anyway).
 Half the rows = half the steps per epoch, so match the updates of the main run with
 --epochs 80 --warmup 2 --margin-warmup 10. If EER gets clearly worse, the augmentation helps.
@@ -252,14 +257,21 @@ def main():
                     help="control: train on the clean vox2 rows only")
     ap.add_argument("--features", choices=("all", "weights", "rates"), default="all",
                     help="control: token holds weights + rates (all), only the weights, or only the rates")
+    ap.add_argument("--w-noise", type=float, default=0.0,
+                    help="train only: Gaussian weight noise, in units of the raw training-weight sd")
+    ap.add_argument("--neuron-drop", type=float, default=0.0,
+                    help="train only: fraction of hidden neurons whose incoming weights are zeroed each step")
     ap.add_argument("--cpu", action="store_true", help="force CPU (local tests)")
     a = ap.parse_args()
     assert not (a.shuffle_weights and a.features == "rates"), "--shuffle-weights is moot with --features rates"
+    reg = a.w_noise > 0 or a.neuron_drop > 0
+    assert not (reg and a.features == "rates"), "--w-noise/--neuron-drop are moot with --features rates"
     if a.smoke:
         a.epochs = 2
     os.makedirs(a.out, exist_ok=True)
     tag = (a.family + ("_shufW" if a.shuffle_weights else "") + ("_noaug" if a.no_aug else "")
-           + ("" if a.features == "all" else f"_{a.features}only"))
+           + ("" if a.features == "all" else f"_{a.features}only")
+           + (f"_wn{a.w_noise:g}" if a.w_noise else "") + (f"_nd{a.neuron_drop:g}" if a.neuron_drop else ""))
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     dev = torch.device("cpu" if a.cpu or not torch.cuda.is_available() else "cuda")
@@ -311,6 +323,9 @@ def main():
         f = f.reshape(-1, net.n_feat)
         net.mu.copy_(f.mean(0))
         net.sd.copy_(f.std(0).clamp_min(1e-3))
+    w_sd = float(rows(tr, np.sort(k))[0].astype(np.float32).std())
+    if reg:
+        log(f"regularisation: weight noise {a.w_noise} x sd {w_sd:.4f}, neuron drop {a.neuron_drop}")
     aam = AAMSoftmax(256, n_cls).to(dev)
     n_par = sum(p.numel() for p in net.parameters())
     log(f"model: {n_par / 1e6:.2f}M params (+ AAM {aam.W.numel() / 1e6:.2f}M), "
@@ -340,6 +355,12 @@ def main():
             idx = np.sort(perm[i * a.batch:(i + 1) * a.batch])
             w, ir, hr = (torch.from_numpy(x).to(dev, non_blocking=True) for x in rows(tr, idx))
             yy = torch.from_numpy(y[idx]).to(dev)
+            if reg:                                               # torch RNG only: batch order = main runs
+                w = w.float()
+                if a.w_noise:
+                    w = w + a.w_noise * w_sd * torch.randn_like(w)
+                if a.neuron_drop:
+                    w = w * (torch.rand(w.shape[0], 1, 1, w.shape[3], device=dev) >= a.neuron_drop)
             with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
                 e = net(w, ir, hr)
             loss, acc = aam(e, yy, m)

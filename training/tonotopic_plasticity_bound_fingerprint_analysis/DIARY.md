@@ -242,3 +242,36 @@ Hypothesis (untested): the backend learns session/channel cues of the large sess
 not transfer to vox1's cross-session pairs. Proposed test: cap at <= 8 clips per session,
 resampled each epoch (optionally + speaker-balanced sampling as a second arm); then repeat the
 rates-only / weights-only controls on whichever data setup is best.
+
+## 2026-10-17 — Reader diagnostics and train-time weight regularisation (negative)
+
+Question: does the attention backend read all the identity in the B weights? Local CPU
+diagnostics on a subset (vox2 shards 02/05/10/31, 174k rows, 712 spk -> vox1 dev_01+dev_07,
+22,948 rows, 251 spk), weights only, single seed:
+
+- Linear: LDA weights 0.241, rates 0.218, rates + top-50 weight PCs 0.213; rates explain 65%
+  of weight variance linearly, and the residual is useless -> the weights' extra identity is
+  nonlinear. Per-clip weight scale is not a nuisance.
+- Nonlinear readers (6 epochs): 1-D conv along bands 0.239 (≈ LDA); flat MLP 0.2295 at ep 0,
+  then overfits to 0.2705 (train acc 0.88); attention (= v50 reader) 0.2320 final;
+  attention + train-time weight noise (0.1 x raw weight sd) + 15% hidden-neuron weight drop
+  0.2265 final (train acc 0.673).
+
+The subset gain motivated `--w-noise` / `--neuron-drop` in ann_backend.py (train only, weights
+only, torch RNG so batch order matches the earlier runs). Full data, all-clips B, 40 epochs,
+wn 0.1, nd 0.15 (smoke v51 OK: 22 ms/step, peak RAM 7.8 GB):
+
+| ver | tokens | best (ep) | final | mean ep 11-39 | rank-1 final | train acc final | paired vs unreg |
+|---|---|---|---|---|---|---|---|
+| v52 | weights + rates | 0.1864 (11) | 0.1943 | 0.1925 | 0.349 | 0.763 | vs v47 +0.0019, worse 32/40 |
+| v53 | rates + shuffled weights | 0.1962 (9) | 0.2056 | 0.2032 | 0.329 | 0.749 | vs v48 -0.0013, worse 10/40 |
+| v54 | weights only | 0.2144 (10) | 0.2212 | 0.2189 | 0.238 | 0.607 | vs v50 +0.0027, worse 37/40 |
+
+- **No gain on full data.** Weights only (the setting where the subset gained -0.0055) is
+  +0.0027 worse at 37/40 epochs; full fingerprint +0.0019. The subset gain did not transfer
+  (one seed, 4 of 31 shards); with all data the plain reader overfits less and the noise mainly
+  lowers train accuracy (0.61 vs 0.62 v50; 0.67 subset).
+- Curves still drift upward after ep ~10, so the regulariser did not fix the late degradation.
+- Weights' contribution is unchanged: v52 - v53 = -0.0104 (40/40 better), vs v47 - v48 -0.0142.
+- Conclusion: the shortfall is not reader looseness/overfitting of this kind. Direction
+  closed; the flags stay in ann_backend.py, default off.
