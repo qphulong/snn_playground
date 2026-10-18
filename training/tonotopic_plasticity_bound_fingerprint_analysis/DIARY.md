@@ -317,3 +317,31 @@ All-clips B, 20 epochs (cosine over 20, so not schedule-matched to the 40-epoch 
   memorise). Raw-audio ECAPA on the same vox2 speakers reaches ~0.06, so the number of training
   speakers is not the limit by itself. Proposed check: speaker-count scaling (25/50/100% of vox2
   speakers) with the attn reader. Reader search closed.
+
+## 2026-10-18 — Speaker-count scaling (attention reader)
+
+Question: is the ~0.187 plateau shared by all readers set by the number of training speakers or
+by what the fingerprint holds? `ann_backend.py --speaker-frac F` trains on a nested random
+fraction of the vox2 speakers (one seeded speaker order, own RNG stream; all their rows kept);
+vox1 eval unchanged. `build_ann_notebook.py --runs` runs several configurations one after the
+other in one Kaggle session. All-clips B, attn reader, 40 epochs, otherwise v47 settings.
+v60 = 25% then 100%, v61 = 50% then 75% (~2.4 h each, run in parallel).
+
+| speakers | train rows | best (ep) | final | mean ep 11-39 | rank-1 final | train acc final |
+|---|---|---|---|---|---|---|
+| 25% (1,528) | 450,125 | 0.2011 (2) | 0.2314 | 0.2249 | 0.287 | 0.911 |
+| 50% (3,056) | | 0.1963 (4) | 0.2103 | 0.2069 | 0.322 | 0.839 |
+| 75% (4,584) | | 0.1886 (4) | 0.1981 | 0.1957 | 0.343 | 0.795 |
+| 100% (6,112) | 1,751,218 | 0.1868 (4) | 0.1905 | 0.1897 | 0.353 | 0.766 |
+
+- **100% rerun = v47 exactly** at every epoch: the code changes since v47 (fit_norm refactor,
+  GraphNet, --speaker-frac, multi-run builder) leave the default path unchanged, and runs are
+  deterministic. Consequence: seed variance is still unmeasured.
+- **Best EER flattens**: -0.0143 over 4x speakers; the last step (75 -> 100%, 0.42 doublings)
+  -0.0018 ≈ 0.004 per doubling. Extrapolated, more speakers would not approach ECAPA (~0.06).
+- **Mean EER still falls** (0.225 -> 0.190; last step ≈ 0.015 per doubling): more speakers
+  mainly slow the post-peak memorisation (train acc 0.91 -> 0.77, best epoch 2 -> 4), not the ceiling.
+- vox2 is already fully used, so more speakers are not available anyway.
+- Conclusion with the reader results (attn, attn + reg, graph all ~0.187, weights +0.011 each):
+  the limit is mainly the speaker information in the fingerprint; training-speaker count is a
+  secondary factor. Next gains need the SNN side (what STDP stores: less session, more voice).

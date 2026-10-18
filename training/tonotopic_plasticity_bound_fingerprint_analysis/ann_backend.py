@@ -32,6 +32,10 @@ Model --model graph (GraphNet): neural-graph reader. Input neurons and hidden ne
 every real synapse is an edge carrying its weight; edge updates + mean message passing both ways +
 self-attention over all nodes. Same data, loss, eval and controls as the default --model attn.
 
+Scaling --speaker-frac F: train on a random fraction F of the vox2 speakers (all their rows); vox1
+eval unchanged. Subsets are nested (one seeded speaker order, first F of it), so 0.25 c 0.5 c 0.75.
+Tests whether EER is limited by the number of training speakers or by what the fingerprint holds.
+
 Control --no-aug: train on the clean vox2 rows only (augmented copies dropped; vox1 is clean anyway).
 Half the rows = half the steps per epoch, so match the updates of the main run with
 --epochs 80 --warmup 2 --margin-warmup 10. If EER gets clearly worse, the augmentation helps.
@@ -372,6 +376,8 @@ def main():
                     help="train only: Gaussian weight noise, in units of the raw training-weight sd")
     ap.add_argument("--neuron-drop", type=float, default=0.0,
                     help="train only: fraction of hidden neurons whose incoming weights are zeroed each step")
+    ap.add_argument("--speaker-frac", type=float, default=1.0,
+                    help="scaling: train on this nested random fraction of the vox2 speakers")
     ap.add_argument("--model", choices=("attn", "graph"), default="attn",
                     help="attn: tokens = hidden neurons (AttnNet); graph: input + hidden neurons as nodes, synapses as edges")
     ap.add_argument("--cpu", action="store_true", help="force CPU (local tests)")
@@ -384,6 +390,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     tag = (a.family + ("_graph" if a.model == "graph" else "") + ("_shufW" if a.shuffle_weights else "") + ("_noaug" if a.no_aug else "")
            + ("" if a.features == "all" else f"_{a.features}only")
+           + (f"_spk{a.speaker_frac:g}" if a.speaker_frac < 1 else "")
            + (f"_wn{a.w_noise:g}" if a.w_noise else "") + (f"_nd{a.neuron_drop:g}" if a.neuron_drop else ""))
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
@@ -403,6 +410,15 @@ def main():
             if n != "in_idx":
                 tr[n] = tr[n][k]                                  # one array at a time: peak RAM ~ 1.5x W
         assert (tr["AUG"] == "").all()
+    if a.speaker_frac < 1:
+        u = np.unique(tr["PID"].astype(str))
+        order = np.random.default_rng(a.seed + 2).permutation(len(u))   # own stream: rest of the run = main runs
+        keep = u[order[:max(1, round(a.speaker_frac * len(u)))]]
+        k = np.flatnonzero(np.isin(tr["PID"].astype(str), keep))
+        log(f"scaling: {len(keep)} of {len(u)} speakers, {len(k)} of {len(tr['PID'])} train rows kept")
+        for n in list(tr):
+            if n != "in_idx":
+                tr[n] = tr[n][k]
     if a.smoke:
         full_rows = len(tr["W"])
         k = np.sort(rng.choice(full_rows, min(40000, full_rows), replace=False))
