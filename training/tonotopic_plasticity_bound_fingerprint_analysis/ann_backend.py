@@ -28,6 +28,10 @@ Gaussian noise of S x (sd of the raw training weights) to every weight, and zero
 of a random fraction P of the hidden neurons, fresh each step. Rates are never touched, so it is
 moot with --features rates. Local subset test (weights only, 0.1 / 0.15): EER 0.2320 -> 0.2265.
 
+Model --model graph (GraphNet): neural-graph reader. Input neurons and hidden neurons are nodes,
+every real synapse is an edge carrying its weight; edge updates + mean message passing both ways +
+self-attention over all nodes. Same data, loss, eval and controls as the default --model attn.
+
 Control --no-aug: train on the clean vox2 rows only (augmented copies dropped; vox1 is clean anyway).
 Half the rows = half the steps per epoch, so match the updates of the main run with
 --epochs 80 --warmup 2 --margin-warmup 10. If EER gets clearly worse, the augmentation helps.
@@ -156,11 +160,118 @@ class AttnNet(nn.Module):
         x = torch.cat([w.reshape(B, self.T * self.O, self.H), g, hr[:, None, :]], 1)
         return x[:, self.keep].transpose(1, 2)
 
+    @torch.no_grad()
+    def fit_norm(self, w, ir, hr):
+        f = self.tokens(w, ir, hr).reshape(-1, self.n_feat)
+        self.mu.copy_(f.mean(0))
+        self.sd.copy_(f.std(0).clamp_min(1e-3))
+
     def forward(self, w, ir, hr):
         x = (self.tokens(w.float(), ir.float(), hr.float()) - self.mu) / self.sd
         x = self.proj(x) + self.band_emb(self.band) + self.slot_emb(self.slot)
         x = self.norm(self.enc(x))                              # attention between hidden neurons
         a = torch.softmax(self.att(x).float(), dim=1)            # (B,H,1) attentive stats pooling
+        x = x.float()
+        m = (a * x).sum(1)
+        s = ((a * x * x).sum(1) - m * m).clamp_min(1e-6).sqrt()
+        return self.head(torch.cat([m, s], 1))
+
+
+class GraphLayer(nn.Module):
+    """Edge update from (edge, its input node, its hidden node), then mean of edge messages into
+    both end nodes, then self-attention over all nodes. Pre-norm residual throughout. The wiring is
+    the same for every fingerprint, so gather and mean-scatter are matmuls with fixed 0/1 matrices
+    (tensor cores; ~10x faster than index gather + index_add_ on a T4)."""
+
+    def __init__(self, d, de, heads, drop):
+        super().__init__()
+        self.ln_e, self.ln_i, self.ln_h = nn.LayerNorm(de), nn.LayerNorm(d), nn.LayerNorm(d)
+        self.p_e, self.p_i, self.p_h = nn.Linear(de, 2 * de), nn.Linear(d, 2 * de), nn.Linear(d, 2 * de)
+        self.edge = nn.Sequential(nn.GELU(), nn.Linear(2 * de, de))   # = MLP of concat, nodes projected first
+        self.msg = nn.Linear(de, 2 * d)                           # -> message to hidden | to input
+        self.upd_h = nn.Sequential(nn.LayerNorm(2 * d), nn.Linear(2 * d, 2 * d), nn.GELU(), nn.Linear(2 * d, d))
+        self.upd_i = nn.Sequential(nn.LayerNorm(2 * d), nn.Linear(2 * d, 2 * d), nn.GELU(), nn.Linear(2 * d, d))
+        self.att = nn.TransformerEncoderLayer(d, heads, 2 * d, drop, batch_first=True, norm_first=True,
+                                              activation="gelu")
+        self.drop = nn.Dropout(drop)
+
+    def forward(self, xi, xh, e, g_i, g_h, s_i, s_h):
+        z = self.p_e(self.ln_e(e)) + g_i @ self.p_i(self.ln_i(xi)) + g_h @ self.p_h(self.ln_h(xh))
+        e = e + self.drop(self.edge(z))
+        mh, mi = self.msg(e).chunk(2, -1)
+        ah, ai = s_h @ mh, s_i @ mi
+        xh = xh + self.drop(self.upd_h(torch.cat([xh, ah.to(xh.dtype)], -1)))
+        xi = xi + self.drop(self.upd_i(torch.cat([xi, ai.to(xi.dtype)], -1)))
+        x = self.att(torch.cat([xi, xh], 1))
+        return x[:, :xi.shape[1]], x[:, xi.shape[1]:], e
+
+
+class GraphNet(nn.Module):
+    """Neural-graph reader (Kofinas et al., ICLR 2024): the fingerprint as a graph, input neurons and
+    hidden neurons are nodes, every real synapse is an edge carrying its weight. Unlike AttnNet, each
+    input neuron is a node of its own and sees all its outgoing weights (how every hidden neuron
+    learned from it), and hidden neurons sharing an input exchange information through it.
+    Edge init: weight + type/offset embedding; input node: log rate + type/band embedding; hidden node:
+    log rate + band/slot embedding. --features drops the weights (edges keep only the wiring
+    embeddings) or the rates (nodes keep only their embeddings), as in AttnNet."""
+
+    def __init__(self, in_idx, n_in, n_bands, hpb, d=128, layers=4, heads=4, emb=256, drop=0.1,
+                 features="all"):
+        super().__init__()
+        T, O, H = in_idx.shape
+        self.T, self.O, self.H, self.n_in = T, O, H, n_in
+        self.use_w, self.use_r = features in ("all", "weights"), features in ("all", "rates")
+        flat = torch.as_tensor(in_idx).reshape(-1)                # (T*O*H,), slot order of w.reshape
+        valid = torch.nonzero(flat < n_in).squeeze(1)
+        t, o, h = valid // (O * H), (valid // H) % O, valid % H
+        src = flat[valid]
+        for n, v in dict(eslot=valid, src=src, dst=h, etype=t, eoff=o,
+                         in_type=torch.arange(n_in) % T, in_band=torch.arange(n_in) // T,
+                         band=torch.arange(H) // hpb, slot=torch.arange(H) % hpb).items():
+            self.register_buffer(n, v, persistent=False)
+        assert (self.in_band < n_bands).all()
+        g_i = F.one_hot(src, n_in).float()                        # (E,n_in) gather; s_i (n_in,E) mean-scatter
+        g_h = F.one_hot(h, H).float()
+        for n, g in dict(i=g_i, h=g_h).items():
+            self.register_buffer(f"g_{n}", g, persistent=False)
+            self.register_buffer(f"s_{n}", (g / g.sum(0).clamp_min(1)).T.contiguous(), persistent=False)
+        for n, k in dict(w=1, ir=n_in, hr=H).items():             # standardisation
+            self.register_buffer(f"{n}_mu", torch.zeros(k))
+            self.register_buffer(f"{n}_sd", torch.ones(k))
+        de = d // 2
+        self.e_w, self.e_type, self.e_off = nn.Linear(1, de), nn.Embedding(T, de), nn.Embedding(O, de)
+        self.i_r, self.i_type, self.i_band = nn.Linear(1, d), nn.Embedding(T, d), nn.Embedding(n_bands, d)
+        self.h_r, self.h_band, self.h_slot = nn.Linear(1, d), nn.Embedding(n_bands, d), nn.Embedding(hpb, d)
+        self.kind = nn.Embedding(2, d)                            # input node | hidden node
+        self.layers = nn.ModuleList(GraphLayer(d, de, heads, drop) for _ in range(layers))
+        self.norm = nn.LayerNorm(d)
+        self.att = nn.Sequential(nn.Linear(d, d // 2), nn.Tanh(), nn.Linear(d // 2, 1))
+        self.head = nn.Sequential(nn.Linear(2 * d, emb), nn.BatchNorm1d(emb))
+        self.n_edges = len(valid)
+
+    @torch.no_grad()
+    def fit_norm(self, w, ir, hr):
+        we = w.reshape(w.shape[0], -1)[:, self.eslot]
+        self.w_mu.fill_(we.mean()); self.w_sd.fill_(we.std().clamp_min(1e-3))
+        self.ir_mu.copy_(ir.mean(0)); self.ir_sd.copy_(ir.std(0).clamp_min(1e-3))
+        self.hr_mu.copy_(hr.mean(0)); self.hr_sd.copy_(hr.std(0).clamp_min(1e-3))
+
+    def forward(self, w, ir, hr):
+        B = w.shape[0]
+        e = self.e_type(self.etype) + self.e_off(self.eoff)        # (E,de)
+        xi = self.i_type(self.in_type) + self.i_band(self.in_band) + self.kind.weight[0]
+        xh = self.h_band(self.band) + self.h_slot(self.slot) + self.kind.weight[1]
+        e, xi, xh = (z.expand(B, -1, -1) for z in (e, xi, xh))
+        if self.use_w:
+            we = (w.float().reshape(B, -1)[:, self.eslot] - self.w_mu) / self.w_sd
+            e = e + self.e_w(we[..., None])
+        if self.use_r:
+            xi = xi + self.i_r(((ir.float() - self.ir_mu) / self.ir_sd)[..., None])
+            xh = xh + self.h_r(((hr.float() - self.hr_mu) / self.hr_sd)[..., None])
+        for layer in self.layers:
+            xi, xh, e = layer(xi, xh, e, self.g_i, self.g_h, self.s_i, self.s_h)
+        x = self.norm(torch.cat([xi, xh], 1))
+        a = torch.softmax(self.att(x).float(), dim=1)             # attentive stats pooling, all nodes
         x = x.float()
         m = (a * x).sum(1)
         s = ((a * x * x).sum(1) - m * m).clamp_min(1e-6).sqrt()
@@ -261,6 +372,8 @@ def main():
                     help="train only: Gaussian weight noise, in units of the raw training-weight sd")
     ap.add_argument("--neuron-drop", type=float, default=0.0,
                     help="train only: fraction of hidden neurons whose incoming weights are zeroed each step")
+    ap.add_argument("--model", choices=("attn", "graph"), default="attn",
+                    help="attn: tokens = hidden neurons (AttnNet); graph: input + hidden neurons as nodes, synapses as edges")
     ap.add_argument("--cpu", action="store_true", help="force CPU (local tests)")
     a = ap.parse_args()
     assert not (a.shuffle_weights and a.features == "rates"), "--shuffle-weights is moot with --features rates"
@@ -269,7 +382,7 @@ def main():
     if a.smoke:
         a.epochs = 2
     os.makedirs(a.out, exist_ok=True)
-    tag = (a.family + ("_shufW" if a.shuffle_weights else "") + ("_noaug" if a.no_aug else "")
+    tag = (a.family + ("_graph" if a.model == "graph" else "") + ("_shufW" if a.shuffle_weights else "") + ("_noaug" if a.no_aug else "")
            + ("" if a.features == "all" else f"_{a.features}only")
            + (f"_wn{a.w_noise:g}" if a.w_noise else "") + (f"_nd{a.neuron_drop:g}" if a.neuron_drop else ""))
     torch.manual_seed(a.seed)
@@ -314,22 +427,19 @@ def main():
         f"RAM W {tr['W'].nbytes / 1e9:.1f} GB")
 
     g = GEOM[a.family]
-    net = AttnNet(tr["in_idx"], tr["IR"].shape[1], g["n_bands"], g["hpb"], a.d, a.layers, a.heads,
+    net = {"attn": AttnNet, "graph": GraphNet}[a.model](tr["in_idx"], tr["IR"].shape[1], g["n_bands"], g["hpb"], a.d, a.layers, a.heads,
                   features=a.features).to(dev)
     # token feature standardisation from 20k training rows
     k = rng.choice(len(y), min(20000, len(y)), replace=False)
-    with torch.no_grad():
-        f = net.tokens(*(torch.from_numpy(x).float().to(dev) for x in rows(tr, np.sort(k))))
-        f = f.reshape(-1, net.n_feat)
-        net.mu.copy_(f.mean(0))
-        net.sd.copy_(f.std(0).clamp_min(1e-3))
+    net.fit_norm(*(torch.from_numpy(x).float().to(dev) for x in rows(tr, np.sort(k))))
     w_sd = float(rows(tr, np.sort(k))[0].astype(np.float32).std())
     if reg:
         log(f"regularisation: weight noise {a.w_noise} x sd {w_sd:.4f}, neuron drop {a.neuron_drop}")
     aam = AAMSoftmax(256, n_cls).to(dev)
     n_par = sum(p.numel() for p in net.parameters())
     log(f"model: {n_par / 1e6:.2f}M params (+ AAM {aam.W.numel() / 1e6:.2f}M), "
-        f"{net.H} tokens x {net.n_feat} features")
+        + (f"{net.H} tokens x {net.n_feat} features" if a.model == "attn"
+           else f"{net.n_in} input + {net.H} hidden nodes, {net.n_edges} edges"))
 
     steps_ep = len(y) // a.batch
     total, warm = steps_ep * a.epochs, int(steps_ep * a.warmup)

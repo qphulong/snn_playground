@@ -275,3 +275,45 @@ wn 0.1, nd 0.15 (smoke v51 OK: 22 ms/step, peak RAM 7.8 GB):
 - Weights' contribution is unchanged: v52 - v53 = -0.0104 (40/40 better), vs v47 - v48 -0.0142.
 - Conclusion: the shortfall is not reader looseness/overfitting of this kind. Direction
   closed; the flags stay in ann_backend.py, default off.
+
+## 2026-10-17/18 — Neural-graph (GNN) reader (negative)
+
+Idea (user): the final weights are a snapshot of the clip's STDP history; read them with a
+network built for weight spaces. Over-time weight snapshots were tried earlier and matched rates,
+so not repeated. Chosen: neural-graph reader after Kofinas et al., ICLR 2024
+(arXiv 2403.12143; related: Zhou et al. NeurIPS 2023 NFNs, Navon et al. 2023 DWSNets).
+
+`ann_backend.py --model graph` (GraphNet, default stays `attn`): nodes = 80 input + 40 hidden
+neurons, edges = the 1,520 real synapses carrying their weight (+ type / band-offset embedding).
+Per layer (4): edge update from (edge, its input node, its hidden node), mean messages into both
+end nodes, self-attention over all 120 nodes; attentive stats pooling over all nodes. Unlike
+AttnNet each input neuron is its own node and sees all its outgoing weights. 1.67M params.
+--features / --shuffle-weights behave as in AttnNet (checked: rates-only ignores w, weights-only
+ignores rates). Gather / mean-scatter are matmuls with fixed 0/1 wiring matrices (equal to the
+index version to 6e-7).
+
+Speed (T4, batch 256): v55 251 ms/step with index gather/index_add, v57 221 ms/step with matmuls
+(vs 22 ms for AttnNet) -> ~26 min/epoch, so 20 epochs (40 would exceed the 12 h limit). Smoke
+EER after 2 x 40k rows: 0.268 both. Peak RAM 7.8 GB.
+
+All-clips B, 20 epochs (cosine over 20, so not schedule-matched to the 40-epoch attn runs):
+
+| ver | reader | tokens | best (ep) | final | rank-1 final | train acc final |
+|---|---|---|---|---|---|---|
+| v58 | graph | weights + rates | 0.1883 (4) | 0.2131 | 0.323 | 0.810 |
+| v59 | graph | rates + shuffled weights | 0.1993 (4) | 0.2327 | 0.296 | 0.788 |
+| v47 | attn | weights + rates | 0.1868 (4) | 0.1905 | 0.353 | 0.766 |
+| v48 | attn | rates + shuffled weights | 0.1978 (5) | 0.2051 | 0.330 | 0.747 |
+
+- **Best equals attn**: 0.1883 vs 0.1868 (full), 0.1993 vs 0.1978 (shuffled).
+- **Weight contribution unchanged**: at the best epoch real - shuffled = -0.011 for both readers.
+  Paired by epoch v58 - v59 = -0.0155 (20/20 better) vs attn -0.0126 over its first 20 epochs,
+  but the extra gap comes from v59 overfitting faster, not from the weights being read better.
+- **Overfits hard after ep 4**: train acc rises to 0.81 (highest of all runs) while vox1 EER climbs
+  0.188 -> 0.213. More capacity goes into memorising training speakers/sessions.
+- Three readers (attn, attn + weight noise/neuron drop, graph) peak at ~0.187 with the same
+  ~0.011 weight gain. Reading is not the bottleneck; most likely the speaker information kept in
+  the fingerprint (it converges per session by design, so session cues dominate what readers can
+  memorise). Raw-audio ECAPA on the same vox2 speakers reaches ~0.06, so the number of training
+  speakers is not the limit by itself. Proposed check: speaker-count scaling (25/50/100% of vox2
+  speakers) with the attn reader. Reader search closed.
