@@ -177,3 +177,5 @@ Kaggle's API cannot set a version message, so every push is recorded here (push.
 | 2026-10-23 10:34 | phlongquan | fp-rate-screen | 10 | screen B_hz20_in20 code@3b00b6b+dirty 2026-10-23 10:34 | exp1 wave 3: B_hz20_in20 (approved 8 h window) |
 | 2026-10-23 10:34 | phlongquan | fp-rate-screen | 11 | screen B_hz10_in20 code@3b00b6b+dirty 2026-10-23 10:34 | exp1 wave 3: B_hz10_in20 (approved 8 h window) |
 | 2026-10-23 10:41 | phlongquan | fp-rate-screen | 12 | screen B_hz14_in20_vth code@3b00b6b+dirty 2026-10-23 10:41 | exp1 wave 3b: B_hz14_in20_vth (approved 8 h window) |
+| 2026-10-23 13:27 | qphulong | snnfp-vox2-s31-k8-hz20smoke | 1 | vox2 s31 k=8 aug=1 B limit=1000 code@5e59e95+dirty 2026-10-23 13:27 | lab_01 full-scale smoke test, B_hz20_in20 (option A setup) |
+| 2026-10-23 13:27 | qphulong | snnfp-vox1-s07-k8-hz20smoke | 1 | vox1 s07 k=8 aug=0 B code@5e59e95+dirty 2026-10-23 13:27 | lab_01 full-scale smoke test, B_hz20_in20, full dev_07 k=8 (picks check) |

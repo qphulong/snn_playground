@@ -21,7 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 EXPECT = {"A_final": dict(weights=(2, 11, 128), n_in=128, H=128, hz=(3, 20)),
-          "B_final": dict(weights=(4, 11, 40), n_in=80, H=40, hz=(2, 10))}
+          "B_final": dict(weights=(4, 11, 40), n_in=80, H=40, hz=(2, 10)),
+          # lab_01 exp1 pick: calibrated to 20 Hz hidden / 20 Hz input on 8 vox2 shard01 clips
+          "B_hz20_in20": dict(weights=(4, 11, 40), n_in=80, H=40, hz=(15, 25), in_hz=(15, 25))}
 
 
 def check(f):
@@ -58,11 +60,14 @@ def check(f):
     isc = z["aug_kind"] == ""
     hz = (z["hid_counts"].astype(float) / (T[:, None] / 1000))[isc].mean()
     ok(e["hz"][0] <= hz <= e["hz"][1], f"hidden rate {hz:.2f} Hz")
+    in_hz = (z["in_counts"].astype(float) / (T[:, None] / 1000))[isc].mean()
+    ok(in_hz >= e.get("in_hz", (0, 1e9))[0] and in_hz <= e.get("in_hz", (0, 1e9))[1],
+       f"input rate {in_hz:.2f} Hz")
     silent = (z["hid_counts"][isc] == 0).mean() * 100
     ok(silent <= 10, f"{silent:.1f}% silent hidden cells")
     rep = dict(file=os.path.basename(f), version=v, N=N, clean=len(clean),
                sessions=len(per_sess), speakers=len({p for p, _ in per_sess}),
-               aug={k: c for k, c in sorted(kinds.items()) if k}, hid_hz=round(hz, 2),
+               aug={k: c for k, c in sorted(kinds.items()) if k}, hid_hz=round(hz, 2), in_hz=round(in_hz, 2),
                silent_pct=round(silent, 2), mean_T_s=round(T[isc].mean() / 1000, 2),
                s_fp_worker=round(m["sec_per_fp_worker"], 3), MB=round(os.path.getsize(f) / 1e6),
                problems=bad)
@@ -98,7 +103,8 @@ def main():
             if key in local:
                 import fullscale as FS
                 m = next(iter(vs.values()))[1]
-                ref = {e["label"] for e in FS.enumerate_shard(local[key], m["per_session"])}
+                ents = FS.enumerate_shard(local[key], m["per_session"])
+                ref = {e["label"] for e in ents[:m.get("limit") or None]}
                 same = ref == sets[0]
                 all_ok &= same
                 print(f"  picks vs local {local[key]}: {'identical' if same else 'DIFFERENT'} "

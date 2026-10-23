@@ -24,7 +24,9 @@ OWNER = "qphulong"                                   # owns the datasets
 CAL = f"{OWNER}/vox2-voices-200person-shard01"
 # measured on Kaggle CPU (4 workers), timing test 2026-10-10: wall s per fingerprint
 S_PER_FP = {("A_final", "vox2"): 0.389, ("B_final", "vox2"): 0.278,
-            ("A_final", "vox1"): 0.456, ("B_final", "vox1"): 0.370}
+            ("A_final", "vox1"): 0.456, ("B_final", "vox1"): 0.370,
+            # lab_01 exp1: per-clip sim time about unchanged at 20/20 Hz -> B_final's numbers
+            ("B_hz20_in20", "vox2"): 0.278, ("B_hz20_in20", "vox1"): 0.370}
 
 # first line printed before any network step: an empty log then means the machine never ran us.
 # pip is time-limited and loud, so a stalled install fails the session instead of hanging it silently.
@@ -104,6 +106,7 @@ for f in sorted(glob.glob(f"{OUT}/fp_*.npz")):
              sessions=int(len(set(zip(z["person_ids"], z["session_ids"])))),
              aug_kind={str(k): int(c) for k, c in zip(*np.unique(z["aug_kind"], return_counts=True))},
              hid_hz=float((hc / T)[clean].mean()), silent_pct=float((hc[clean] == 0).mean() * 100),
+             in_hz=float((z["in_counts"].astype(float) / T)[clean].mean()),
              sec_per_fp_worker=m["sec_per_fp_worker"], MB=os.path.getsize(f) / 1e6,
              exc_scale=m["exc_scale"], shapes={k: list(z[k].shape) for k in z.files})
     summ["files"][os.path.basename(f)] = s

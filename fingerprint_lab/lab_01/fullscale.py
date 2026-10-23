@@ -18,8 +18,8 @@ corrupted copy of the audio (noise / babble / reverb / reverb+noise, see snnfp/a
 Babble is built from other speakers' clips of the same shard. Use it for the TRAIN corpus;
 the eval corpus is normally clean (--aug-copies 0).
 
-Calibration (zca20 encoder statistics + hidden-drive exc_scale, only for versions that need
-them) is computed deterministically from --cal-root (training corpus!) and saved to
+Calibration (zca20 encoder statistics, input gain for in_hz versions, hidden-drive exc_scale,
+only for versions that need them) is computed deterministically from --cal-root (training corpus!) and saved to
 <out>/calibration_<version>.json; if that file exists it is loaded instead, so every session
 of a run uses identical constants. Copy it between sessions or always attach the same cal-root.
 
@@ -97,12 +97,15 @@ def calibration(version, cal_root, out_dir, max_ms, n_cal=64, n_drive=8):
             if cal is not None:
                 c["zca"] = dict(mu=cal["mu"].tolist(), W=cal["W"].tolist(), gains=cal["gains"],
                                 target_hz=cal["target_hz"])
+                if "in_gain" in cal:          # in_hz versions: gains above already include it
+                    c["in_gain"], c["in_hz"] = cal["in_gain"], cal["in_hz"]
         os.makedirs(out_dir, exist_ok=True)
         json.dump(c, open(path, "w"))
         log(f"[cal] computed -> {path}")
     zca = None
     if c["zca"] is not None:
-        zca = dict(mu=np.array(c["zca"]["mu"]), W=np.array(c["zca"]["W"]), gains=c["zca"]["gains"])
+        zca = dict(mu=np.array(c["zca"]["mu"]), W=np.array(c["zca"]["W"]), gains=c["zca"]["gains"],
+                   in_gain=c.get("in_gain"))
     return zca, c["exc_scale"]
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -203,6 +206,7 @@ def run_shard(args, root, zca, exc_scale):
     meta = dict(version=args.version, spec=V.get(args.version), exc_scale=exc_scale,
                 corpus=args.corpus, shard=name, per_session=args.per_session,
                 aug_copies=args.aug_copies, max_ms=args.max_ms, frame_ms=X.FRAME_MS,
+                limit=args.limit, in_gain=(zca or {}).get("in_gain"),
                 n_in=ex.P.n_in, n_hidden=ex.P.n_hidden, n_jobs=len(jobs),
                 sec_per_fp_worker=t_work * args.workers / max(n_work, 1))
     tmp = out + ".tmp.npz"

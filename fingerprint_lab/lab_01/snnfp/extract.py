@@ -71,10 +71,43 @@ class Extractor:
         return self.fingerprint(self.current(feat, s), s)
 
 
+def calibrate_in_gain(spec, cal, feats, target_hz, lo=0.1, hi=10.0, iters=8, seed=0, log=print):
+    """Multiplier on both zca20 encoder gains so the mean input-layer rate over `feats` hits
+    target_hz (geometric bisection, as screen.calibrate_in_gain). Returns (in_gain, achieved_hz)."""
+    import math
+
+    def rate(k):
+        ex = Extractor({**spec, "in_gain": k}, cal)
+        return float(np.mean([ex.net.run(ex.current(f, seed + n), seed + n)["in_counts"].mean()
+                              * 1000.0 / f.shape[1] for n, f in enumerate(feats)]))
+
+    r_lo, r_hi = rate(lo), rate(hi)
+    if not r_lo < target_hz < r_hi:
+        k = lo if target_hz <= r_lo else hi
+        log(f"[in] target {target_hz} Hz outside [{r_lo:.2f}, {r_hi:.2f}] -> in_gain {k}")
+        return k, (r_lo if k == lo else r_hi)
+    for _ in range(iters):
+        mid = math.sqrt(lo * hi)
+        if rate(mid) < target_hz:
+            lo = mid
+        else:
+            hi = mid
+    k = math.sqrt(lo * hi)
+    r = rate(k)
+    log(f"[in] in_gain {k:.3f} -> input {r:.2f} Hz (target {target_hz})")
+    return k, r
+
+
 def calibrate_version(spec, train_sigs, n_drive=8, seed=0, log=print):
-    """Encoder calibration (zca20) and hidden-drive calibration (rate_match), on training
-    clips only. Returns (cal, exc_scale, achieved_hz)."""
+    """Encoder calibration (zca20), input-rate calibration (in_hz: the gain is folded into
+    cal["gains"]) and hidden-drive calibration (rate_match), on training clips only.
+    Returns (cal, exc_scale, achieved_hz)."""
     cal = E.calibrate_zca(train_sigs, seed=seed, log=log) if spec["encoder"] == "zca20" else None
+    if spec.get("in_hz"):
+        ex = Extractor(spec, cal)
+        feats = [ex.features(s) for s in train_sigs[:n_drive]]
+        k, hz = calibrate_in_gain(spec, cal, feats, spec["in_hz"], seed=seed, log=log)
+        cal = dict(cal, gains={t: g * k for t, g in cal["gains"].items()}, in_gain=k, in_hz=hz)
     if not spec.get("rate_match"):
         return cal, 1.0, None
     ex = Extractor(spec, cal)
