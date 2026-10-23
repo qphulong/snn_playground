@@ -1,0 +1,307 @@
+[
+ {
+  "n": 1,
+  "time": "11:47:39",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 6,
+  "per_session": 0,
+  "check": true
+ },
+ {
+  "n": 2,
+  "time": "11:49:39",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 1,
+  "per_session": 0
+ },
+ {
+  "n": 3,
+  "time": "11:49:54",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 2,
+  "per_session": 0
+ },
+ {
+  "n": 4,
+  "time": "11:50:09",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 3,
+  "per_session": 0
+ },
+ {
+  "n": 5,
+  "time": "11:50:24",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 4,
+  "per_session": 0
+ },
+ {
+  "n": 6,
+  "time": "11:50:39",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 5,
+  "per_session": 0
+ },
+ {
+  "n": 7,
+  "time": "11:50:54",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 7,
+  "per_session": 0
+ },
+ {
+  "n": 8,
+  "time": "11:51:09",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 8,
+  "per_session": 0
+ },
+ {
+  "n": 9,
+  "time": "11:51:24",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 9,
+  "per_session": 0
+ },
+ {
+  "n": 10,
+  "time": "11:51:39",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 10,
+  "per_session": 0
+ },
+ {
+  "n": 11,
+  "time": "11:51:54",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 11,
+  "per_session": 0
+ },
+ {
+  "n": 12,
+  "time": "11:52:09",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 12,
+  "per_session": 0
+ },
+ {
+  "n": 13,
+  "time": "11:52:24",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 13,
+  "per_session": 0
+ },
+ {
+  "n": 14,
+  "time": "11:52:39",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 14,
+  "per_session": 0
+ },
+ {
+  "n": 15,
+  "time": "11:52:54",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 15,
+  "per_session": 0
+ },
+ {
+  "n": 16,
+  "time": "11:53:09",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 16,
+  "per_session": 0
+ },
+ {
+  "n": 17,
+  "time": "11:53:24",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 17,
+  "per_session": 0
+ },
+ {
+  "n": 18,
+  "time": "11:53:39",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 18,
+  "per_session": 0
+ },
+ {
+  "n": 19,
+  "time": "11:53:54",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 19,
+  "per_session": 0
+ },
+ {
+  "n": 20,
+  "time": "11:54:09",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 20,
+  "per_session": 0
+ },
+ {
+  "n": 21,
+  "time": "11:54:24",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 21,
+  "per_session": 0
+ },
+ {
+  "n": 22,
+  "time": "11:54:39",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 22,
+  "per_session": 0
+ },
+ {
+  "n": 23,
+  "time": "11:54:54",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 23,
+  "per_session": 0
+ },
+ {
+  "n": 24,
+  "time": "11:55:09",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 24,
+  "per_session": 0
+ },
+ {
+  "n": 25,
+  "time": "11:55:24",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 25,
+  "per_session": 0
+ },
+ {
+  "n": 26,
+  "time": "11:55:39",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 26,
+  "per_session": 0
+ },
+ {
+  "n": 27,
+  "time": "11:55:54",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 27,
+  "per_session": 0
+ },
+ {
+  "n": 28,
+  "time": "11:56:09",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 28,
+  "per_session": 0
+ },
+ {
+  "n": 29,
+  "time": "11:56:24",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 29,
+  "per_session": 0
+ },
+ {
+  "n": 30,
+  "time": "11:56:39",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 30,
+  "per_session": 0
+ },
+ {
+  "n": 31,
+  "time": "11:56:54",
+  "account": "jselena",
+  "corpus": "vox2",
+  "shard": 31,
+  "per_session": 0
+ },
+ {
+  "n": 32,
+  "time": "11:57:09",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 1,
+  "per_session": 8
+ },
+ {
+  "n": 33,
+  "time": "11:57:24",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 2,
+  "per_session": 8
+ },
+ {
+  "n": 34,
+  "time": "11:57:39",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 3,
+  "per_session": 8
+ },
+ {
+  "n": 35,
+  "time": "11:57:54",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 4,
+  "per_session": 8
+ },
+ {
+  "n": 36,
+  "time": "11:58:09",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 5,
+  "per_session": 8
+ },
+ {
+  "n": 37,
+  "time": "11:58:24",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 6,
+  "per_session": 8
+ },
+ {
+  "n": 38,
+  "time": "11:58:39",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 7,
+  "per_session": 8
+ }
+]

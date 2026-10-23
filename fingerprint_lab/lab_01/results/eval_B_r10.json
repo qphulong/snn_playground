@@ -1,0 +1,75 @@
+{
+ "name": "B_r10",
+ "meta": {
+  "name": "B_r10",
+  "replicate": 0,
+  "spec": {
+   "family": "B",
+   "encoder": "zca20",
+   "gains": null,
+   "net": {
+    "n_bands": 20,
+    "n_types": 4,
+    "hpb": 4,
+    "R": 10,
+    "wrap": false
+   },
+   "rate_match": 5.0
+  },
+  "exc_scale": 2.640640583841485,
+  "drive_hz": 5.007363046697501,
+  "n_in": 80,
+  "n_hidden": 80,
+  "frame_ms": 50,
+  "sec_per_clip_worker": 0.840704032421112,
+  "cal_sec": 17.854361295700073
+ },
+ "health": {
+  "hidden_hz": 5.44298139537244,
+  "input_hz": 5.343774266857725,
+  "hidden_silent_pct": 0.02091346153846154,
+  "hidden_dead_units_pct": 0.0,
+  "input_silent_pct": 1.2552884615384614,
+  "weight_zero_pct": 31.604578754578753,
+  "n_weight_dims": 6720,
+  "sec_per_clip_worker": 0.840704032421112,
+  "exc_scale": 2.640640583841485
+ },
+ "lda": {
+  "full": {
+   "eer": 0.3301724769681742,
+   "sd": 0.003920150010102186,
+   "clean_query": 0.32891266226968174,
+   "aug_query": 0.4018239635678392
+  },
+  "rates": {
+   "eer": 0.333125,
+   "sd": 0.004580941712768554
+  },
+  "input": {
+   "eer": 0.29541679752931327,
+   "sd": 0.004419842049825017
+  },
+  "weights": {
+   "eer": 0.36708320247068676,
+   "sd": 0.003942049646043419
+  }
+ },
+ "mlp": {},
+ "convergence_weights": {
+  "auc_session_vs_other_speaker": 0.9817075,
+  "auc_session_vs_same_speaker": 0.895565,
+  "auc_speaker_vs_other_speaker": 0.7626175,
+  "cos_same_session": 0.4725889563560486,
+  "cos_same_speaker": 0.17314229905605316,
+  "cos_other_speaker": 0.0006130012916401029
+ },
+ "convergence_rates": {
+  "auc_session_vs_other_speaker": 0.76466,
+  "auc_session_vs_same_speaker": 0.6967675,
+  "auc_speaker_vs_other_speaker": 0.57611,
+  "cos_same_session": 0.4685073494911194,
+  "cos_same_speaker": 0.1410970538854599,
+  "cos_other_speaker": 0.010651924647390842
+ }
+}

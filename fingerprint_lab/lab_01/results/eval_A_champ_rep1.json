@@ -1,0 +1,90 @@
+{
+ "name": "A_champ_rep1",
+ "meta": {
+  "name": "A_champ",
+  "replicate": 1,
+  "spec": {
+   "family": "A",
+   "encoder": "gamma",
+   "gains": {
+    "sust": 1.0,
+    "onset": 3.0
+   },
+   "net": {
+    "n_types": 2,
+    "hpb": 2,
+    "R": 5,
+    "wrap": true,
+    "mode": "continuous",
+    "n_epochs": 2,
+    "readout": "final",
+    "vth_rest": 0.45,
+    "tau_a": 40.0,
+    "beta": 3.5,
+    "tau_h": 150.0,
+    "tau_vth": 60.0,
+    "vth_jump": 1.0,
+    "apre": 0.008,
+    "apost": -0.0096,
+    "norm_limit_inh": 0.4,
+    "norm_dt": 25
+   },
+   "rate_match": null
+  },
+  "exc_scale": 1.0,
+  "drive_hz": null,
+  "n_in": 128,
+  "n_hidden": 128,
+  "frame_ms": 50,
+  "sec_per_clip_worker": 0.35746974881490073,
+  "cal_sec": 0.51169753074646
+ },
+ "health": {
+  "hidden_hz": 7.908530927555651,
+  "input_hz": 10.729133660719176,
+  "hidden_silent_pct": 1.8849158653846156,
+  "hidden_dead_units_pct": 0.0,
+  "input_silent_pct": 5.489783653846154,
+  "weight_zero_pct": 23.442109648164337,
+  "n_weight_dims": 2816,
+  "sec_per_clip_worker": 0.35746974881490073,
+  "exc_scale": 1.0
+ },
+ "lda": {
+  "full": {
+   "eer": 0.34899942420435515,
+   "sd": 0.003711161259151753,
+   "clean_query": 0.34645820247068676,
+   "aug_query": 0.3822815902428811
+  },
+  "rates": {
+   "eer": 0.3629167975293133,
+   "sd": 0.00435400358148082
+  },
+  "input": {
+   "eer": 0.35546861913735345,
+   "sd": 0.004360495916819627
+  },
+  "weights": {
+   "eer": 0.37250000000000005,
+   "sd": 0.003820562436221131
+  }
+ },
+ "mlp": {},
+ "convergence_weights": {
+  "auc_session_vs_other_speaker": 0.9349725,
+  "auc_session_vs_same_speaker": 0.8305275,
+  "auc_speaker_vs_other_speaker": 0.70651,
+  "cos_same_session": 0.5330268144607544,
+  "cos_same_speaker": 0.21440628170967102,
+  "cos_other_speaker": 0.0021658616606146097
+ },
+ "convergence_rates": {
+  "auc_session_vs_other_speaker": 0.926855,
+  "auc_session_vs_same_speaker": 0.8444075,
+  "auc_speaker_vs_other_speaker": 0.650355,
+  "cos_same_session": 0.7650726437568665,
+  "cos_same_speaker": 0.2642550766468048,
+  "cos_other_speaker": 0.009499527513980865
+ }
+}

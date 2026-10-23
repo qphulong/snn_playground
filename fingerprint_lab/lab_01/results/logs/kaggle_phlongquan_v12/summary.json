@@ -1,0 +1,12 @@
+{
+ "runs": [
+  [
+   "B_hz14_in20_vth",
+   0
+  ]
+ ],
+ "session_h": 0.7010578075382444,
+ "evals": [
+  "eval_B_hz14_in20_vth.json"
+ ]
+}

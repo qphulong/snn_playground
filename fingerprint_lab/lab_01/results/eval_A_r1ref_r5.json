@@ -1,0 +1,75 @@
+{
+ "name": "A_r1ref_r5",
+ "meta": {
+  "name": "A_r1ref_r5",
+  "replicate": 0,
+  "spec": {
+   "family": "A",
+   "encoder": "gamma",
+   "gains": {
+    "sust": 0.3,
+    "onset": 2.25,
+    "phase": 0.45
+   },
+   "net": {
+    "R": 5
+   },
+   "rate_match": null
+  },
+  "exc_scale": 1.0,
+  "drive_hz": null,
+  "n_in": 192,
+  "n_hidden": 192,
+  "frame_ms": 50,
+  "sec_per_clip_worker": 0.8069524582227071,
+  "cal_sec": 0.05383157730102539
+ },
+ "health": {
+  "hidden_hz": 1.8878308802180697,
+  "input_hz": 4.827614153876484,
+  "hidden_silent_pct": 21.542868589743588,
+  "hidden_dead_units_pct": 2.083333333333333,
+  "input_silent_pct": 11.335236378205128,
+  "weight_zero_pct": 37.72640163655789,
+  "n_weight_dims": 6336,
+  "sec_per_clip_worker": 0.8069524582227071,
+  "exc_scale": 1.0
+ },
+ "lda": {
+  "full": {
+   "eer": 0.36080964719430486,
+   "sd": 0.0038621900937513476,
+   "clean_query": 0.35733812290619765,
+   "aug_query": 0.38602727177554436
+  },
+  "rates": {
+   "eer": 0.3676983877721943,
+   "sd": 0.003876162174002537
+  },
+  "input": {
+   "eer": 0.34604179752931324,
+   "sd": 0.00455787468427338
+  },
+  "weights": {
+   "eer": 0.39376138505025127,
+   "sd": 0.004128433457391486
+  }
+ },
+ "mlp": {},
+ "convergence_weights": {
+  "auc_session_vs_other_speaker": 0.881275,
+  "auc_session_vs_same_speaker": 0.7952225,
+  "auc_speaker_vs_other_speaker": 0.62951,
+  "cos_same_session": 0.4418348968029022,
+  "cos_same_speaker": 0.13112828135490417,
+  "cos_other_speaker": 0.0017149323830381036
+ },
+ "convergence_rates": {
+  "auc_session_vs_other_speaker": 0.8943425,
+  "auc_session_vs_same_speaker": 0.8107825,
+  "auc_speaker_vs_other_speaker": 0.63382,
+  "cos_same_session": 0.6367049813270569,
+  "cos_same_speaker": 0.20804154872894287,
+  "cos_other_speaker": 0.007609483785927296
+ }
+}

@@ -1,0 +1,10 @@
+# fingerprint_lab
+
+One folder per lab. Each lab is a self-contained snapshot: code, `README.md` (what it is, how to
+run it, the Kaggle protocol) and `DIARY.md` (every experiment, decision and result). A new lab is
+opened only when the user decides to, usually after a breakthrough; it starts as a copy of the
+previous lab's code with a fresh diary. Older labs are not edited afterwards.
+
+| lab | started | from | question | best vox1 EER |
+|---|---|---|---|---|
+| [lab_01](lab_01/) | 2026-10-23 | `training/tonotopic_plasticity_bound_fingerprint_analysis/` @ 3b00b6b | improve the STDP network so the fingerprint carries more speaker identity | 0.174 (start) |

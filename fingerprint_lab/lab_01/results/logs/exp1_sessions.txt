@@ -1,0 +1,9 @@
+# exp1 firing-rate screen: Kaggle notebook fp-rate-screen, version -> run
+qphulong   v1 B_hz1 | v2 B_hz3 | v3 B_hz7 | v4 B_hz14 | v5 B_hz28
+phlongquan v1 B_hz2 | v2 B_hz5 | v3 B_hz10 | v4 B_hz20 | v5 B_hz40
+qphulong   v6 B_hz17 | v7 B_hz14_in2.5 | v8 B_hz14_in10 | v9 B_hz14_in20
+phlongquan v6 B_hz5_lrx2.8 | v7 B_hz14_lrx0.36 | v8 B_hz14_vth | v9 B_hz20 rep1
+local: B_hz5, B_hz5 rep1, B_hz14 rep1
+qphulong   v10 B_hz14_in30 | v11 B_hz14_in40 | v12 B_hz14_in20 rep1
+phlongquan v10 B_hz20_in20 | v11 B_hz10_in20
+phlongquan v12 B_hz14_in20_vth

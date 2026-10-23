@@ -1,0 +1,12 @@
+{
+ "runs": [
+  [
+   "B_hz5_lrx2.8",
+   0
+  ]
+ ],
+ "session_h": 0.6098211977216933,
+ "evals": [
+  "eval_B_hz5_lrx2.8.json"
+ ]
+}
