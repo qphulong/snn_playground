@@ -9,6 +9,13 @@ Per clip the fingerprint is (all over the FINAL epoch / final weights):
   hid_counts   (H,)     uint16  spikes per hidden neuron
   in_frames    (n_in, F) uint8  spikes per input neuron per FRAME_MS bin   -> attention backend
   hid_frames   (H, F)    uint8  same for hidden neurons
+
+Versions with spec["l2"] (lab_02) add a second STDP layer per head h: after L1's passes, L1 is
+frozen with its final weights and run once more (fresh state) to record its spike raster; head h
+is trained on that raster, replayed for the same passes. Extra keys per head:
+  weights_<h>    (n_slots, win, H2) float16  same image layout; source = L1 slot in the band
+  hid_counts_<h> (H2,) uint16                head's spikes in its final pass
+  l1rec_counts   (H,)  uint16                L1 spikes in the recording pass (L2's input)
 """
 import zlib
 
@@ -16,6 +23,9 @@ import numpy as np
 
 from . import encoders as E
 from .network import Network, make_params, calibrate_exc_scale
+
+REC_SEED = 0x2545F491          # seed offsets: L1 recording pass, then one per head
+HEAD_SEED = 0x1B873593
 
 FRAME_MS = 50
 
@@ -34,6 +44,9 @@ class Extractor:
         g = self.net.g
         self.in_idx = g.in_idx
         self.j_row = g.j_row
+        # stacked heads: {name: Network}; scales come from cal["l2_scales"]
+        self.heads = {h["name"]: Network(l2_params(spec, h, (cal or {}).get("l2_scales", {}).get(h["name"], 1.0)))
+                      for h in spec.get("l2", [])}
 
     # -- encoder --
     def features(self, sig):
@@ -52,23 +65,70 @@ class Extractor:
     # -- network --
     def fingerprint(self, I, seed):
         r = self.net.run(I, seed, frame_ms=self.frame_ms)
-        W = self.net.dense(r["w"])
-        Wp = np.vstack([W, np.zeros((1, W.shape[1]), np.float32)])
-        img = Wp[self.in_idx, self.j_row]
-        in_sil = np.append(r["in_counts"] == 0, True)
-        img[in_sil[self.in_idx] | (r["hid_counts"] == 0)[None, None, :]] = 0.0
         sat = lambda a, hi: np.minimum(a, hi)
-        return dict(weights=img.astype(np.float16),
-                    in_counts=sat(r["in_counts"], 65535).astype(np.uint16),
-                    hid_counts=sat(r["hid_counts"], 65535).astype(np.uint16),
-                    in_frames=sat(r["in_frames"], 255).astype(np.uint8),
-                    hid_frames=sat(r["hid_frames"], 255).astype(np.uint8),
-                    T=r["T"])
+        out = dict(weights=weight_image(self.net, r["w"], r["in_counts"], r["hid_counts"]),
+                   in_counts=sat(r["in_counts"], 65535).astype(np.uint16),
+                   hid_counts=sat(r["hid_counts"], 65535).astype(np.uint16),
+                   in_frames=sat(r["in_frames"], 255).astype(np.uint8),
+                   hid_frames=sat(r["hid_frames"], 255).astype(np.uint8),
+                   T=r["T"])
+        if self.heads:
+            rec = record_l1(self.net, I, r, seed)
+            out["l1rec_counts"] = sat(rec["hid_counts"], 65535).astype(np.uint16)
+            for k, (name, net2) in enumerate(self.heads.items()):
+                r2 = net2.run(None, seed + HEAD_SEED * (k + 1), raster=rec["raster"])
+                out[f"weights_{name}"] = weight_image(net2, r2["w"], rec["hid_counts"], r2["hid_counts"])
+                out[f"hid_counts_{name}"] = sat(r2["hid_counts"], 65535).astype(np.uint16)
+        return out
 
     def __call__(self, sig_or_feat, label, replicate=0, is_feat=False):
         feat = sig_or_feat if is_feat else self.features(sig_or_feat)
         s = label_seed(label, replicate)
         return self.fingerprint(self.current(feat, s), s)
+
+
+def weight_image(net, w, pre_counts, post_counts):
+    """(n_types, win, H) float16; 0 where there is no synapse or the pre / post neuron was silent."""
+    W = net.dense(w)
+    Wp = np.vstack([W, np.zeros((1, W.shape[1]), np.float32)])
+    g = net.g
+    img = Wp[g.in_idx, g.j_row]
+    pre_sil = np.append(pre_counts == 0, True)
+    img[pre_sil[g.in_idx] | (post_counts == 0)[None, None, :]] = 0.0
+    return img.astype(np.float16)
+
+
+def record_l1(net, I, r, seed):
+    """One more pass of L1, frozen at its final weights, fresh state: its spike raster."""
+    return net.run(I, seed + REC_SEED, w_init=r["w_last"], w_inh_init=r["w_inh"], plastic=False,
+                   record=True, n_epochs=1)
+
+
+def l2_params(spec, head, exc_scale):
+    """A head = L1's neuron model and schedule; its source is L1 (src_bands, n_types = L1's
+    bands and neurons per band); head["net"] sets its own bands / hpb / R."""
+    l1 = make_params(**spec["net"])
+    return make_params(**{**spec["net"], "src_bands": l1.n_bands, "n_types": l1.hpb,
+                          **head["net"], "exc_scale": exc_scale})
+
+
+def calibrate_l2(spec, cal, exc_scale, drive, seed=0, log=print):
+    """Per head: exc_scale so its final-pass rate on the L1 rasters of `drive` (training clips;
+    L1 trained then recorded, as in fingerprint) hits head["rate_match"]. -> {name: scale}."""
+    ex = Extractor({k: v for k, v in spec.items() if k != "l2"}, cal, exc_scale)
+    rasters = []
+    for n, I in enumerate(drive):
+        r = ex.net.run(I, seed + n)
+        rasters.append(record_l1(ex.net, I, r, seed + n)["raster"])
+    scales = {}
+    for h in spec["l2"]:
+        kw = vars(l2_params(spec, h, 1.0)).copy()
+        for k in ("n_in", "n_hidden", "cap_exc"):
+            kw.pop(k)
+        k, hz = calibrate_exc_scale(kw, rasters, h["rate_match"], seed=seed,
+                                    log=lambda m, n=h["name"]: log(f"[l2 {n}] {m}"))
+        scales[h["name"]] = k
+    return scales
 
 
 def calibrate_in_gain(spec, cal, feats, target_hz, lo=0.1, hi=10.0, iters=8, seed=0, log=print):

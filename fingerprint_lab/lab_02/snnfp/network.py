@@ -36,6 +36,14 @@ Two training schedules:
 Weight readout:
   readout="final"   : weights at the end of the run
   readout="snapmean": mean of the weights at every normalisation tick of epochs >= snap_from
+
+Stacked layers (lab_02): a network whose input is a recorded spike raster instead of a current.
+  src_bands         : bands of the source layer (default n_bands = the input layer itself). With
+                      src_bands != n_bands, n_types is the source layer's neurons per band and the
+                      band distance is centre to centre in source bands.
+  run(raster=...)   : the raster's spikes replace the input LIF layer (same pathways after that)
+  run(plastic=False): frozen weights (no STDP, no normalisation)
+  run(record=True)  : also returns the hidden layer's spike raster (ptr, ids, T)
 """
 import math
 from types import SimpleNamespace
@@ -52,7 +60,7 @@ from numba import njit
 DEFAULTS = dict(
     # -- geometry --
     n_bands=64, n_types=3, hpb=3, R=11, p_exc=3, wrap=True, type_split=False,
-    inhibition=True,
+    inhibition=True, src_bands=None,
     # -- schedule / readout --
     mode="reset", n_epochs=8, readout="snapmean", snap_from=4,
     # -- input layer --
@@ -75,7 +83,9 @@ def make_params(**over):
         raise KeyError(f"unknown network parameter(s) {sorted(bad)}")
     P = SimpleNamespace(**{**DEFAULTS, **over})
     assert P.mode in ("continuous", "reset") and P.readout in ("final", "snapmean")
-    P.n_in = P.n_bands * P.n_types
+    P.src_bands = P.src_bands or P.n_bands
+    assert P.src_bands == P.n_bands or not P.wrap, "wrap is defined for equal band counts only"
+    P.n_in = P.src_bands * P.n_types
     P.n_hidden = P.n_bands * P.hpb
     P.cap_exc = P.norm_limit_exc * P.exc_scale
     return P
@@ -100,12 +110,19 @@ def _csr(keys, n):
 def build_geometry(P):
     """Connectivity, per-synapse scale factors, initial weights, fingerprint gather map."""
     N, H, B, NT, hpb, R = P.n_in, P.n_hidden, P.n_bands, P.n_types, P.hpb, P.R
+    SB = P.src_bands
     in_band, in_type = np.arange(N) // NT, np.arange(N) % NT
     h_band, h_slot = np.arange(H) // hpb, np.arange(H) % hpb
 
-    d = _band_dist(in_band[:, None], h_band[None, :], P.wrap, B)
+    if SB == B:
+        d = _band_dist(in_band[:, None], h_band[None, :], P.wrap, B)
+    else:   # stacked layer: centre-to-centre distance in source bands
+        d = np.round(np.abs((in_band[:, None] + .5) / SB - (h_band[None, :] + .5) / B) * SB, 9)
     topo = np.maximum(0.0, 1.0 - (d / R) ** P.p_exc)
     mask = d <= R
+    # window = source bands one hidden band can reach (2R+1 when the band counts are equal)
+    win = 2 * R + 1 if SB == B else int(max(np.unique(in_band[mask[:, j]]).size for j in range(H)))
+    g_win = win
     if P.type_split:
         mask &= in_type[:, None] == (h_slot[None, :] % NT)
     pre, post = np.where(mask)
@@ -119,8 +136,7 @@ def build_geometry(P):
     g.post_ptr, g.post_ids = _csr(g.post, H)
 
     if P.inhibition:
-        dh = _band_dist(h_band[:, None], h_band[None, :], P.wrap, B)
-        win = 2 * R + 1
+        dh = _band_dist(h_band[:, None], h_band[None, :], P.wrap, B) * (SB / B)
         overlap = np.maximum(0, win - dh)
         jac = np.where(overlap > 0, overlap / (win + dh), 0.0)
         mh = (overlap > 0) & ~np.eye(H, dtype=bool)
@@ -139,17 +155,22 @@ def build_geometry(P):
 
     # Fingerprint image gather: in_idx[t, o, j] = input neuron at band offset o of hidden j's
     # band, type t; N (-> 0) where there is no synapse (off the edge, or type_split).
-    offs = np.arange(-R, R + 1)
-    src_band = h_band[None, :] + offs[:, None]
+    if SB == B:
+        offs = np.arange(-R, R + 1)
+        src_band = h_band[None, :] + offs[:, None]
+    else:   # offset o = o-th source band of the window, window centred on the hidden band
+        src_band = np.rint(np.arange(win)[:, None] - (win - 1) / 2
+                           + (h_band[None, :] + .5) * SB / B - .5).astype(np.int64)
     if P.wrap:
         src_band = src_band % B
-    ok = (src_band >= 0) & (src_band < B)
+    ok = (src_band >= 0) & (src_band < SB)
     in_idx = np.stack([np.where(ok, src_band * NT + t, N) for t in range(NT)])
     conn = np.zeros((N + 1, H), dtype=bool)
     conn[g.pre, g.post] = True
     j_row = np.broadcast_to(np.arange(H), in_idx.shape)
     g.in_idx = np.where(conn[in_idx, j_row], in_idx, N).astype(np.int64)
     g.j_row = np.ascontiguousarray(j_row)
+    g.win = g_win
     return g
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -157,7 +178,7 @@ def build_geometry(P):
 # ═══════════════════════════════════════════════════════════════════════════════
 
 @njit(cache=True, nogil=True)
-def _segment(I, T, g0, snap_on,
+def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast, out_ptr, out_ids,
              v_in, a_in, last_in, v_h, vth, tr,
              X, R2, Y, O2, Xh, Yh, w, w_inh,
              pre_ptr, pre_ids, post_ptr, post_ids, syn_pre, syn_post, topo,
@@ -169,7 +190,9 @@ def _segment(I, T, g0, snap_on,
              dX, dR2, dY, dO2, apre, apost, a3pre, a3post, wmax, wmin,
              apre_i, apost_i, wimax, cap_e, cap_i, norm_dt):
     """Simulate T steps of input I (N, T); clock = g0 + t. Mutates every state array.
-    If rec: per-neuron counts into cin/chid and frame counts into fin/fhid."""
+    If rec: per-neuron counts into cin/chid and frame counts into fin/fhid.
+    use_rast: input spikes at step t are rast_ids[rast_ptr[t]:rast_ptr[t+1]] (the input LIF
+    layer is skipped). plastic=False: no weight change. rec_rast: hidden spikes -> out_ptr/out_ids."""
     N = v_in.shape[0]
     H = v_h.shape[0]
     K = w.shape[0]
@@ -189,20 +212,26 @@ def _segment(I, T, g0, snap_on,
             Xh[j] *= dX
             Yh[j] *= dY
         # -- state update (Euler; Euler-Maruyama for the hidden noise) --
-        for i in range(N):
-            vi = v_in[i]
-            v_in[i] = vi + dm * (-vi - a_in[i]) + kc * I[i, t]
-            a_in[i] -= da * a_in[i]
+        if not use_rast:
+            for i in range(N):
+                vi = v_in[i]
+                v_in[i] = vi + dm * (-vi - a_in[i]) + kc * I[i, t]
+                a_in[i] -= da * a_in[i]
         for j in range(H):
             v_h[j] += -dh_ * v_h[j] + noise_sd * np.random.standard_normal()
             vth[j] -= dvth * (vth[j] - vth_rest)
             tr[j] -= dtr * tr[j]
         # -- thresholds --
         ns = 0
-        for i in range(N):
-            if v_in[i] > vth_in and (g - last_in[i]) >= refrac:
-                spk_in[ns] = i
+        if use_rast:
+            for p in range(rast_ptr[t], rast_ptr[t + 1]):
+                spk_in[ns] = rast_ids[p]
                 ns += 1
+        else:
+            for i in range(N):
+                if v_in[i] > vth_in and (g - last_in[i]) >= refrac:
+                    spk_in[ns] = i
+                    ns += 1
         nh = 0
         for j in range(H):
             if v_h[j] > vth[j]:
@@ -215,9 +244,10 @@ def _segment(I, T, g0, snap_on,
                 s = pre_ids[p]
                 j = syn_post[s]
                 v_h[j] += w[s] * (1.0 - tr[j])
-                nw = w[s] + topo[s] * (apost * Y[j] + a3post * Y[j] * R2[i]) * (w[s] - wmin)
-                hi = wmax * topo[s]
-                w[s] = wmin if nw < wmin else (hi if nw > hi else nw)
+                if plastic:
+                    nw = w[s] + topo[s] * (apost * Y[j] + a3post * Y[j] * R2[i]) * (w[s] - wmin)
+                    hi = wmax * topo[s]
+                    w[s] = wmin if nw < wmin else (hi if nw > hi else nw)
             X[i] += 1.0
             R2[i] += 1.0
         for q in range(nh):
@@ -226,39 +256,47 @@ def _segment(I, T, g0, snap_on,
                 m = hpre_ids[p]
                 k = ih_post[m]
                 v_h[k] -= w_inh[m] * (1.0 - tr[k])
-                nw = w_inh[m] + apost_i * jac[m] * Yh[k] * w_inh[m]
-                hi = wimax * jac[m]
-                w_inh[m] = 0.0 if nw < 0.0 else (hi if nw > hi else nw)
+                if plastic:
+                    nw = w_inh[m] + apost_i * jac[m] * Yh[k] * w_inh[m]
+                    hi = wimax * jac[m]
+                    w_inh[m] = 0.0 if nw < 0.0 else (hi if nw > hi else nw)
             Xh[h] += 1.0
         # -- on_post pathways --
         for q in range(nh):
             j = spk_h[q]
-            for p in range(post_ptr[j], post_ptr[j + 1]):
-                s = post_ids[p]
-                i = syn_pre[s]
-                hi = wmax * topo[s]
-                nw = w[s] + topo[s] * (apre * X[i] + a3pre * X[i] * O2[j]) * (hi - w[s])
-                w[s] = wmin if nw < wmin else (hi if nw > hi else nw)
+            if plastic:
+                for p in range(post_ptr[j], post_ptr[j + 1]):
+                    s = post_ids[p]
+                    i = syn_pre[s]
+                    hi = wmax * topo[s]
+                    nw = w[s] + topo[s] * (apre * X[i] + a3pre * X[i] * O2[j]) * (hi - w[s])
+                    w[s] = wmin if nw < wmin else (hi if nw > hi else nw)
             Y[j] += 1.0
             O2[j] += 1.0
-            for p in range(hpost_ptr[j], hpost_ptr[j + 1]):
-                m = hpost_ids[p]
-                h = ih_pre[m]
-                hi = wimax * jac[m]
-                nw = w_inh[m] + apre_i * jac[m] * Xh[h] * (hi - w_inh[m])
-                w_inh[m] = 0.0 if nw < 0.0 else (hi if nw > hi else nw)
+            if plastic:
+                for p in range(hpost_ptr[j], hpost_ptr[j + 1]):
+                    m = hpost_ids[p]
+                    h = ih_pre[m]
+                    hi = wimax * jac[m]
+                    nw = w_inh[m] + apre_i * jac[m] * Xh[h] * (hi - w_inh[m])
+                    w_inh[m] = 0.0 if nw < 0.0 else (hi if nw > hi else nw)
             Yh[j] += 1.0
         # -- resets --
-        for q in range(ns):
-            i = spk_in[q]
-            v_in[i] = 0.0
-            a_in[i] += beta
-            last_in[i] = g
+        if not use_rast:
+            for q in range(ns):
+                i = spk_in[q]
+                v_in[i] = 0.0
+                a_in[i] += beta
+                last_in[i] = g
         for q in range(nh):
             j = spk_h[q]
             v_h[j] = 0.0
             vth[j] += vth_jump
             tr[j] = 1.0
+        if rec_rast:
+            for q in range(nh):
+                out_ids[out_ptr[t] + q] = spk_h[q]
+            out_ptr[t + 1] = out_ptr[t] + nh
         if rec:
             b = t // frame_ms
             for q in range(ns):
@@ -268,7 +306,7 @@ def _segment(I, T, g0, snap_on,
                 chid[spk_h[q]] += 1
                 fhid[spk_h[q], b] += 1
         # -- normalisation (when='end'), then snapshot --
-        if g % norm_dt == 0:
+        if plastic and g % norm_dt == 0:
             for j in range(H):
                 colsum[j] = 0.0
             for s in range(K):
@@ -290,10 +328,10 @@ def _segment(I, T, g0, snap_on,
                         nw = w_inh[m] * cap_i / c
                         hi = wimax * jac[m]
                         w_inh[m] = 0.0 if nw < 0.0 else (hi if nw > hi else nw)
-            if snap_on:
-                for s in range(K):
-                    snap_sum[s] += w[s]
-                snap_n[0] += 1
+        if snap_on and g % norm_dt == 0:
+            for s in range(K):
+                snap_sum[s] += w[s]
+            snap_n[0] += 1
 
 
 @njit(cache=True)
@@ -311,19 +349,30 @@ class Network:
         self.P = P
         self.g = build_geometry(P)
 
-    def run(self, I, seed, frame_ms=50, w_init=None):
-        """I: (n_in, T) float input current for ONE pass of the clip.
-        Returns dict(w (K,), w_inh (M,), in_counts, hid_counts, in_frames, hid_frames)
-        with counts / frames over the FINAL epoch only."""
+    def run(self, I, seed, frame_ms=50, w_init=None, w_inh_init=None, raster=None, plastic=True,
+            record=False, n_epochs=None):
+        """I: (n_in, T) float input current for ONE pass of the clip, or None with
+        raster=(ptr, ids, T): the source layer's recorded spikes, replayed every pass.
+        Returns dict(w (K,), w_last (K,), w_inh (M,), in_counts, hid_counts, in_frames,
+        hid_frames[, raster]) with counts / frames / raster over the FINAL epoch only."""
         P, g = self.P, self.g
-        I = np.ascontiguousarray(I, dtype=np.float32)
-        N, T = I.shape
+        if raster is None:
+            I = np.ascontiguousarray(I, dtype=np.float32)
+            N, T = I.shape
+            rp, ri = np.zeros(1, np.int64), np.zeros(1, np.int32)
+        else:
+            rp, ri, T = raster
+            rp, ri, N = np.ascontiguousarray(rp, np.int64), np.ascontiguousarray(ri, np.int32), P.n_in
+            I = np.zeros((N, 1), np.float32)
         assert N == P.n_in, f"input has {N} rows, network expects {P.n_in}"
         H = P.n_hidden
+        n_epochs = P.n_epochs if n_epochs is None else n_epochs
         _seed(int(seed) & 0x7FFFFFFF)
 
         w = (g.w_init if w_init is None else w_init).astype(np.float64).copy()
-        w_inh = g.w_inh_init.copy()
+        w_inh = (g.w_inh_init if w_inh_init is None else w_inh_init).astype(np.float64).copy()
+        op = np.zeros(T + 1, np.int64)
+        oi = np.zeros(T * H if record else 1, np.int32)
         nb = -(-T // frame_ms)
         cin = np.zeros(N, np.int64); chid = np.zeros(H, np.int64)
         fin = np.zeros((N, nb), np.int32); fhid = np.zeros((H, nb), np.int32)
@@ -347,18 +396,22 @@ class Network:
                g.hpre_ptr, g.hpre_ids, g.hpost_ptr, g.hpost_ids, g.hpre, g.hpost, g.jac)
 
         state = fresh()
-        for e in range(P.n_epochs):
+        for e in range(n_epochs):
             if P.mode == "reset" and e > 0:
                 state = fresh()
             g0 = 0 if P.mode == "reset" else e * T
-            last = e == P.n_epochs - 1
-            snap_on = P.readout == "snapmean" and e >= P.snap_from
-            _segment(I, T, g0, snap_on, *state, w, w_inh, *syn,
+            last = e == n_epochs - 1
+            snap_on = plastic and P.readout == "snapmean" and e >= P.snap_from
+            _segment(I, T, g0, snap_on, raster is not None, rp, ri, plastic, record and last, op, oi,
+                     *state, w, w_inh, *syn,
                      cin, chid, fin, fhid, frame_ms, last, snap_sum, snap_n, *consts)
 
         w_out = snap_sum / snap_n[0] if (P.readout == "snapmean" and snap_n[0] > 0) else w
-        return dict(w=w_out, w_inh=w_inh, in_counts=cin, hid_counts=chid,
-                    in_frames=fin, hid_frames=fhid, T=T)
+        out = dict(w=w_out, w_last=w, w_inh=w_inh, in_counts=cin, hid_counts=chid,
+                   in_frames=fin, hid_frames=fhid, T=T)
+        if record:
+            out["raster"] = (op, oi[:op[-1]].copy(), T)
+        return out
 
     def dense(self, w):
         out = np.zeros((self.P.n_in, self.P.n_hidden), dtype=np.float32)
@@ -369,11 +422,17 @@ class Network:
 def calibrate_exc_scale(P_kwargs, currents, target_hz, seed=0, lo=0.25, hi=32.0, iters=7,
                         log=print):
     """exc_scale so the mean final-epoch hidden rate over `currents` hits target_hz
-    (geometric bisection, as cochleagram_zca20/fp_core.calibrate_drive)."""
+    (geometric bisection, as cochleagram_zca20/fp_core.calibrate_drive). An entry of `currents`
+    may also be a recorded raster (ptr, ids, T) for a stacked layer."""
+    step = [0]
+
     def rate(k):
         net = Network(make_params(**{**P_kwargs, "exc_scale": k}))
-        hz = [net.run(I, seed + n)["hid_counts"].mean() * 1000.0 / I.shape[1]
+        hz = [(net.run(None, seed + n, raster=I) if isinstance(I, tuple) else net.run(I, seed + n))
+              ["hid_counts"].mean() * 1000.0 / (I[2] if isinstance(I, tuple) else I.shape[1])
               for n, I in enumerate(currents)]
+        step[0] += 1
+        log(f"[drive] step {step[0]}: exc_scale {k:.4f} -> {np.mean(hz):.2f} Hz")
         return float(np.mean(hz))
 
     r_lo, r_hi = rate(lo), rate(hi)

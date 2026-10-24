@@ -217,6 +217,11 @@ def run_version(name, entries, replicate=0):
         from snnfp.network import calibrate_exc_scale
         exc_scale, hz_cal = calibrate_exc_scale(spec["net"], drive, spec["rate_match"],
                                                 log=lambda m: log(f"[{name}] {m}"))
+    if spec.get("l2"):      # lab_02 heads: calibrated on the same 8 training clips' L1 rasters
+        assert spec.get("rate_match") and not spec.get("rate_via"), "heads need the exc_scale route"
+        cal = dict(cal, l2_scales=X.calibrate_l2(spec, cal, exc_scale, drive,
+                                                 log=lambda m: log(f"[{name}] {m}")))
+        log(f"[{name}] l2 scales {cal['l2_scales']}")
     ex = X.Extractor(spec, cal, exc_scale)
     ex.fingerprint(np.zeros((ex.P.n_in, 50), np.float32), 0)    # JIT compile before forking
     res = {}
@@ -225,7 +230,7 @@ def run_version(name, entries, replicate=0):
         for n, (i, r) in enumerate(pool.imap_unordered(_run_one, entries, 4), 1):
             if r is not None:
                 res[i] = r
-            if n % 1000 == 0 or n == len(entries):
+            if n % 250 == 0 or n == len(entries):
                 log(f"[{name}] {n}/{len(entries)} {time.time() - t1:.0f}s")
     keep = sorted(res)
     sec = (time.time() - t1) * WORKERS / max(len(keep), 1)
@@ -240,8 +245,12 @@ def run_version(name, entries, replicate=0):
         return o
 
     ex = X.Extractor(spec, cal, exc_scale)
+    heads = [h["name"] for h in spec.get("l2", [])]
+    extra = {k: np.stack([res[i][k] for i in keep])
+             for k in ([f"weights_{h}" for h in heads] + [f"hid_counts_{h}" for h in heads]
+                       + (["l1rec_counts"] if heads else []))}
     meta = dict(name=name, replicate=replicate, spec=spec, exc_scale=exc_scale, drive_hz=hz_cal,
-                in_hz_cal=in_hz_cal,
+                in_hz_cal=in_hz_cal, heads=heads, l2_scales=(cal or {}).get("l2_scales"),
                 n_in=ex.P.n_in, n_hidden=ex.P.n_hidden, frame_ms=X.FRAME_MS,
                 sec_per_clip_worker=sec, cal_sec=t1 - t0)
     ent = [entries[i] for i in keep]
@@ -257,11 +266,14 @@ def run_version(name, entries, replicate=0):
              labels=np.array([e["label"] for e in ent]),
              split=np.array([e["split"] for e in ent]),
              aug=np.array([bool(e["aug"]) for e in ent]),
-             meta_json=np.array(json.dumps(meta)))
+             meta_json=np.array(json.dumps(meta)), **extra)
     hc = np.stack([res[i]["hid_counts"] for i in keep]).astype(float)
     T = np.array([res[i]["T"] for i in keep])[:, None] / 1000
     log(f"[{name}] {len(keep)} clips | {sec:.3f} s/clip/worker | hidden "
         f"{(hc / T).mean():.2f} Hz, silent {(hc == 0).mean() * 100:.1f}% -> {out}")
+    for h in heads:
+        c = extra[f"hid_counts_{h}"].astype(float)
+        log(f"[{name}] head {h}: {(c / T).mean():.2f} Hz, silent {(c == 0).mean() * 100:.1f}%")
     return out
 
 

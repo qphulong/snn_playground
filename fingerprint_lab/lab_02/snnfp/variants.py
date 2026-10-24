@@ -123,3 +123,12 @@ VERSIONS_TO_VALIDATE = ["A_r1ref", "A_champ", "B_r5"]
 
 def get(name):
     return VERSIONS[name]
+
+# ── lab_02 experiment 2: a second STDP layer on top of B_hz20_in20 ──
+# L1 = B_hz20_in20 unchanged. Heads on the frozen L1's recorded spikes, 10 bands, radius 3 L1 bands,
+# each calibrated to 20 Hz on its own. Both heads come out of the same run (same L1, same raster).
+_L2 = [dict(name="l2x4", net=dict(n_bands=10, hpb=4, R=3), rate_match=20.0),
+       dict(name="l2x2", net=dict(n_bands=10, hpb=2, R=3), rate_match=20.0)]
+VERSIONS["B2_hz20"] = dict(VERSIONS["B_hz20_in20"], l2=_L2)
+# control: one layer reaching about as many input bands as L2 (radius 8 -> 15 bands), no depth
+VERSIONS["B_hz20_in20_r8"] = dict(_over(VERSIONS["B_final"], rate_match=20.0, R=8), in_hz=20.0)

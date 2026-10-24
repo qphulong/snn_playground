@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tonotopic Pyramid</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: an instrument panel. Controls, stage strip, the layer stack on canvas (frequency left to
+   right, depth bottom to top), then rate-per-pass and the two weight images, then layers + decisions. */
+:root {
+  --bg: #eef0eb;
+  --panel: #ffffff;
+  --ink: #121822;
+  --muted: #464e5c;
+  --line: #c4c8c0;
+  --learn: #a14c05;
+  --frozen: #23508c;
+  --on: #0e6168;
+  --off: #5c3089;
+  --spike: #e08a00;
+  --sel: #b01a48;
+  --edge-boost: 2.4;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --panel: #191f28; --ink: #e2e6ed; --muted: #97a1b1; --line: #2b333f;
+    --learn: #f0953a; --frozen: #7ca6e2; --on: #4fc1c7; --off: #b48be2; --spike: #ffd25e; --sel: #ff7096;
+    --edge-boost: 1;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --panel: #191f28; --ink: #e2e6ed; --muted: #97a1b1; --line: #2b333f;
+  --learn: #f0953a; --frozen: #7ca6e2; --on: #4fc1c7; --off: #b48be2; --spike: #ffd25e; --sel: #ff7096;
+  --edge-boost: 1;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); }
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 18px;
+}
+header { display: grid; gap: 4px; }
+.eyebrow { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 600 clamp(28px, 4vw, 40px)/1.05 var(--font-display); margin: 0; text-wrap: balance; }
+h2 { font: 600 19px/1.2 var(--font-display); margin: 0; text-wrap: balance; }
+.lede { margin: 4px 0 0; color: var(--muted); max-width: 72ch; }
+code { font-family: var(--font-mono); font-size: .92em; }
+
+.controls {
+  display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px;
+}
+.field { display: grid; gap: 4px; }
+.field label { font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+select, input[type="number"], button {
+  font: 14px/1.2 var(--font-body); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px;
+}
+input[type="number"] { width: 60px; font-family: var(--font-mono); }
+button { cursor: pointer; font-weight: 500; }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); min-width: 74px; }
+:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+.check { display: flex; gap: 6px; align-items: center; font-size: 14px; padding-bottom: 6px; }
+
+.stagebar { display: grid; gap: 8px; }
+.stages { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font: 500 13px/1 var(--font-mono); padding: 7px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+}
+.chip[aria-pressed="true"] { border-color: var(--learn); color: var(--learn); background: var(--bg); }
+.chip.done { color: var(--frozen); }
+.status { font-size: 14px; min-height: 1.5em; }
+.status b { font-weight: 600; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 8px 6px; display: grid; gap: 8px; min-width: 0; }
+.panel > h2, .panel > .note { padding: 0 8px; }
+canvas { display: block; width: 100%; }
+#cv { cursor: crosshair; touch-action: manipulation; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0 8px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.sw.ring { background: transparent !important; border: 2px solid; }
+.bar { width: 18px; height: 3px; display: inline-block; border-radius: 2px; }
+.bar.dash { background: repeating-linear-gradient(90deg, var(--sel) 0 4px, transparent 4px 7px) !important; }
+.info { margin: 0 8px 4px; padding: 8px 10px; border-radius: 4px; background: var(--bg); font: 13px/1.5 var(--font-mono); min-height: 2.2em; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.cols.wide-left { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+@media (max-width: 860px) { .cols, .cols.wide-left { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font: 500 11px/1.2 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+th:first-child, td:first-child { text-align: left; }
+td.mono { font-family: var(--font-mono); }
+td input[type="number"] { width: 56px; padding: 3px 5px; text-align: right; }
+.passes { font: 12px/1.5 var(--font-mono); color: var(--muted); padding: 0 8px 4px; font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); margin: 0; max-width: 72ch; }
+ol.qs { margin: 0; padding-left: 22px; display: grid; gap: 9px; }
+ol.qs b { font-weight: 600; }
+.tag { font: 500 10px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--learn);
+  border: 1px solid var(--learn); border-radius: 3px; padding: 2px 4px; margin-left: 6px; vertical-align: 2px; }
+.tag.prop { color: var(--frozen); border-color: var(--frozen); }
+footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">lab_02 · experiment 2 draft · input → L1 → L2</div>
+    <h1>Tonotopic Pyramid</h1>
+    <p class="lede">Today's network (input + L1 = B_hz20_in20) with a second STDP layer on top. L1 is trained on the
+      clip for 8 passes, frozen, and its spikes are recorded once. L2 is then trained for 8 passes on that recording.
+      Each layer's drive is calibrated to about 20 Hz beforehand, on other clips. Both layers use the real model:
+      adaptive threshold, triplet STDP, lateral inhibitory STDP and a weight budget.</p>
+  </header>
+
+  <section class="controls" aria-label="Controls">
+    <div class="field">
+      <label for="preset">L2 shape</label>
+      <select id="preset">
+        <option value="x4">10 bands × 4 per band (recommended)</option>
+        <option value="x2">10 bands × 2 per band (true pyramid)</option>
+        <option value="custom">Custom (edited below)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="speed">Speed</label>
+      <select id="speed">
+        <option value="4">Slow (4 ms per frame)</option>
+        <option value="16" selected>Medium (16 ms per frame)</option>
+        <option value="64">Fast (64 ms per frame)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="theme">Theme</label>
+      <select id="theme">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </div>
+    <label class="check"><input id="auto" type="checkbox" checked> Go to the next stage automatically</label>
+    <button id="play" class="primary" type="button">Pause</button>
+    <button id="next" type="button" disabled>Next stage</button>
+    <button id="newclip" type="button">New clip</button>
+    <button id="reset" type="button">Restart</button>
+  </section>
+
+  <section class="stagebar" aria-label="Training stage">
+    <div class="stages" id="stages"></div>
+    <div class="status" id="status" aria-live="polite">Calibrating…</div>
+  </section>
+
+  <section class="panel" aria-label="Network">
+    <div class="legend">
+      <span><i class="sw" style="background:var(--on)"></i>sustained ON</span>
+      <span><i class="sw ring" style="border-color:var(--on)"></i>onset ON</span>
+      <span><i class="sw" style="background:var(--off)"></i>sustained OFF</span>
+      <span><i class="sw ring" style="border-color:var(--off)"></i>onset OFF</span>
+      <span><i class="bar" style="background:var(--learn)"></i>learning now</span>
+      <span><i class="bar" style="background:var(--frozen)"></i>frozen</span>
+      <span><i class="sw" style="background:var(--spike)"></i>spike</span>
+      <span><i class="bar" style="background:var(--sel)"></i>selected neuron's inputs</span>
+      <span><i class="bar dash"></i>its inhibitory targets</span>
+    </div>
+    <canvas id="cv" aria-label="Animated drawing of input, L1 and L2"></canvas>
+    <div class="info" id="info">Click any neuron to see which input bands it can hear and whom it inhibits.</div>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-label="Firing rate per pass">
+      <h2>Firing rate per pass</h2>
+      <canvas id="rates" aria-label="Firing rate of L1 and L2 for each training pass"></canvas>
+      <div class="passes" id="passlist"></div>
+      <p class="note">Each layer's mean rate over each pass of its own training stage. The dashed line is the 20 Hz
+        target. The drive is calibrated once, on two other clips, so the rate on this clip can drift away from it.</p>
+    </section>
+    <section class="panel" aria-label="Fingerprint">
+      <h2>Fingerprint: weight images</h2>
+      <canvas id="fp1" aria-label="L1 weight image"></canvas>
+      <canvas id="fp2" aria-label="L2 weight image"></canvas>
+      <p class="note">Mean weights over passes 5 to 8 (the real readout). Each column is one neuron, low to high
+        frequency. Rows are the source type or slot, then band offset. Weights from or to a neuron that stayed silent
+        in the last pass are set to 0, as in <code>extract.py</code>.</p>
+    </section>
+  </div>
+
+  <div class="cols wide-left">
+    <section class="card" aria-label="Layers">
+      <h2>Layers</h2>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Layer</th><th>Bands</th><th>Per band</th><th>Radius</th><th>Neurons</th><th>Inputs each</th>
+              <th>Exc. syn.</th><th>Inh. syn.</th><th>Drive scale</th><th>Weight image</th><th>Hears</th><th>Last pass</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="note">L1 is fixed to today's network. L2's bands, neurons per band and radius can be edited; its radius
+        counts L1 bands (centre to centre). "Hears" counts input bands a neuron can reach through synapses that can
+        hold weight: the kernel 1 − (d/R)³ is 0 at the edge d = R, so L1's 11-wide window really carries 9 bands.
+        The drive scale is the calibrated excitatory scale (the real L1 uses 2.307 on real audio).</p>
+    </section>
+
+    <section class="card" aria-label="Decisions">
+      <h2>Decisions for experiment 2</h2>
+      <ol class="qs">
+        <li><b>L2 size.</b> 10 × 4 = 40 neurons (same as L1, fair on fingerprint size) or 10 × 2 = 20 (a true pyramid).<span class="tag">open</span></li>
+        <li><b>L2 radius.</b> ±3 L1 bands: each L2 neuron then hears about 14 of the 20 input bands.<span class="tag">open</span></li>
+        <li><b>Frozen L1 = its final weights.</b> The fingerprint uses the pass 5 to 8 average, but L2 is driven by the network as it stands at the end.<span class="tag prop">proposed</span></li>
+        <li><b>Record once, replay 8×.</b> L2 sees the identical L1 spike train every pass (cheaper, and no extra noise between passes).<span class="tag prop">proposed</span></li>
+        <li><b>No extra rate balancing yet.</b> L2 gets L1's inhibition and adaptive threshold only; add threshold homeostasis only if L2's rate proves unstable.<span class="tag prop">proposed</span></li>
+        <li><b>Comparison.</b> L1 weights, L2 weights, L1 + L2, each with a shuffled control, plus one wide layer with radius 8.<span class="tag prop">proposed</span></li>
+        <li><b>Decision rule.</b> Continue if L1 + L2 beats L1 by at least 0.01 EER and beats the wide layer, or if L2's weights clearly beat their shuffled version.<span class="tag prop">proposed</span></li>
+      </ol>
+    </section>
+  </div>
+
+  <footer>
+    <p>The neuron and synapse equations, constants, schedule (8 passes, state reset each pass, weights kept, weights
+      averaged over passes 5 to 8, budget enforced every 100 ms) and calibration procedure (geometric bisection of the
+      input gain, then of each layer's excitatory scale) are ported from <code>snnfp/network.py</code> and
+      <code>snnfp/extract.py</code>. The toy parts: the sound is a synthetic 2 s "voice" instead of a VoxCeleb clip,
+      per-band z-scores stand in for the ZCA whitening, and calibration uses 2 clips instead of 8. Numbers on this page
+      show behaviour, not results.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+
+  // ── constants: snnfp/network.py DEFAULTS + B_final overrides (n_bands 20, n_types 4, hpb 2, R 5, no wrap) ──
+  const P = {
+    tau_m: 40, tau_a: 100, beta: 1, vth_in: 1, refrac: 2,
+    tau_h: 50, tau_vth: 100, vth_rest: 0.8, vth_jump: 0.3, tau_r: 10, sigma: 0.03,
+    apre: 0.004, apost: -0.0048, a3pre: 0.004, a3post: -0.002,
+    taupre: 20, taupost: 20, tau_x: 100, tau_y: 125, wmax: 1, wmin: 0,
+    apre_i: 0.004, apost_i: -0.0048, wimax: 1,
+    norm_exc: 1.0455, norm_inh: 0.4656, norm_dt: 100, passes: 8, snap_from: 4,
+  };
+  const GAIN0 = { sust: 0.5096296365793311, onset: 21.7989861654511 };   // calibration_B_hz20_in20.json
+  const NOISE_1MS = 0.01 / 4;
+  const NSD = P.sigma * Math.sqrt(1e-3);
+  const dX = Math.exp(-1 / P.taupre), dR2 = Math.exp(-1 / P.tau_x), dY = Math.exp(-1 / P.taupost), dO2 = Math.exp(-1 / P.tau_y);
+  const T_MS = 2000, NB_IN = 20, NT = 4, N_IN = NB_IN * NT, TARGET = 20;
+  const TYPE_NAMES = ["sustained ON", "onset ON", "sustained OFF", "onset OFF"];
+  const L2_PRESETS = { x4: { nb: 10, per: 4, R: 3 }, x2: { nb: 10, per: 2, R: 3 } };
+  let l2spec = { ...L2_PRESETS.x4 };
+
+  const erb = f => 21.4 * Math.log10(1 + 0.00437 * f);
+  const E0 = erb(50), E1 = erb(8000);
+  const bandHz = b => (Math.pow(10, (E0 + (b + 0.5) / NB_IN * (E1 - E0)) / 21.4) - 1) / 0.00437;
+  const fmtHz = f => f >= 1000 ? (f / 1000).toFixed(f >= 3000 ? 0 : 1) + " kHz" : Math.round(f / 10) * 10 + " Hz";
+
+  function mulberry32(a) {
+    return () => {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function gaussFrom(R) {
+    let spare = null;
+    return () => {
+      if (spare !== null) { const s = spare; spare = null; return s; }
+      let u = 0, v = 0;
+      while (u === 0) u = R();
+      v = R();
+      const m = Math.sqrt(-2 * Math.log(u));
+      spare = m * Math.sin(2 * Math.PI * v);
+      return m * Math.cos(2 * Math.PI * v);
+    };
+  }
+  let randn = gaussFrom(Math.random);
+
+  // ── toy sound -> zca20-like ON/OFF drive at 1 ms ──
+  function makeFeatures(seed) {
+    const R = mulberry32(seed);
+    const F = T_MS / 10 + 1;
+    const base = [2.5 + R() * 3, 7.5 + R() * 3, 12.5 + R() * 4];   // this "speaker's" formant bands
+    const L = new Float32Array(F * NB_IN);
+    let f = 0;
+    while (f < F) {
+      const len = 9 + Math.floor(R() * 16), gap = R() < 0.35 ? 3 + Math.floor(R() * 6) : 0;
+      const fq = base.map(b => b + (R() - 0.5) * 3), a = base.map(() => 0.5 + R() * 0.5), voiced = R() < 0.8;
+      for (let k = 0; k < len && f < F; k++, f++) {
+        const env = Math.pow(Math.sin(Math.PI * (k + 0.5) / len), 0.6);
+        for (let b = 0; b < NB_IN; b++) {
+          let p = 1e-3;
+          if (voiced) for (let q = 0; q < 3; q++) { const d = (b - fq[q]) / 1.6; p += a[q] * Math.exp(-d * d); }
+          else { const d = (b - 16) / 3; p += 0.4 * Math.exp(-d * d); }
+          L[f * NB_IN + b] = 10 * Math.log10(p * env + 1e-4);
+        }
+      }
+      for (let k = 0; k < gap && f < F; k++, f++) for (let b = 0; b < NB_IN; b++) L[f * NB_IN + b] = -40;
+    }
+    // per-band z-score (stands in for the ZCA whitening), then ON/OFF = clip(±z / 3, 0, 1)
+    const on = new Float32Array(T_MS * NB_IN), off = new Float32Array(T_MS * NB_IN);
+    for (let b = 0; b < NB_IN; b++) {
+      let m = 0, s = 0;
+      for (let k = 0; k < F; k++) m += L[k * NB_IN + b] / F;
+      for (let k = 0; k < F; k++) s += (L[k * NB_IN + b] - m) ** 2 / F;
+      s = Math.sqrt(s) || 1;
+      for (let t = 0; t < T_MS; t++) {
+        const pos = t / 10, i0 = Math.floor(pos), i1 = Math.min(i0 + 1, F - 1), fr = pos - i0;
+        const z = ((L[i0 * NB_IN + b] * (1 - fr) + L[i1 * NB_IN + b] * fr) - m) / s;
+        on[t * NB_IN + b] = Math.min(1, Math.max(0, z / 3));
+        off[t * NB_IN + b] = Math.min(1, Math.max(0, -z / 3));
+      }
+    }
+    return { on, off };
+  }
+
+  // encoders.zca_current: sust = gain * D, onset = gain * positive diff of D, plus 1 ms noise
+  function makeCurrent(feat, k, seed) {
+    const g = gaussFrom(mulberry32(seed));
+    const I = new Float32Array(T_MS * N_IN), gs = GAIN0.sust * k, go = GAIN0.onset * k;
+    for (let t = 0; t < T_MS; t++) {
+      for (let b = 0; b < NB_IN; b++) {
+        const c = t * NB_IN + b, p = t > 0 ? c - NB_IN : c, o = t * N_IN + b * NT;
+        I[o] = gs * feat.on[c] + NOISE_1MS * g();
+        I[o + 1] = go * Math.max(0, feat.on[c] - feat.on[p]) + NOISE_1MS * g();
+        I[o + 2] = gs * feat.off[c] + NOISE_1MS * g();
+        I[o + 3] = go * Math.max(0, feat.off[c] - feat.off[p]) + NOISE_1MS * g();
+      }
+    }
+    return I;
+  }
+
+  // ── layers ──
+  function makeInput() {
+    return { nb: NB_IN, per: NT, n: N_IN, v: new Float64Array(N_IN), a: new Float64Array(N_IN),
+      last: new Int32Array(N_IN).fill(-1e9), spk: new Int32Array(N_IN), ns: 0 };
+  }
+  function freshInput(In) { In.v.fill(0); In.a.fill(0); In.last.fill(-1e9); In.ns = 0; }
+
+  function csr(keys, n) {
+    const ptr = new Int32Array(n + 1);
+    for (const k of keys) ptr[k + 1]++;
+    for (let i = 0; i < n; i++) ptr[i + 1] += ptr[i];
+    const ids = new Int32Array(keys.length), fill = ptr.slice(0, n);
+    for (let e = 0; e < keys.length; e++) ids[fill[keys[e]]++] = e;
+    return { ptr, ids };
+  }
+
+  // network.build_geometry generalised to a source layer with a different band count
+  function makeHidden(src, nb, per, R, scale) {
+    const n = nb * per, pre = [], post = [], topo = [];
+    let Wd = 0;
+    for (let t = 0; t < nb; t++) {
+      let c = 0;
+      for (let s = 0; s < src.nb; s++) {
+        const d = Math.round(Math.abs((s + .5) / src.nb - (t + .5) / nb) * src.nb * 1e6) / 1e6;   // exact band distance
+        if (d > R) continue;
+        c++;
+        const tp = Math.max(0, 1 - Math.pow(d / R, 3));
+        for (let a = 0; a < src.per; a++) for (let k = 0; k < per; k++) { pre.push(s * src.per + a); post.push(t * per + k); topo.push(tp); }
+      }
+      Wd = Math.max(Wd, c);
+    }
+    const K = pre.length, cap = P.norm_exc * scale;
+    const L = { src, nb, per, n, R, Wd, scale, cap_e: cap, cap_i: P.norm_inh,
+      epre: Int32Array.from(pre), epost: Int32Array.from(post), topo: Float64Array.from(topo), w: new Float64Array(K) };
+    const col = new Float64Array(n);
+    for (let e = 0; e < K; e++) col[L.epost[e]] += P.wmax * L.topo[e];
+    for (let e = 0; e < K; e++) L.w[e] = P.wmax * L.topo[e] * (col[L.epost[e]] > 0 ? cap / col[L.epost[e]] : 1);
+    L.w0 = L.w.slice();
+    const o = csr(L.epre, src.n), i = csr(L.epost, n);
+    L.outPtr = o.ptr; L.outIds = o.ids; L.incPtr = i.ptr; L.incIds = i.ids;
+    // lateral inhibition between neurons whose windows overlap, Jaccard-scaled (overlap / union)
+    const ipre = [], ipost = [], jac = [], winit = [], R42 = mulberry32(42);
+    for (let h = 0; h < n; h++) for (let k = 0; k < n; k++) {
+      if (h === k) continue;
+      const D = Math.abs(Math.floor(h / per) - Math.floor(k / per)) * src.nb / nb;
+      const ov = Math.max(0, Wd - D);
+      if (ov <= 0) continue;
+      ipre.push(h); ipost.push(k); jac.push(ov / (Wd + D)); winit.push(0.01 + 0.01 * R42());
+    }
+    L.ipre = Int32Array.from(ipre); L.ipost = Int32Array.from(ipost); L.jac = Float64Array.from(jac);
+    L.wi = Float64Array.from(winit); L.wi0 = L.wi.slice();
+    const ho = csr(L.ipre, n), hi = csr(L.ipost, n);
+    L.hoPtr = ho.ptr; L.hoIds = ho.ids; L.hiPtr = hi.ptr; L.hiIds = hi.ids;
+    L.v = new Float64Array(n); L.vth = new Float64Array(n); L.tr = new Float64Array(n);
+    L.X = new Float64Array(src.n); L.R2 = new Float64Array(src.n);
+    L.Y = new Float64Array(n); L.O2 = new Float64Array(n); L.Xh = new Float64Array(n); L.Yh = new Float64Array(n);
+    L.spk = new Int32Array(n); L.ns = 0;
+    L.snap = new Float64Array(K); L.snapN = 0;
+    freshHidden(L);
+    return L;
+  }
+  function freshHidden(L) {
+    L.v.fill(0); L.vth.fill(P.vth_rest); L.tr.fill(0);
+    L.X.fill(0); L.R2.fill(0); L.Y.fill(0); L.O2.fill(0); L.Xh.fill(0); L.Yh.fill(0); L.ns = 0;
+  }
+  function resetWeights(L) { L.w.set(L.w0); L.wi.set(L.wi0); L.snap.fill(0); L.snapN = 0; }
+
+  // ── one 1 ms step (network._segment) ──
+  function inputStep(In, I, t, g) {
+    const base = t * N_IN;
+    for (let i = 0; i < N_IN; i++) { In.v[i] += (-In.v[i] - In.a[i]) / P.tau_m + I[base + i]; In.a[i] -= In.a[i] / P.tau_a; }
+    let ns = 0;
+    for (let i = 0; i < N_IN; i++) if (In.v[i] > P.vth_in && g - In.last[i] >= P.refrac) In.spk[ns++] = i;
+    In.ns = ns;
+  }
+  function inputReset(In, g) {
+    for (let q = 0; q < In.ns; q++) { const i = In.spk[q]; In.v[i] = 0; In.a[i] += P.beta; In.last[i] = g; }
+  }
+  function hiddenStep(L, pre, npre, g, plastic, snapOn) {
+    const { n, v, vth, tr, X, R2, Y, O2, Xh, Yh, w, topo, epre, epost, wi, jac, ipre, ipost, spk } = L;
+    for (let i = 0; i < L.src.n; i++) { X[i] *= dX; R2[i] *= dR2; }
+    for (let j = 0; j < n; j++) { Y[j] *= dY; O2[j] *= dO2; Xh[j] *= dX; Yh[j] *= dY; }
+    for (let j = 0; j < n; j++) {
+      v[j] += -v[j] / P.tau_h + NSD * randn();
+      vth[j] -= (vth[j] - P.vth_rest) / P.tau_vth;
+      tr[j] -= tr[j] / P.tau_r;
+    }
+    let nh = 0;
+    for (let j = 0; j < n; j++) if (v[j] > vth[j]) spk[nh++] = j;
+    // on_pre, excitatory
+    for (let q = 0; q < npre; q++) {
+      const i = pre[q];
+      for (let p = L.outPtr[i]; p < L.outPtr[i + 1]; p++) {
+        const s = L.outIds[p], j = epost[s];
+        v[j] += w[s] * (1 - tr[j]);
+        if (plastic) {
+          const nw = w[s] + topo[s] * (P.apost * Y[j] + P.a3post * Y[j] * R2[i]) * (w[s] - P.wmin), hi = P.wmax * topo[s];
+          w[s] = nw < P.wmin ? P.wmin : (nw > hi ? hi : nw);
+        }
+      }
+      X[i] += 1; R2[i] += 1;
+    }
+    // on_pre, inhibitory
+    for (let q = 0; q < nh; q++) {
+      const h = spk[q];
+      for (let p = L.hoPtr[h]; p < L.hoPtr[h + 1]; p++) {
+        const m = L.hoIds[p], k = ipost[m];
+        v[k] -= wi[m] * (1 - tr[k]);
+        if (plastic) {
+          const nw = wi[m] + P.apost_i * jac[m] * Yh[k] * wi[m], hi = P.wimax * jac[m];
+          wi[m] = nw < 0 ? 0 : (nw > hi ? hi : nw);
+        }
+      }
+      Xh[h] += 1;
+    }
+    // on_post
+    for (let q = 0; q < nh; q++) {
+      const j = spk[q];
+      if (plastic) {
+        for (let p = L.incPtr[j]; p < L.incPtr[j + 1]; p++) {
+          const s = L.incIds[p], i = epre[s], hi = P.wmax * topo[s];
+          const nw = w[s] + topo[s] * (P.apre * X[i] + P.a3pre * X[i] * O2[j]) * (hi - w[s]);
+          w[s] = nw < P.wmin ? P.wmin : (nw > hi ? hi : nw);
+        }
+      }
+      Y[j] += 1; O2[j] += 1;
+      if (plastic) {
+        for (let p = L.hiPtr[j]; p < L.hiPtr[j + 1]; p++) {
+          const m = L.hiIds[p], h = ipre[m], hi = P.wimax * jac[m];
+          const nw = wi[m] + P.apre_i * jac[m] * Xh[h] * (hi - wi[m]);
+          wi[m] = nw < 0 ? 0 : (nw > hi ? hi : nw);
+        }
+      }
+      Yh[j] += 1;
+    }
+    for (let q = 0; q < nh; q++) { const j = spk[q]; v[j] = 0; vth[j] += P.vth_jump; tr[j] = 1; }
+    if (g % P.norm_dt === 0) {
+      if (plastic) normalize(L);
+      if (snapOn) { for (let s = 0; s < w.length; s++) L.snap[s] += w[s]; L.snapN++; }
+    }
+    L.ns = nh;
+  }
+  function normalize(L) {
+    const col = new Float64Array(L.n);
+    for (let s = 0; s < L.w.length; s++) col[L.epost[s]] += L.w[s];
+    for (let s = 0; s < L.w.length; s++) {
+      const c = col[L.epost[s]];
+      if (c > L.cap_e) { const nw = L.w[s] * L.cap_e / c, hi = P.wmax * L.topo[s]; L.w[s] = nw > hi ? hi : nw; }
+    }
+    col.fill(0);
+    for (let m = 0; m < L.wi.length; m++) col[L.ipost[m]] += L.wi[m];
+    for (let m = 0; m < L.wi.length; m++) {
+      const c = col[L.ipost[m]];
+      if (c > L.cap_i) { const nw = L.wi[m] * L.cap_i / c, hi = P.wimax * L.jac[m]; L.wi[m] = nw > hi ? hi : nw; }
+    }
+  }
+
+  // ── whole-pass helpers used by calibration ──
+  function trainL1(L1, I) {          // 8 passes on the clip; returns final-pass rate
+    const In = makeInput();
+    let c = 0;
+    for (let e = 0; e < P.passes; e++) {
+      freshInput(In); freshHidden(L1); c = 0;
+      for (let t = 0; t < T_MS; t++) {
+        inputStep(In, I, t, t); hiddenStep(L1, In.spk, In.ns, t, true, e >= P.snap_from); inputReset(In, t); c += L1.ns;
+      }
+    }
+    return c / (L1.n * T_MS) * 1000;
+  }
+  function recordL1(L1, I) {         // one frozen pass; spike lists per ms
+    const In = makeInput(), rIn = [], rL1 = [];
+    freshInput(In); freshHidden(L1);
+    for (let t = 0; t < T_MS; t++) {
+      inputStep(In, I, t, t); hiddenStep(L1, In.spk, In.ns, t, false, false); inputReset(In, t);
+      rIn.push(In.spk.slice(0, In.ns)); rL1.push(L1.spk.slice(0, L1.ns));
+    }
+    return { rIn, rL1 };
+  }
+  function trainL2(L2, rec) {
+    let c = 0;
+    for (let e = 0; e < P.passes; e++) {
+      freshHidden(L2); c = 0;
+      for (let t = 0; t < T_MS; t++) { const s = rec.rL1[t]; hiddenStep(L2, s, s.length, t, true, e >= P.snap_from); c += L2.ns; }
+    }
+    return c / (L2.n * T_MS) * 1000;
+  }
+  function inputRate(Is) {
+    const In = makeInput();
+    let c = 0;
+    for (const I of Is) { freshInput(In); for (let t = 0; t < T_MS; t++) { inputStep(In, I, t, t); c += In.ns; inputReset(In, t); } }
+    return c / (Is.length * N_IN * T_MS) * 1000;
+  }
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  // network.calibrate_exc_scale: geometric bisection, then log-linear interpolation
+  async function bisectScale(rate, label) {
+    let lo = 0.25, hi = 32, k = 0;
+    const say = () => setStatus(`<b>Calibrating ${label}</b> to ${TARGET} Hz on two other clips · step ${++k} of 10`);
+    say(); let rlo = rate(lo); await tick();
+    say(); let rhi = rate(hi); await tick();
+    if (!(rlo < TARGET && TARGET < rhi)) return TARGET <= rlo ? lo : hi;
+    for (let it = 0; it < 7; it++) {
+      const mid = Math.sqrt(lo * hi);
+      say(); const r = rate(mid); await tick();
+      if (r < TARGET) { lo = mid; rlo = r; } else { hi = mid; rhi = r; }
+    }
+    const f = (TARGET - rlo) / Math.max(rhi - rlo, 1e-9);
+    return Math.exp(Math.log(lo) + f * (Math.log(hi) - Math.log(lo)));
+  }
+
+  // ── calibration (training clips only, never the clip being fingerprinted) ──
+  const IN = { nb: NB_IN, per: NT, n: N_IN };
+  let cal = null;
+  async function calibrateAll() {
+    const feats = [makeFeatures(101), makeFeatures(202)];
+    setStatus("<b>Calibrating the input gain</b> to 20 Hz on two other clips");
+    await tick();
+    let lo = 0.1, hi = 10;
+    const rk = k => inputRate(feats.map((f, n) => makeCurrent(f, k, 900 + n)));
+    for (let it = 0; it < 10; it++) { const mid = Math.sqrt(lo * hi); if (rk(mid) < TARGET) lo = mid; else hi = mid; }
+    const k = Math.sqrt(lo * hi);
+    const Is = feats.map((f, n) => makeCurrent(f, k, 900 + n));
+    const s1 = await bisectScale(sc => {
+      let r = 0; for (const I of Is) r += trainL1(makeHidden(IN, 20, 2, 5, sc), I); return r / Is.length;
+    }, "L1's drive");
+    const recs = Is.map(I => { const L1 = makeHidden(IN, 20, 2, 5, s1); trainL1(L1, I); return recordL1(L1, I); });
+    cal = { k, inHz: rk(k), s1, recs };
+    await calibrateL2();
+  }
+  async function calibrateL2() {
+    const sp = l2spec;
+    const L1d = { nb: 20, per: 2, n: 40 };
+    cal.s2 = await bisectScale(sc => {
+      let r = 0; for (const rec of cal.recs) r += trainL2(makeHidden(L1d, sp.nb, sp.per, sp.R, sc), rec); return r / cal.recs.length;
+    }, "L2's drive");
+  }
+
+  // ── the clip being fingerprinted, run step by step for the animation ──
+  const STAGES = ["Train L1", "Record L1", "Train L2 on the recording", "Fingerprint ready"];
+  let clipSeed = 7, I = null, In = null, L1 = null, L2 = null, rec = null;
+  let phase = 0, pass = 0, t = 0, waiting = false, ready = false;
+  let passCnt = [0, 0, 0], passRates = [[], []], lastCnt = { in: null, l1: null, l2: null, l1rec: null };
+  let fp = { l1: null, l2: null };
+  const flash = { in: new Float32Array(N_IN), l1: new Float32Array(40), l2: new Float32Array(80) };
+
+  function newRun() {
+    I = makeCurrent(makeFeatures(clipSeed), cal.k, clipSeed * 31 + 5);
+    In = makeInput();
+    L1 = makeHidden(IN, 20, 2, 5, cal.s1);
+    L2 = makeHidden({ nb: 20, per: 2, n: 40 }, l2spec.nb, l2spec.per, l2spec.R, cal.s2);
+    flash.l2 = new Float32Array(L2.n);
+    computeGeometry();
+    phase = 0; pass = 0; t = 0; waiting = false; rec = null;
+    passRates = [[], []]; fp = { l1: null, l2: null };
+    lastCnt = { in: new Int32Array(N_IN), l1: new Int32Array(40), l2: new Int32Array(L2.n), l1rec: null };
+    curCnt = { in: new Int32Array(N_IN), l1: new Int32Array(40), l2: new Int32Array(L2.n) };
+    freshInput(In); freshHidden(L1); freshHidden(L2);
+    selected = null; up = null;
+    ready = true;
+    layout(); renderTable(); renderStages(); drawRates(); drawFingerprints(); describe();
+  }
+  let curCnt = null;
+
+  function goTo(ph) {             // jump back to (or ahead to) a stage; later stages start untrained
+    if (ph <= 0) { newRun(); return; }
+    if (ph > phase + 1 || (ph === phase + 1 && !waiting)) return;
+    if (ph <= phase) { resetWeights(L2); passRates[1] = []; fp.l2 = null; }   // L2 starts untrained again
+    phase = ph; pass = 0; t = 0; waiting = false;
+    freshHidden(L1); freshHidden(L2); freshInput(In);
+    if (ph === 1) rec = { rIn: [], rL1: [] };
+    curCnt.l2.fill(0);
+    renderStages(); drawRates(); drawFingerprints();
+  }
+
+  function step() {
+    if (!ready || waiting) return;
+    const g = t;
+    if (phase === 0 || phase === 1) {
+      inputStep(In, I, t, g);
+      hiddenStep(L1, In.spk, In.ns, g, phase === 0, phase === 0 && pass >= P.snap_from);
+      inputReset(In, g);
+      for (let q = 0; q < In.ns; q++) { flash.in[In.spk[q]] = 1; curCnt.in[In.spk[q]]++; }
+      for (let q = 0; q < L1.ns; q++) { flash.l1[L1.spk[q]] = 1; curCnt.l1[L1.spk[q]]++; }
+      passCnt[0] += L1.ns;
+      if (phase === 1) { rec.rIn.push(In.spk.slice(0, In.ns)); rec.rL1.push(L1.spk.slice(0, L1.ns)); }
+    } else {
+      const sIn = rec.rIn[t], sL1 = rec.rL1[t];
+      for (const i of sIn) flash.in[i] = 1;
+      for (const j of sL1) flash.l1[j] = 1;
+      hiddenStep(L2, sL1, sL1.length, g, phase === 2, phase === 2 && pass >= P.snap_from);
+      for (let q = 0; q < L2.ns; q++) { flash.l2[L2.spk[q]] = 1; curCnt.l2[L2.spk[q]]++; }
+      passCnt[1] += L2.ns;
+    }
+    t++;
+    if (t === T_MS) endPass();
+  }
+
+  function endPass() {
+    t = 0;
+    if (phase === 0) {
+      passRates[0].push(passCnt[0] / (40 * T_MS) * 1000);
+      lastCnt.in.set(curCnt.in); lastCnt.l1.set(curCnt.l1);
+      pass++;
+      if (pass === P.passes) {
+        fp.l1 = weightImage(L1, snapMean(L1), lastCnt.in, lastCnt.l1);
+        stageDone(1);
+      }
+    } else if (phase === 1) {
+      lastCnt.l1rec = curCnt.l1.slice();
+      stageDone(2);
+    } else if (phase === 2) {
+      passRates[1].push(passCnt[1] / (L2.n * T_MS) * 1000);
+      lastCnt.l2.set(curCnt.l2);
+      pass++;
+      if (pass === P.passes) {
+        fp.l2 = weightImage(L2, snapMean(L2), lastCnt.l1rec, lastCnt.l2);
+        stageDone(3);
+      }
+    }
+    passCnt = [0, 0, 0];
+    curCnt.in.fill(0); curCnt.l1.fill(0); curCnt.l2.fill(0);
+    freshInput(In); freshHidden(L1); freshHidden(L2);
+    drawRates(); drawFingerprints(); renderTable();
+  }
+  function stageDone(next) {
+    if ($("auto").checked) { phase = next; pass = 0; if (next === 1) rec = { rIn: [], rL1: [] }; }
+    else { waiting = true; }
+    renderStages();
+  }
+  function nextStage() {
+    if (!waiting) return;
+    waiting = false; phase += 1; pass = 0; t = 0;
+    if (phase === 1) rec = { rIn: [], rL1: [] };
+    renderStages();
+  }
+
+  function snapMean(L) {
+    const out = new Float64Array(L.w.length);
+    for (let s = 0; s < out.length; s++) out[s] = L.snapN ? L.snap[s] / L.snapN : L.w[s];
+    return out;
+  }
+  // extract.Extractor.fingerprint: image[type or slot, offset, neuron]; 0 where pre or post was silent
+  function weightImage(L, w, cntPre, cntPost) {
+    const rows = L.src.per * L.Wd, img = new Float32Array(rows * L.n);
+    for (let s = 0; s < w.length; s++) {
+      const i = L.epre[s], j = L.epost[s];
+      const sb = Math.floor(i / L.src.per), a = i % L.src.per, tb = Math.floor(j / L.per);
+      const o = Math.round((sb + .5) - (tb + .5) * L.src.nb / L.nb + (L.Wd - 1) / 2);
+      if (o < 0 || o >= L.Wd) continue;
+      img[(a * L.Wd + o) * L.n + j] = (cntPre[i] === 0 || cntPost[j] === 0) ? 0 : w[s];
+    }
+    return { rows, cols: L.n, groups: L.src.per, Wd: L.Wd, img };
+  }
+
+  // ── geometry derived for display: which input bands each neuron can reach ──
+  let reach = null;
+  function computeGeometry() {
+    const r0 = { lo: Int16Array.from({ length: N_IN }, (_, i) => Math.floor(i / NT)) };
+    r0.hi = r0.lo.slice();
+    const r = [r0];
+    for (const L of [L1, L2]) {
+      const prev = r[r.length - 1], lo = new Int16Array(L.n).fill(99), hi = new Int16Array(L.n).fill(-1);
+      for (let s = 0; s < L.w.length; s++) {
+        if (L.topo[s] <= 0) continue;
+        const i = L.epre[s], j = L.epost[s];
+        if (prev.lo[i] < lo[j]) lo[j] = prev.lo[i];
+        if (prev.hi[i] > hi[j]) hi[j] = prev.hi[i];
+      }
+      r.push({ lo, hi });
+    }
+    reach = r;
+  }
+
+  // ── drawing ──
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  const LEFT = 56, RIGHT = 12, TOP = 18, AXIS = 38, ROW = 92;
+  let C = {}, Wpx = 600, Hpx = 400, MONO = "monospace";
+  const pos = [null, null, null];
+
+  function readTheme() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of ["ink", "muted", "line", "learn", "frozen", "on", "off", "spike", "sel", "panel", "bg"]) C[k] = cs.getPropertyValue("--" + k).trim();
+    C.boost = parseFloat(cs.getPropertyValue("--edge-boost")) || 1;
+    MONO = cs.getPropertyValue("--font-mono").trim() || "monospace";
+  }
+  function rowY(l) { return TOP + (2 - l + 0.5) * ROW; }
+  function layers() { return [{ nb: NB_IN, per: NT, n: N_IN }, L1, L2]; }
+
+  function sizeCanvas(c, w, h) {
+    const dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + "px";
+    const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return x;
+  }
+  function layout() {
+    if (!ready) return;
+    Wpx = Math.max(280, cv.parentElement.clientWidth - 16);
+    Hpx = TOP + 3 * ROW + AXIS;
+    sizeCanvas(cv, Wpx, Hpx);
+    const span = Wpx - LEFT - RIGHT;
+    layers().forEach((L, l) => {
+      const gap = Math.min(11, (ROW - 30) / Math.max(1, L.per - 1)), px = new Float32Array(L.n), py = new Float32Array(L.n);
+      for (let i = 0; i < L.n; i++) {
+        const b = Math.floor(i / L.per), k = i % L.per;
+        px[i] = LEFT + (b + 0.5) / L.nb * span;
+        py[i] = rowY(l) + (k - (L.per - 1) / 2) * gap;
+      }
+      pos[l] = { px, py };
+    });
+    drawRates(); drawFingerprints();
+  }
+
+  function stateOf(l) {   // "input" | "learn" | "frozen" | "off"
+    if (l === 0) return "input";
+    if (l === 1) return phase === 0 ? "learn" : "frozen";
+    return phase < 2 ? "off" : phase === 2 ? "learn" : "frozen";
+  }
+
+  function draw() {
+    if (!ready) return;
+    ctx.clearRect(0, 0, Wpx, Hpx);
+    ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    const curRate = l => {
+      if (l === 0) return curCnt.in.reduce((a, b) => a + b, 0) / (N_IN * Math.max(1, t)) * 1000;
+      if (l === 1) return curCnt.l1.reduce((a, b) => a + b, 0) / (40 * Math.max(1, t)) * 1000;
+      return curCnt.l2.reduce((a, b) => a + b, 0) / (L2.n * Math.max(1, t)) * 1000;
+    };
+    [0, 1, 2].forEach(l => {
+      const y = rowY(l), st = stateOf(l);
+      ctx.globalAlpha = st === "off" ? 0.6 : 1;
+      ctx.fillStyle = st === "learn" ? C.learn : C.ink;
+      ctx.font = "600 13px " + MONO;
+      ctx.fillText(l === 0 ? "input" : "L" + l, 6, y - 8);
+      ctx.font = "11px " + MONO; ctx.fillStyle = C.muted;
+      const live = (l === 0 && phase <= 1) || (l === 1 && phase <= 1) || (l === 2 && phase >= 2);
+      const txt = st === "off" ? "waiting" : live ? curRate(l).toFixed(0) + " Hz" : (l < 2 && phase >= 2 ? "replay" : "");
+      ctx.fillText(txt, 6, y + 8);
+      ctx.globalAlpha = 1;
+    });
+    // excitatory edges
+    [L1, L2].forEach((L, k) => {
+      const l = k + 1, st = stateOf(l), S = pos[l - 1], Tp = pos[l];
+      const fl = l === 1 ? flash.in : flash.l1;
+      const colmax = new Float64Array(L.n);
+      for (let s = 0; s < L.w.length; s++) if (L.w[s] > colmax[L.epost[s]]) colmax[L.epost[s]] = L.w[s];
+      const color = st === "learn" ? C.learn : st === "frozen" ? C.frozen : C.muted;
+      const upS = up && up[l - 1], upT = up && up[l];
+      ctx.lineWidth = C.boost > 1 ? 1.25 : 1;
+      for (let s = 0; s < L.w.length; s++) {
+        if (L.topo[s] <= 0) continue;
+        const i = L.epre[s], j = L.epost[s], rel = colmax[j] > 0 ? L.w[s] / colmax[j] : 0;
+        let a = st === "off" ? 0.05 * C.boost : C.boost * (0.03 + 0.5 * rel * rel + 0.3 * fl[i] * rel), col = color;
+        if (up) { if (upT.has(j) && upS.has(i)) { col = C.sel; a = Math.max(a, 0.25) + 0.15; } else a *= 0.25; }
+        ctx.globalAlpha = Math.min(1, a); ctx.strokeStyle = col;
+        ctx.beginPath(); ctx.moveTo(S.px[i], S.py[i]); ctx.lineTo(Tp.px[j], Tp.py[j]); ctx.stroke();
+      }
+    });
+    // inhibitory targets of the selected neuron
+    if (selected && selected.l > 0) {
+      const L = selected.l === 1 ? L1 : L2, Tp = pos[selected.l], h = selected.i;
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = C.sel; ctx.lineWidth = 1.4;
+      for (let p = L.hoPtr[h]; p < L.hoPtr[h + 1]; p++) {
+        const m = L.hoIds[p], k = L.ipost[m];
+        ctx.globalAlpha = Math.min(1, 0.15 + 0.85 * L.wi[m] / (P.wimax * L.jac[m] || 1));
+        const x0 = Tp.px[h], x1 = Tp.px[k], y0 = Tp.py[h], y1 = Tp.py[k], ymid = Math.min(y0, y1) - 12 - Math.abs(x1 - x0) * 0.12;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, ymid, x1, y1); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+    // neurons
+    layers().forEach((L, l) => {
+      const st = stateOf(l), fl = l === 0 ? flash.in : l === 1 ? flash.l1 : flash.l2, { px, py } = pos[l];
+      for (let i = 0; i < L.n; i++) {
+        const x = px[i], y = py[i], f = fl[i], r = l === 0 ? 3.2 : 4.2;
+        if (f > 0.05 && st !== "off") {
+          ctx.globalAlpha = Math.min(1, 0.8 * f * Math.sqrt(C.boost)); ctx.fillStyle = C.spike;
+          ctx.beginPath(); ctx.arc(x, y, r + 4.5 * f, 0, 7); ctx.fill();
+        }
+        ctx.globalAlpha = st === "off" ? 0.5 : 1;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+        if (l === 0) {
+          const ty = i % NT, col = ty < 2 ? C.on : C.off;
+          if (ty % 2 === 0) { ctx.fillStyle = col; ctx.fill(); }
+          else { ctx.lineWidth = 1.6; ctx.strokeStyle = col; ctx.fillStyle = C.panel; ctx.fill(); ctx.stroke(); }
+        } else { ctx.fillStyle = st === "learn" ? C.learn : st === "frozen" ? C.frozen : C.muted; ctx.fill(); }
+        if (up && up[l].has(i)) { ctx.globalAlpha = 1; ctx.lineWidth = 1.6; ctx.strokeStyle = C.sel; ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, 7); ctx.stroke(); }
+      }
+    });
+    ctx.globalAlpha = 1;
+    // frequency axis
+    const y0 = rowY(0) + ROW / 2 + 2, span = Wpx - LEFT - RIGHT;
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(LEFT, y0); ctx.lineTo(Wpx - RIGHT, y0); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = "11px " + MONO;
+    for (const b of (Wpx < 520 ? [0, 10, 19] : [0, 5, 10, 15, 19])) {
+      const x = LEFT + (b + 0.5) / NB_IN * span;
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + 4); ctx.stroke();
+      ctx.fillText(fmtHz(bandHz(b)), x, y0 + 7);
+    }
+  }
+
+  // rate per pass: L1 and L2 on one Hz axis, 20 Hz target dashed
+  const rc = $("rates");
+  function drawRates() {
+    if (!ready) return;
+    const w = Math.max(260, rc.parentElement.clientWidth - 16), h = 190, x = sizeCanvas(rc, w, h);
+    const L = 40, R = 52, T = 10, B = 26, pw = w - L - R, ph = h - T - B, ymax = 40;
+    const X = p => L + (p + 0.5) / P.passes * pw, Y = v => T + ph - Math.min(v, ymax) / ymax * ph;
+    x.font = "11px " + MONO; x.textBaseline = "middle";
+    x.strokeStyle = C.line; x.lineWidth = 1; x.fillStyle = C.muted; x.textAlign = "right";
+    for (const v of [0, 10, 20, 30, 40]) {
+      x.globalAlpha = v === 0 ? 1 : 0.6;
+      x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(L + pw, Y(v)); x.stroke();
+      x.globalAlpha = 1; x.fillText(v + " Hz", L - 6, Y(v));
+    }
+    x.setLineDash([5, 4]); x.strokeStyle = C.ink; x.globalAlpha = 0.7;
+    x.beginPath(); x.moveTo(L, Y(TARGET)); x.lineTo(L + pw, Y(TARGET)); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
+    x.textAlign = "center"; x.textBaseline = "top";
+    for (let p = 0; p < P.passes; p++) x.fillText(String(p + 1), X(p), T + ph + 8);
+    x.textAlign = "left"; x.textBaseline = "middle";
+    [[passRates[0], C.frozen, "L1"], [passRates[1], C.off, "L2"]].forEach(([s, col, name]) => {
+      if (!s.length) return;
+      x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 2;
+      x.beginPath(); s.forEach((v, p) => p ? x.lineTo(X(p), Y(v)) : x.moveTo(X(p), Y(v))); x.stroke();
+      s.forEach((v, p) => { x.beginPath(); x.arc(X(p), Y(v), 4, 0, 7); x.fill(); x.strokeStyle = C.panel; x.lineWidth = 2; x.stroke(); x.strokeStyle = col; });
+      x.fillStyle = C.ink; x.fillText(name, X(s.length - 1) + 9, Y(s[s.length - 1]));
+    });
+    const f = a => a.length ? a.map(v => v.toFixed(1)).join(" · ") : "–";
+    $("passlist").textContent = `pass  L1: ${f(passRates[0])}   L2: ${f(passRates[1])}`;
+  }
+
+  // weight images, one sequential ramp (opacity of one hue over the panel)
+  function drawFingerprints() {
+    if (!ready) return;
+    const items = [[$("fp1"), fp.l1, "L1", "input type", TYPE_NAMES.map(s => s.replace("sustained", "sust"))],
+                   [$("fp2"), fp.l2, "L2", "L1 slot", ["slot 1", "slot 2", "slot 3", "slot 4"]]];
+    for (const [c, F, name, gname, gl] of items) {
+      const w = Math.max(260, c.parentElement.clientWidth - 16), L = 74, R = 8, T = 20, B = 6;
+      const cell = F ? Math.max(3, Math.min(6, Math.floor(150 / F.rows))) : 5;
+      const rows = F ? F.rows : (name === "L1" ? 4 * 11 : 2 * 6), gaps = F ? F.groups - 1 : 3;
+      const h = T + rows * cell + gaps * 3 + B, x = sizeCanvas(c, w, h);
+      x.font = "600 12px " + MONO; x.fillStyle = C.ink; x.textBaseline = "middle"; x.textAlign = "left";
+      const shape = F ? `(${F.groups}, ${F.Wd}, ${F.cols})` : "";
+      x.fillText(`${name} ${shape}`, 6, 9);
+      if (!F) {
+        x.font = "12px " + MONO; x.fillStyle = C.muted;
+        x.fillText(name === "L1" ? "appears after stage 1 (8 passes)" : "appears after stage 3 (8 passes on the recording)", L, T + 20);
+        continue;
+      }
+      let mx = 0; for (const v of F.img) if (v > mx) mx = v;
+      const cw = (w - L - R) / F.cols;
+      for (let g = 0; g < F.groups; g++) {
+        const y0 = T + g * (F.Wd * cell + 3);
+        x.font = "11px " + MONO; x.fillStyle = C.muted; x.textAlign = "right";
+        x.fillText(gl[g] || "slot " + (g + 1), L - 6, y0 + F.Wd * cell / 2);
+        for (let o = 0; o < F.Wd; o++) for (let j = 0; j < F.cols; j++) {
+          const v = F.img[(g * F.Wd + o) * F.cols + j];
+          x.globalAlpha = 0.06 + 0.94 * (mx > 0 ? v / mx : 0);
+          x.fillStyle = C.frozen;
+          x.fillRect(L + j * cw, y0 + o * cell, Math.max(1, cw - 0.6), cell - 0.4);
+        }
+        x.globalAlpha = 1;
+      }
+    }
+  }
+
+  // ── selection ──
+  let selected = null, up = null;
+  cv.addEventListener("click", ev => {
+    if (!ready) return;
+    const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    let best = null, bd = 14 * 14;
+    layers().forEach((L, l) => { for (let i = 0; i < L.n; i++) {
+      const d = (pos[l].px[i] - mx) ** 2 + (pos[l].py[i] - my) ** 2; if (d < bd) { bd = d; best = { l, i }; } } });
+    selected = best;
+    if (!selected) up = null;
+    else {
+      up = [new Set(), new Set(), new Set()]; up[selected.l].add(selected.i);
+      for (let l = selected.l; l >= 1; l--) {
+        const L = l === 1 ? L1 : L2;
+        for (const j of up[l]) for (let p = L.incPtr[j]; p < L.incPtr[j + 1]; p++) { const s = L.incIds[p]; if (L.topo[s] > 0) up[l - 1].add(L.epre[s]); }
+      }
+    }
+    describe();
+  });
+  function describe() {
+    const el = $("info");
+    if (!selected) { el.textContent = "Click any neuron to see which input bands it can hear and whom it inhibits."; return; }
+    const { l, i } = selected;
+    if (l === 0) { const b = Math.floor(i / NT); el.textContent = `Input neuron · band ${b + 1} of 20 (about ${fmtHz(bandHz(b))}) · ${TYPE_NAMES[i % NT]}.`; return; }
+    const L = l === 1 ? L1 : L2, b = Math.floor(i / L.per), lo = reach[l].lo[i], hi = reach[l].hi[i];
+    let fan = 0; for (let p = L.incPtr[i]; p < L.incPtr[i + 1]; p++) if (L.topo[L.incIds[p]] > 0) fan++;
+    el.textContent = `L${l} neuron ${i + 1} of ${L.n} (band ${b + 1} of ${L.nb}) · ${fan} excitatory inputs from ${l === 1 ? "the input layer" : "L1"} · ` +
+      `inhibits ${L.hoPtr[i + 1] - L.hoPtr[i]} neighbours · hears input bands ${lo + 1}–${hi + 1} (${hi - lo + 1} of 20, about ${fmtHz(bandHz(lo))} to ${fmtHz(bandHz(hi))}).`;
+  }
+
+  // ── table, stages, status ──
+  function setStatus(html) { $("status").innerHTML = html; }
+  function renderTable() {
+    if (!ready) return;
+    const hear = (l, L) => { let m = 0; for (let j = 0; j < L.n; j++) m = Math.max(m, reach[l].hi[j] - reach[l].lo[j] + 1); return m; };
+    const fanin = L => { let m = 0; for (let j = 0; j < L.n; j++) { let c = 0; for (let p = L.incPtr[j]; p < L.incPtr[j + 1]; p++) if (L.topo[L.incIds[p]] > 0) c++; m = Math.max(m, c); } return m; };
+    const syn = L => { let c = 0; for (const v of L.topo) if (v > 0) c++; return c; };
+    const last = a => a.length ? a[a.length - 1].toFixed(1) + " Hz" : "–";
+    $("tbody").innerHTML = `
+      <tr><td>input</td><td class="mono">20</td><td class="mono">4</td><td class="mono">–</td><td class="mono">80</td><td class="mono">–</td>
+        <td class="mono">–</td><td class="mono">–</td><td class="mono">gain ×${cal.k.toFixed(2)}</td><td class="mono">–</td><td class="mono">1 band</td><td class="mono">${cal.inHz.toFixed(1)} Hz</td></tr>
+      <tr><td>L1 <span class="note">(= today)</span></td><td class="mono">20</td><td class="mono">2</td><td class="mono">5</td><td class="mono">40</td><td class="mono">${fanin(L1)}</td>
+        <td class="mono">${syn(L1)}</td><td class="mono">${L1.wi.length}</td><td class="mono">${L1.scale.toFixed(3)}</td><td class="mono">(4, ${L1.Wd}, 40)</td><td class="mono">${hear(1, L1)} of 20</td><td class="mono">${last(passRates[0])}</td></tr>
+      <tr><td>L2</td>
+        <td><input id="nb2" type="number" min="1" max="20" step="1" value="${l2spec.nb}" aria-label="L2 bands"></td>
+        <td><input id="per2" type="number" min="1" max="4" step="1" value="${l2spec.per}" aria-label="L2 neurons per band"></td>
+        <td><input id="r2" type="number" min="0.5" max="20" step="0.5" value="${l2spec.R}" aria-label="L2 radius in L1 bands"></td>
+        <td class="mono">${L2.n}</td><td class="mono">${fanin(L2)}</td><td class="mono">${syn(L2)}</td><td class="mono">${L2.wi.length}</td>
+        <td class="mono">${L2.scale.toFixed(3)}</td><td class="mono">(2, ${L2.Wd}, ${L2.n})</td><td class="mono">${hear(2, L2)} of 20</td><td class="mono">${last(passRates[1])}</td></tr>`;
+    for (const [id, key, lo, hi] of [["nb2", "nb", 1, 20], ["per2", "per", 1, 4], ["r2", "R", 0.5, 20]]) {
+      $(id).addEventListener("change", async ev => {
+        const v = Math.min(hi, Math.max(lo, +ev.target.value || lo));
+        l2spec = { ...l2spec, [key]: key === "R" ? Math.round(v * 2) / 2 : Math.round(v) };
+        $("preset").value = "custom";
+        await rebuildL2();
+      });
+    }
+  }
+  async function rebuildL2() {
+    ready = false; setBusy(true);
+    await calibrateL2();
+    setBusy(false); newRun();
+  }
+  function renderStages() {
+    $("stages").innerHTML = STAGES.map((s, k) =>
+      `<button type="button" class="chip${k < phase ? " done" : ""}" data-s="${k}" aria-pressed="${k === phase}">${k + 1} · ${s}</button>`).join("");
+    $("stages").querySelectorAll("button").forEach(b => b.addEventListener("click", () => goTo(+b.dataset.s)));
+    $("next").disabled = !waiting;
+  }
+  function renderStatus() {
+    if (!ready) return;
+    const passTxt = `pass ${Math.min(pass + 1, P.passes)} of ${P.passes} · ${t} of ${T_MS} ms`;
+    const msgs = [
+      `<b>Stage 1 · training L1</b> on this clip · ${passTxt}. Passes 5 to 8 feed the weight average.`,
+      `<b>Stage 2 · recording L1.</b> One pass with L1 frozen; its spikes are stored · ${t} of ${T_MS} ms.`,
+      `<b>Stage 3 · training L2</b> on the stored L1 spikes (input and L1 are a replay) · ${passTxt}.`,
+      `<b>Done.</b> Both weight images are ready. L2 is frozen and the recording keeps replaying.`,
+    ];
+    setStatus(msgs[phase] + (waiting ? " Press <b>Next stage</b> to continue." : ""));
+  }
+  function setBusy(b) { for (const id of ["preset", "newclip", "reset"]) $(id).disabled = b; }
+
+  // ── controls ──
+  $("preset").addEventListener("change", async ev => {
+    const p = L2_PRESETS[ev.target.value]; if (!p) return;
+    l2spec = { ...p }; await rebuildL2();
+  });
+  let playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const syncPlay = () => { $("play").textContent = playing ? "Pause" : "Play"; };
+  $("play").addEventListener("click", () => { playing = !playing; syncPlay(); });
+  $("next").addEventListener("click", nextStage);
+  $("newclip").addEventListener("click", () => { if (cal) { clipSeed++; newRun(); } });
+  $("reset").addEventListener("click", () => { if (cal) newRun(); });
+  $("theme").addEventListener("change", ev => {
+    const v = ev.target.value;
+    if (v === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v;
+    readTheme(); drawRates(); drawFingerprints();
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readTheme(); drawRates(); drawFingerprints(); });
+  new ResizeObserver(() => layout()).observe(cv.parentElement);
+
+  readTheme(); syncPlay(); renderStages();
+  let frame = 0;
+  function loop() {
+    if (ready && playing && !waiting) {
+      const n = +$("speed").value;
+      for (let k = 0; k < n && !waiting; k++) step();
+    }
+    if (ready && playing) for (const a of [flash.in, flash.l1, flash.l2]) for (let i = 0; i < a.length; i++) a[i] *= 0.8;
+    draw();
+    if (frame++ % 6 === 0) renderStatus();
+    requestAnimationFrame(loop);
+  }
+  (async () => {
+    setBusy(true);
+    await calibrateAll();
+    setBusy(false);
+    newRun();
+    if (!playing) for (let k = 0; k < 600; k++) step();
+    loop();
+  })();
+})();
+</script>
+</body>
+</html>

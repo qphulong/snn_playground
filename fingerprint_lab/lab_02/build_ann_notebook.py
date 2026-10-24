@@ -13,6 +13,8 @@ import os
 import subprocess
 import time
 
+from build_kaggle_notebook import HEARTBEAT
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OWNER, SLUG, TITLE = "qphulong", "ann-backend-triplet-fingerprints", "ANN backend Triplet Fingerprints"
 DATASET = "vox1and2-fingerprints-tripletstdp"
@@ -45,6 +47,7 @@ def build(family, smoke, epochs, extra="", runs=None):
                      f"Code: `ann_backend.py` in "
                      f"`fingerprint_lab/lab_02/` (written out below).\n\n"
                      f"```\n{doc}\n```\n"),
+        ("code", HEARTBEAT),
         ("code", "import os, time, subprocess\n"
                  "T_START = time.time()\n"
                  f"print('session started', time.strftime('%H:%M:%S'), 'cpus:', os.cpu_count(), "

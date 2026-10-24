@@ -23,6 +23,12 @@ What is measured (all on the 200 held-out test speakers, never seen in training)
    (noise / babble / reverb), lda reader.
 4. Health: hidden / input rate, silent hidden units, cost.
 Noise floor: half-sample SD of each EER (200 random halves of the test speakers).
+
+Versions with L2 heads (lab_02) get four more controls per head h (L1 controls unchanged):
+     h.w     = the head's weights alone
+     h.ww    = L1 weights + head weights
+     h.rates = input rates + L1 rates + head rates   (what the two weight layers must beat)
+     h.full  = everything
 """
 import os
 
@@ -42,6 +48,16 @@ RUNS = os.path.join(HERE, "runs")
 RESULTS = os.path.join(HERE, "results")
 CONTROLS = ("full", "rates", "input", "weights")
 PCA_DIMS = dict(W=200, IA=100, HA=100)
+HEAD_CONTROLS = ("w", "ww", "rates", "full")
+
+
+def pca_dims(key):
+    return PCA_DIMS.get(key, PCA_DIMS["W"] if key.startswith("W") else PCA_DIMS["HA"])
+
+
+def log(*a):
+    import time
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
 N_HALVES = 200
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -63,10 +79,23 @@ def load(name):
              T=z["T"].astype(np.float64), pid=z["person_ids"].astype(str),
              sid=z["session_ids"].astype(str), lab=z["labels"].astype(str),
              split=z["split"].astype(str), aug=z["aug"], meta=json.loads(str(z["meta_json"])))
+    d["heads"] = d["meta"].get("heads") or []
+    for h in d["heads"]:
+        d[f"W_{h}"] = z[f"weights_{h}"].reshape(len(z["labels"]), -1).astype(np.float32)
+        d[f"HA_{h}"] = _norm_act(z[f"hid_counts_{h}"].astype(np.float32))
+        d[f"hc_{h}"] = z[f"hid_counts_{h}"].astype(np.float64)
     return d
 
 
+def controls(d):
+    return list(CONTROLS) + [f"{h}.{k}" for h in d["heads"] for k in HEAD_CONTROLS]
+
+
 def blocks(control):
+    if "." in control:
+        h, k = control.split(".")
+        return dict(w=(f"W_{h}",), ww=("W", f"W_{h}"), rates=("IA", "HA", f"HA_{h}"),
+                    full=("W", f"W_{h}", "IA", "HA", f"HA_{h}"))[k]
     return dict(full=("W", "IA", "HA"), rates=("IA", "HA"), input=("IA",),
                 weights=("W",))[control]
 
@@ -128,7 +157,7 @@ class LDAReader:
         for k in blocks(ctrl):
             X = d[k][tr]
             mu, sd = X.mean(0), X.std(0) + 1e-6
-            n = min(PCA_DIMS[k], X.shape[1], X.shape[0] - 1)
+            n = min(pca_dims(k), X.shape[1], X.shape[0] - 1)
             pca = PCA(n, whiten=True, random_state=0).fit((X - mu) / sd)
             self.parts.append((k, mu, sd, pca))
         Z = self._pca(d, tr)
@@ -349,7 +378,12 @@ def health(d):
     T = d["T"][:, None] / 1000
     hz_h, hz_i = d["hc"] / T, d["ic"] / T
     clean = ~d["aug"]
-    return dict(hidden_hz=float(hz_h[clean].mean()), input_hz=float(hz_i[clean].mean()),
+    heads = {h: dict(hidden_hz=float((d[f"hc_{h}"] / T)[clean].mean()),
+                     hidden_silent_pct=float((d[f"hc_{h}"][clean] == 0).mean() * 100),
+                     hidden_dead_units_pct=float(((d[f"hc_{h}"][clean] == 0).mean(0) > 0.9).mean() * 100),
+                     n_weight_dims=int(d[f"W_{h}"].shape[1]))
+             for h in d["heads"]}
+    return dict(heads=heads,hidden_hz=float(hz_h[clean].mean()), input_hz=float(hz_i[clean].mean()),
                 hidden_silent_pct=float((d["hc"][clean] == 0).mean() * 100),
                 hidden_dead_units_pct=float(((d["hc"][clean] == 0).mean(0) > 0.9).mean() * 100),
                 input_silent_pct=float((d["ic"][clean] == 0).mean() * 100),
@@ -366,7 +400,8 @@ def evaluate(name, use_mlp=False, use_attn=False, seeds=(1, 2, 3)):
     te = (d["split"] == "test") & ~d["aug"]
     out = dict(name=name, meta=d["meta"], health=health(d), lda={}, mlp={})
     embs = {}
-    for c in CONTROLS:
+    for c in controls(d):
+        log(f"[{name}] lda {c}")
         r = LDAReader().fit(d, c, tr)
         Ete = r.embed(d, te)
         embs[c] = Ete.astype(np.float32)
@@ -390,14 +425,22 @@ def evaluate(name, use_mlp=False, use_attn=False, seeds=(1, 2, 3)):
              sid=d["sid"][te], **embs)
     out["convergence_weights"] = convergence(d, "W")
     out["convergence_rates"] = convergence(d, "HA")
+    for h in d["heads"]:
+        out[f"convergence_weights_{h}"] = convergence(d, f"W_{h}")
     if use_mlp:
-        for c in CONTROLS:
-            v = [mlp_eer(d, c, s) for s in seeds]
+        for c in controls(d):
+            v = []
+            for s in seeds:
+                v.append(mlp_eer(d, c, s))
+                log(f"[{name}] mlp {c} seed {s}: {v[-1]:.4f}")
             out["mlp"][c] = dict(eer=float(np.mean(v)), sd=float(np.std(v, ddof=1)), seeds=v)
     if use_attn:
         out["attn"] = {}
         for tag, uw in (("frames+weights", True), ("frames", False)):
-            v = [attn_eer(name, s, uw) for s in seeds]
+            v = []
+            for s in seeds:
+                v.append(attn_eer(name, s, uw))
+                log(f"[{name}] attn {tag} seed {s}: {v[-1]:.4f}")
             out["attn"][tag] = dict(eer=float(np.mean(v)), sd=float(np.std(v, ddof=1)), seeds=v)
     os.makedirs(RESULTS, exist_ok=True)
     json.dump(out, open(os.path.join(RESULTS, f"eval_{name}.json"), "w"), indent=1)
@@ -446,6 +489,18 @@ def table(names):
     print(("{:<16}" + "{:>7}" * (len(hdr) - 1)).format(*hdr))
     for r in rows:
         print(("{:<16}" + "{:>7.4f}" * 12 + "{:>7.2f}{:>7.1f}{:>7.3f}").format(*r))
+    for n in names:
+        p = os.path.join(RESULTS, f"eval_{n}.json")
+        if not os.path.exists(p):
+            continue
+        r = json.load(open(p))
+        hs = r["meta"].get("heads") or []
+        for h in hs:
+            hh = r["health"]["heads"][h]
+            print(f"  {n} head {h}: {hh['hidden_hz']:.2f} Hz, dead {hh['hidden_dead_units_pct']:.1f}% | " +
+                  "  ".join(f"{k} lda {r['lda'][f'{h}.{k}']['eer']:.4f}"
+                            + (f" mlp {r['mlp'][f'{h}.{k}']['eer']:.4f}" if r.get("mlp") else "")
+                            for k in HEAD_CONTROLS))
     print("\nfull/rates/input/wonly: lda EER by control | ± noise SD of full | augQ/clnQ: EER with "
           "augmented vs clean queries\nmlpF/R/W: trained reader EER | sessA: same-session vs other "
           "speaker AUC (raw weights) | sessB: same-session vs same-speaker-other-session AUC")
