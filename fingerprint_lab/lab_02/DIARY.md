@@ -19,3 +19,55 @@ each layer calibrated to ~20 Hz in turn; train layer 1 for a fixed number of pas
 record its spikes and replay them to train layer 2, and so on (prior art: Kheradpisheh et al.
 2018). Weights read out at every layer. Control: a single wide layer (radius 10, all 20 bands).
 Main risk: too little learning time within one ~5 s clip.
+
+## 2026-10-24 — Experiment 2: a second STDP layer on top of L1 (negative)
+
+**Question.** Does a second tonotopic STDP layer, trained on the frozen L1's spikes, add speaker
+identity to the fingerprint (the first step of the pyramid; deeper only if two layers help)?
+
+**Setup.** Code c3a8fc6. `B2_hz20` = L1 exactly B_hz20_in20, then: L1 frozen at its final weights,
+one more pass (fresh state) records its spike raster, and two heads are trained on that raster for
+8 passes (state reset each pass, weights averaged over passes 5-8, same neuron model, triplet STDP,
+lateral inhibitory STDP and weight budget as L1): `l2x4` = 10 bands x 4 per band (40 neurons, 448
+synapses), `l2x2` = 10 x 2 (20 neurons, 224); radius 3 L1 bands (each L2 neuron hears 14 of 20
+input bands). Each head's drive calibrated to 20 Hz on the 8 training clips' L1 rasters
+(exc_scale 2.231 / 2.266). Control `B_hz20_in20_r8`: one layer, radius 8 (hears 15 bands, no
+depth). Local screen of Entry 0/1 (lab_01) on Kaggle CPU: qphulong `fp-rate-screen` v13
+(B2_hz20, 35 min) and phlongquan v13 (r8, 11 min); readers lda + mlp (3 seeds), no frame reader.
+Decision rule fixed before the run: continue if L1 + L2 beats L1 by >= 0.01 EER and beats the
+wide layer, or if L2's weights alone clearly carry identity.
+
+**Results** (EER, mlp mean of 3 seeds; replicate noise 0.002-0.004):
+
+| fingerprint | mlp | sd | lda |
+|---|---|---|---|
+| L1 full (= B_hz20_in20, identical to the digit) | 0.234 | 0.001 | 0.306 |
+| L1 weights only | 0.234 | 0.002 | 0.332 |
+| input rates only | 0.237 | 0.001 | 0.295 |
+| l2x4 weights only | 0.460 | 0.001 | 0.475 |
+| l2x2 weights only | 0.464 | 0.001 | 0.477 |
+| L1 + l2x4 weights | 0.247 | 0.001 | 0.362 |
+| L1 + l2x2 weights | 0.239 | 0.003 | 0.364 |
+| all rates incl. l2x4 | 0.240 | 0.003 | 0.323 |
+| everything, l2x4 | 0.245 | 0.003 | 0.331 |
+| everything, l2x2 | 0.238 | 0.002 | 0.332 |
+| control: one layer R 8 (full / weights) | 0.233 / 0.235 | 0.003 / 0.002 | 0.305 / 0.332 |
+
+**Findings.**
+- **L2's weights carry almost no speaker identity** (0.46 vs chance 0.5; L1's weights 0.234), and
+  adding them makes the fingerprint worse (+0.004 to +0.013): the reader fits their noise.
+- **Both heads were healthy**: 20.0 Hz, 0% silent, 0% dead units. Not a firing problem.
+- **L2's weights barely depend on the clip.** Raw-weight AUC same-session vs other speaker: L1
+  0.992, L2 0.588; same speaker vs other speaker: L1 0.769, L2 0.528. On the 600-clip local test
+  the L2 weights moved as far from their initial values as L1's (mean |w - w0| / w0 0.23 vs 0.21)
+  but varied 4.6x less across clips (sd / mean 0.089 vs 0.409): they learn the same generic shape
+  for every clip. Likely reason (not tested): inhibition, adaptive thresholds and the 20 Hz
+  calibration make L1's output statistically alike for every clip, so L2 has little
+  speaker-specific timing to learn from.
+- **Wider reach does not help either**: radius 8 ties radius 5 on every reader (as r3-r10 in lab_01).
+- Decision rule: neither condition holds -> this two-layer version stops here (negative result).
+- Monitoring: heartbeat lines appear in Kaggle's log every 5 min while long commands run, and
+  `watch_sessions.py` read both live logs; both sessions were healthy throughout.
+
+**Next (user decides).** Write up as negative, or one cheap test of the "evened out" explanation
+(L2 also hearing the input layer, or a faster L2 learning rate), or another architecture.
