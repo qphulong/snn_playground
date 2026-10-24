@@ -65,7 +65,7 @@ def find(rel):
         if os.path.isdir(f"{{base}}/{{rel}}"):
             return f"{{base}}/{{rel}}"
     raise FileNotFoundError((rel, os.listdir("/kaggle/input")))
-CAL_ROOT = find("vox2-voices-200person-shard01")
+{cal_line}
 ROOT     = find("{root}")
 STOP_AT = T_START + STOP_H * 3600
 print(CORPUS, ROOT, "k", PER_SESSION, "aug", AUG_COPIES, "versions", VERSIONS)
@@ -162,9 +162,12 @@ def log_push(kernel_dir, version, account, note=""):
 
 
 def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=None,
-          versions=("A_final", "B_final"), out_dir=None, tag="", kernel=None):
+          versions=("A_final", "B_final"), out_dir=None, tag="", kernel=None, calibration=None):
     """kernel=(slug, title): push as a new version of an existing notebook instead of a new one
-    (the title must stay exactly the notebook's current title, or Kaggle renames the slug)."""
+    (the title must stay exactly the notebook's current title, or Kaggle renames the slug).
+    calibration=<calibration_<version>.json>: shipped inside the notebook (fullscale.py loads it
+    instead of computing) and shard01 is not attached -> identical constants on every machine and
+    one dataset mount fewer (shard01 mount failures killed 4 sessions on 2026-10-23)."""
     aug = (1 if corpus == "vox2" else 0) if aug is None else aug
     if corpus == "vox2":
         root, ds = f"vox2-voices-200person-shard{shard:02d}", f"{OWNER}/vox2-voices-200person-shard{shard:02d}"
@@ -182,7 +185,12 @@ def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=No
                 "logged in `kernels/PUSH_LOG.md` (Kaggle's API cannot set a version message)."),
              code(SETUP),
              code(CONFIG.format(versions=list(versions), corpus=corpus, per_session=per_session,
-                                aug=aug, limit=limit, owner=OWNER, root=root))]
+                                aug=aug, limit=limit, owner=OWNER, root=root,
+                                cal_line=('CAL_ROOT = "shipped"   # calibration json written below' if calibration
+                                          else 'CAL_ROOT = find("vox2-voices-200person-shard01")')))]
+    if calibration:
+        cells.append(code(f"%%writefile /kaggle/working/{os.path.basename(calibration)}\n"
+                          + open(calibration).read()))
     for f in FILES:
         src = open(os.path.join(HERE, f)).read() or "# (empty module)\n"   # empty %%writefile = UsageError
         cells.append(code(f"%%writefile {f}\n{src}"))
@@ -197,7 +205,8 @@ def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=No
     json.dump(nb, open(os.path.join(kd, f"{slug}.ipynb"), "w"), indent=1)
     meta = dict(id=f"{account}/{slug}", title=title, code_file=f"{slug}.ipynb", language="python",
                 kernel_type="notebook", is_private=True, enable_gpu=False, enable_tpu=False,
-                enable_internet=True, dataset_sources=sorted({ds, CAL}), competition_sources=[],
+                enable_internet=True, dataset_sources=sorted({ds} if calibration else {ds, CAL}),
+                competition_sources=[],
                 kernel_sources=[resume_from] if resume_from else [], model_sources=[])
     json.dump(meta, open(os.path.join(kd, "kernel-metadata.json"), "w"), indent=1)
     return kd
@@ -217,9 +226,11 @@ def main():
     ap.add_argument("--kernel", nargs=2, metavar=("SLUG", "TITLE"), default=None,
                     help="existing notebook to push a new version of, e.g. "
                          "prepare-fingerprint-triplet-stdp Prepare_fingerprint_triplet_STDP")
+    ap.add_argument("--calibration", default=None, help="calibration json to ship (no shard01 mount)")
     a = ap.parse_args()
     print("wrote", build(a.corpus, a.shard, a.per_session, a.account, a.aug_copies, a.limit,
-                         a.resume_from, versions=tuple(a.versions), tag=a.tag, kernel=a.kernel))
+                         a.resume_from, versions=tuple(a.versions), tag=a.tag, kernel=a.kernel,
+                         calibration=a.calibration))
 
 
 if __name__ == "__main__":

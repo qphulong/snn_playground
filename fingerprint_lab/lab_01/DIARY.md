@@ -161,7 +161,7 @@ several parallel sessions with `PART`.
 
 Data: Kaggle dataset `qphulong/vox1and2-fingerprints-tripletstdp` (version of 2026-10-10;
 superseded on 2026-10-16, see Entry 3): vox2 <= 8 clips per session, each clean + 1 augmented
-copy (780,009 x 2 rows, 6,112 speakers); vox1 <= 8 per session, clean (116,855 rows, 1,251
+copy (781,009 x 2 rows, 6,112 speakers; first written as 780,009, corrected 2026-10-24); vox1 <= 8 per session, clean (116,855 rows, 1,251
 speakers, 22,496 sessions). Backend `ann_backend.py` (tokens = hidden neurons: incoming weights +
 rates of the inputs behind them + own rate; 4-layer transformer, attentive stats pooling,
 AAM-softmax). Eval every epoch on vox1 over all pairs, same-session pairs excluded. One seed.
@@ -428,3 +428,53 @@ with the shuffled-weights control. Optional cheap first: 2-D refinement around 1
 PUSH_LOG committed. Nothing running on Kaggle from this lab except possibly the hung qphulong
 fp-rate-screen v2 (stop it on the website; the API cannot). The full-scale B_hz20_in20 run needs a
 new approval (the 8 h window covered experiment 1 only).
+
+## 2026-10-23/24 — Full scale B_hz20_in20 + attention backend (weights carry more identity)
+
+**Extraction (approved 2026-10-23).** Setup = Entry 2 (v42), so the only change vs B_final is the
+two rates: vox2 <= 8 clips per session, clean + 1 augmented copy; vox1 <= 8 per session, clean.
+Code 4c657f4: `calibrate_version` now bisects the input gain to `in_hz` before the hidden-drive
+calibration, on vox2 shard01 training clips -> in_gain 3.1908, exc_scale 2.30685 (file
+`calibration/calibration_B_hz20_in20.json`). Smoke first (qphulong `snnfp-vox2-s31-k8-hz20smoke`,
+1000 clips; `snnfp-vox1-s07-k8-hz20smoke`, all of dev_07): hidden 20.1 Hz, input 20.3-20.6 Hz,
+vox1 picks identical to local. The smoke recalibrated on another Kaggle CPU and got exc_scale
+2.30705 (float rounding differs across CPUs), so dev_07 was rerun in the main batch.
+Launch 14:00-14:10 (`launch.py --schedule kernels/schedule_hz20_B.json`, log
+`kernels/launch_hz20_B.log`), 37 sessions on 8 accounts. 4 died with ERRORED_MOUNTING_DATASET
+(random, Kaggle side; one rerun failed again mounting a different shard). Reruns ship the
+calibration json inside the notebook (`build_kaggle_notebook.py --calibration`), so they no
+longer mount shard01. All done by 20:35; version map = `fetch_outputs.py --set hz20_B`.
+
+**Verification (`verify_outputs.py`, ALL OK).** vox2 31 files, 1,562,018 rows (781,009 clean x 2,
+per-shard counts = the Entry 2 extraction exactly), 6,112 speakers; vox1 7 files, 116,855 rows,
+1,251 speakers, picks identical to local (= same test set as v42). Hidden 19.85-20.44 Hz, input
+20.31-20.98 Hz, 0% silent; calibration identical in all 38 sessions. 27 GB in `outputs_hz20_B/`,
+uploaded by the user as the new version of `qphulong/vox1and2-fingerprints-tripletstdp` (38 files,
+names and byte sizes = local; the old A_final / B_final files are no longer in the latest version).
+
+**Backend.** `ann_backend.py --version B_hz20_in20` (new flag; default `<family>_final`), all other
+settings = v42 / v44, 40 epochs, one seed. v62 died mounting the dataset -> rerun as v64.
+Results in `results/ann_hz20/v6{3,4}/`.
+
+| ver | fingerprints | setting | best (ep) | final | mean ep 10-39 | rank-1 final |
+|---|---|---|---|---|---|---|
+| v42 | B_final (5 Hz) | full | 0.174 (33) | 0.176 | 0.176 | 0.368 |
+| v44 | B_final (5 Hz) | shuffled weights | 0.186 (17) | 0.190 | 0.189 | 0.344 |
+| **v64** | **B_hz20_in20** | full | **0.163 (33)** | **0.165** | **0.167** | **0.402** |
+| v63 | B_hz20_in20 | shuffled weights | 0.183 (33) | 0.185 | 0.185 | 0.356 |
+
+**Findings.**
+- Full fingerprint 0.174 -> 0.163 best (-0.011), 0.176 -> 0.167 mean (-0.009, ~6x the epoch sd
+  0.0015); rank-1 0.368 -> 0.402. Inside the pre-run expectation (0.160-0.170).
+- **The gain is in the weights.** With shuffled weights the new fingerprints barely improve
+  (0.189 -> 0.185 mean), so rates gain ~0.004 and the weights the rest. Weight effect (shuffled -
+  full): best 0.012 -> 0.020, mean 0.013 -> 0.0185 (+~45%); real better at 40/40 epochs.
+- Screen-to-full-scale check: on the screen the full fingerprint only tied input-rates-only; at
+  full scale the weights now add clearly more than before -> the screen caveat did not hold.
+- Same curve shape as v42 (EER flat from ~ep 10, train accuracy keeps rising) -> the reader still
+  overfits; the extra identity came from the network, not the reader.
+
+**Notes.** kagglesdk has a per-version status call (`ApiGetKernelSessionStatusRequest` with
+`version_label`) and `cancel_kernel_session` (needs the session id), so the "API cannot stop it"
+remark above is not quite right. Next step: the user decides (candidate: experiment 2, the
+greedy layer-wise tonotopic pyramid, each layer calibrated to ~20 Hz).

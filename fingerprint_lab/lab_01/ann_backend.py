@@ -66,10 +66,10 @@ def log(*a):
 
 # ═══════════════════════════════ data ═══════════════════════════════
 
-def shard_files(data, family, corpus):
-    fs = sorted(glob.glob(os.path.join(data, f"fp_{family}_final__{corpus}__*.npz")))
+def shard_files(data, version, corpus):
+    fs = sorted(glob.glob(os.path.join(data, f"fp_{version}__{corpus}__*.npz")))
     if not fs:
-        raise FileNotFoundError(f"no fp_{family}_final__{corpus}__*.npz in {data}")
+        raise FileNotFoundError(f"no fp_{version}__{corpus}__*.npz in {data}")
     return fs
 
 
@@ -352,6 +352,8 @@ def verify(E, spk, sess, dev, block=1024, bins=4000):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--family", choices=("A", "B"), required=True)
+    ap.add_argument("--version", default=None,
+                    help="fingerprint version in the file names (fp_<version>__*.npz); default <family>_final")
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--epochs", type=int, default=30)
@@ -385,10 +387,12 @@ def main():
     assert not (a.shuffle_weights and a.features == "rates"), "--shuffle-weights is moot with --features rates"
     reg = a.w_noise > 0 or a.neuron_drop > 0
     assert not (reg and a.features == "rates"), "--w-noise/--neuron-drop are moot with --features rates"
+    a.version = a.version or f"{a.family}_final"
+    assert a.version.startswith(a.family + "_"), "--version must belong to --family (geometry)"
     if a.smoke:
         a.epochs = 2
     os.makedirs(a.out, exist_ok=True)
-    tag = (a.family + ("_graph" if a.model == "graph" else "") + ("_shufW" if a.shuffle_weights else "") + ("_noaug" if a.no_aug else "")
+    tag = ((a.family if a.version == f"{a.family}_final" else a.version) + ("_graph" if a.model == "graph" else "") + ("_shufW" if a.shuffle_weights else "") + ("_noaug" if a.no_aug else "")
            + ("" if a.features == "all" else f"_{a.features}only")
            + (f"_spk{a.speaker_frac:g}" if a.speaker_frac < 1 else "")
            + (f"_wn{a.w_noise:g}" if a.w_noise else "") + (f"_nd{a.neuron_drop:g}" if a.neuron_drop else ""))
@@ -398,7 +402,7 @@ def main():
     log(f"device {dev} {torch.cuda.get_device_name(0) if dev.type == 'cuda' else ''} | args {vars(a)}")
 
     t0 = time.time()
-    tr_files, te_files = shard_files(a.data, a.family, "vox2"), shard_files(a.data, a.family, "vox1")
+    tr_files, te_files = shard_files(a.data, a.version, "vox2"), shard_files(a.data, a.version, "vox1")
     log(f"loading train ({len(tr_files)} files)")
     tr = load(tr_files)
     log(f"loading eval ({len(te_files)} files)")

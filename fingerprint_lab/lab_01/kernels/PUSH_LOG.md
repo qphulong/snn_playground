@@ -179,3 +179,49 @@ Kaggle's API cannot set a version message, so every push is recorded here (push.
 | 2026-10-23 10:41 | phlongquan | fp-rate-screen | 12 | screen B_hz14_in20_vth code@3b00b6b+dirty 2026-10-23 10:41 | exp1 wave 3b: B_hz14_in20_vth (approved 8 h window) |
 | 2026-10-23 13:27 | qphulong | snnfp-vox2-s31-k8-hz20smoke | 1 | vox2 s31 k=8 aug=1 B limit=1000 code@5e59e95+dirty 2026-10-23 13:27 | lab_01 full-scale smoke test, B_hz20_in20 (option A setup) |
 | 2026-10-23 13:27 | qphulong | snnfp-vox1-s07-k8-hz20smoke | 1 | vox1 s07 k=8 aug=0 B code@5e59e95+dirty 2026-10-23 13:27 | lab_01 full-scale smoke test, B_hz20_in20, full dev_07 k=8 (picks check) |
+| 2026-10-23 14:00 | qphulong | prepare-fingerprint-triplet-stdp | 65 | vox2 s01 k=8 aug=1 B code@4c657f4 2026-10-23 13:52 | scheduled 14:00:00, pushed 13:59:57 |
+| 2026-10-23 14:02 | qphulong | prepare-fingerprint-triplet-stdp | 66 | vox2 s02 k=8 aug=1 B code@4c657f4 2026-10-23 14:00 | scheduled 14:02:00, pushed 14:01:57 |
+| 2026-10-23 14:02 | qphulong | prepare-fingerprint-triplet-stdp | 67 | vox2 s03 k=8 aug=1 B code@4c657f4 2026-10-23 14:02 | scheduled 14:02:15, pushed 14:02:15 |
+| 2026-10-23 14:02 | qphulong | prepare-fingerprint-triplet-stdp | 68 | vox2 s04 k=8 aug=1 B code@4c657f4 2026-10-23 14:02 | scheduled 14:02:30, pushed 14:02:30 |
+| 2026-10-23 14:02 | qphulong | prepare-fingerprint-triplet-stdp | 69 | vox2 s05 k=8 aug=1 B code@4c657f4 2026-10-23 14:02 | scheduled 14:02:45, pushed 14:02:45 |
+| 2026-10-23 14:03 | phlongquan | prepare-fingerprint-triplet-stdp | 57 | vox2 s06 k=8 aug=1 B code@4c657f4 2026-10-23 14:02 | scheduled 14:03:00, pushed 14:03:00 |
+| 2026-10-23 14:03 | phlongquan | prepare-fingerprint-triplet-stdp | 58 | vox2 s07 k=8 aug=1 B code@4c657f4 2026-10-23 14:03 | scheduled 14:03:15, pushed 14:03:15 |
+| 2026-10-23 14:03 | phlongquan | prepare-fingerprint-triplet-stdp | 59 | vox2 s08 k=8 aug=1 B code@4c657f4 2026-10-23 14:03 | scheduled 14:03:30, pushed 14:03:30 |
+| 2026-10-23 14:03 | phlongquan | prepare-fingerprint-triplet-stdp | 60 | vox2 s09 k=8 aug=1 B code@4c657f4 2026-10-23 14:03 | scheduled 14:03:45, pushed 14:03:45 |
+| 2026-10-23 14:04 | phlongquan | prepare-fingerprint-triplet-stdp | 61 | vox2 s10 k=8 aug=1 B code@4c657f4 2026-10-23 14:03 | scheduled 14:04:00, pushed 14:04:00 |
+| 2026-10-23 14:04 | phulongquan02 | prepare-fingerprint-triplet-stdp | 56 | vox2 s11 k=8 aug=1 B code@4c657f4 2026-10-23 14:04 | scheduled 14:04:15, pushed 14:04:15 |
+| 2026-10-23 14:04 | phulongquan02 | prepare-fingerprint-triplet-stdp | 57 | vox2 s12 k=8 aug=1 B code@4c657f4 2026-10-23 14:04 | scheduled 14:04:30, pushed 14:04:30 |
+| 2026-10-23 14:04 | phulongquan02 | prepare-fingerprint-triplet-stdp | 58 | vox2 s13 k=8 aug=1 B code@4c657f4 2026-10-23 14:04 | scheduled 14:04:45, pushed 14:04:45 |
+| 2026-10-23 14:05 | phulongquan02 | prepare-fingerprint-triplet-stdp | 59 | vox2 s14 k=8 aug=1 B code@4c657f4 2026-10-23 14:04 | scheduled 14:05:00, pushed 14:05:00 |
+| 2026-10-23 14:05 | phulongquan02 | prepare-fingerprint-triplet-stdp | 60 | vox2 s15 k=8 aug=1 B code@4c657f4 2026-10-23 14:05 | scheduled 14:05:15, pushed 14:05:15 |
+| 2026-10-23 14:05 | quanphulong03 | prepare-fingerprint-triplet-stdp | 51 | vox2 s16 k=8 aug=1 B code@4c657f4 2026-10-23 14:05 | scheduled 14:05:30, pushed 14:05:30 |
+| 2026-10-23 14:05 | quanphulong03 | prepare-fingerprint-triplet-stdp | 52 | vox2 s17 k=8 aug=1 B code@4c657f4 2026-10-23 14:05 | scheduled 14:05:45, pushed 14:05:45 |
+| 2026-10-23 14:06 | quanphulong03 | prepare-fingerprint-triplet-stdp | 53 | vox2 s18 k=8 aug=1 B code@4c657f4 2026-10-23 14:05 | scheduled 14:06:00, pushed 14:06:00 |
+| 2026-10-23 14:06 | quanphulong03 | prepare-fingerprint-triplet-stdp | 54 | vox2 s19 k=8 aug=1 B code@4c657f4 2026-10-23 14:06 | scheduled 14:06:15, pushed 14:06:15 |
+| 2026-10-23 14:06 | quanphulong03 | prepare-fingerprint-triplet-stdp | 55 | vox2 s20 k=8 aug=1 B code@4c657f4 2026-10-23 14:06 | scheduled 14:06:30, pushed 14:06:30 |
+| 2026-10-23 14:06 | selenajexin | prepare-fingerprint-triplet-stdp | 48 | vox2 s21 k=8 aug=1 B code@4c657f4 2026-10-23 14:06 | scheduled 14:06:45, pushed 14:06:45 |
+| 2026-10-23 14:07 | selenajexin | prepare-fingerprint-triplet-stdp | 49 | vox2 s22 k=8 aug=1 B code@4c657f4 2026-10-23 14:06 | scheduled 14:07:00, pushed 14:07:00 |
+| 2026-10-23 14:07 | selenajexin | prepare-fingerprint-triplet-stdp | 50 | vox2 s23 k=8 aug=1 B code@4c657f4 2026-10-23 14:07 | scheduled 14:07:15, pushed 14:07:15 |
+| 2026-10-23 14:07 | selenajexin | prepare-fingerprint-triplet-stdp | 51 | vox2 s24 k=8 aug=1 B code@4c657f4 2026-10-23 14:07 | scheduled 14:07:30, pushed 14:07:30 |
+| 2026-10-23 14:07 | selenajexin | prepare-fingerprint-triplet-stdp | 52 | vox2 s25 k=8 aug=1 B code@4c657f4 2026-10-23 14:07 | scheduled 14:07:45, pushed 14:07:45 |
+| 2026-10-23 14:08 | jexinselena | prepare-fingerprint-triplet-stdp | 47 | vox2 s26 k=8 aug=1 B code@4c657f4 2026-10-23 14:07 | scheduled 14:08:00, pushed 14:08:00 |
+| 2026-10-23 14:08 | jexinselena | prepare-fingerprint-triplet-stdp | 48 | vox2 s27 k=8 aug=1 B code@4c657f4 2026-10-23 14:08 | scheduled 14:08:15, pushed 14:08:15 |
+| 2026-10-23 14:08 | jexinselena | prepare-fingerprint-triplet-stdp | 49 | vox2 s28 k=8 aug=1 B code@4c657f4 2026-10-23 14:08 | scheduled 14:08:30, pushed 14:08:30 |
+| 2026-10-23 14:08 | jexinselena | prepare-fingerprint-triplet-stdp | 50 | vox2 s29 k=8 aug=1 B code@4c657f4 2026-10-23 14:08 | scheduled 14:08:45, pushed 14:08:45 |
+| 2026-10-23 14:09 | jexinselena | prepare-fingerprint-triplet-stdp | 51 | vox2 s30 k=8 aug=1 B code@4c657f4 2026-10-23 14:08 | scheduled 14:09:00, pushed 14:09:00 |
+| 2026-10-23 14:09 | jselena | prepare-fingerprint-tripletstdp | 37 | vox2 s31 k=8 aug=1 B code@4c657f4 2026-10-23 14:09 | scheduled 14:09:15, pushed 14:09:15 |
+| 2026-10-23 14:09 | jselena | prepare-fingerprint-tripletstdp | 38 | vox1 s01 k=8 aug=0 B code@4c657f4 2026-10-23 14:09 | scheduled 14:09:30, pushed 14:09:30 |
+| 2026-10-23 14:09 | jselena | prepare-fingerprint-tripletstdp | 39 | vox1 s02 k=8 aug=0 B code@4c657f4 2026-10-23 14:09 | scheduled 14:09:45, pushed 14:09:45 |
+| 2026-10-23 14:10 | jselena | prepare-fingerprint-tripletstdp | 40 | vox1 s03 k=8 aug=0 B code@4c657f4 2026-10-23 14:09 | scheduled 14:10:00, pushed 14:10:00 |
+| 2026-10-23 14:10 | jselena | prepare-fingerprint-tripletstdp | 41 | vox1 s04 k=8 aug=0 B code@4c657f4 2026-10-23 14:10 | scheduled 14:10:15, pushed 14:10:15 |
+| 2026-10-23 14:10 | longquanph | prepare-fingerprint-tripletstdp | 31 | vox1 s05 k=8 aug=0 B code@4c657f4 2026-10-23 14:10 | scheduled 14:10:30, pushed 14:10:30 |
+| 2026-10-23 14:10 | longquanph | prepare-fingerprint-tripletstdp | 32 | vox1 s06 k=8 aug=0 B code@4c657f4 2026-10-23 14:10 | scheduled 14:10:45, pushed 14:10:45 |
+| 2026-10-23 16:35 | qphulong | prepare-fingerprint-triplet-stdp | 70 | vox2 s04 k=8 aug=1 B code@4c657f4 2026-10-23 16:35 | rerun vox2 s4 with shipped calibration (no shard01 mount); v-prev: shard01 mount error |
+| 2026-10-23 16:35 | qphulong | prepare-fingerprint-triplet-stdp | 71 | vox1 s07 k=8 aug=0 B code@4c657f4 2026-10-23 16:35 | rerun vox1 s7 with shipped calibration (no shard01 mount); replaces smoke dev_07 (cal 2.30705) |
+| 2026-10-23 16:35 | phlongquan | prepare-fingerprint-triplet-stdp | 62 | vox2 s07 k=8 aug=1 B code@4c657f4 2026-10-23 16:35 | rerun vox2 s7 with shipped calibration (no shard01 mount); v-prev: shard01 mount error |
+| 2026-10-23 16:35 | phlongquan | prepare-fingerprint-triplet-stdp | 63 | vox2 s08 k=8 aug=1 B code@4c657f4 2026-10-23 16:35 | rerun vox2 s8 with shipped calibration (no shard01 mount); v-prev: shard01 mount error |
+| 2026-10-23 16:35 | jexinselena | prepare-fingerprint-triplet-stdp | 52 | vox2 s28 k=8 aug=1 B code@4c657f4 2026-10-23 16:35 | rerun vox2 s28 with shipped calibration (no shard01 mount); v-prev: shard01 mount error |
+| 2026-10-23 16:43 | selenajexin | prepare-fingerprint-triplet-stdp | 53 | vox2 s07 k=8 aug=1 B code@4c657f4 2026-10-23 16:43 | rerun vox2 s07, shipped calibration; phlongquan v58/v62 mount errors |
+| 2026-10-23 23:23 | qphulong | ann-backend-triplet-fingerprints | 62 | ANN attn B e40 --version B_hz20_in20 code@4c657f4+dirty 2026-10-23 23:23 | hz20 run 1: family B, B_hz20_in20 fingerprints (hidden 20 Hz / input 20 Hz), real weights, 40 epochs (= v42 settings) (approved) |
+| 2026-10-23 23:23 | qphulong | ann-backend-triplet-fingerprints | 63 | ANN attn B e40 --version B_hz20_in20 --shuffle-weights code@4c657f4+dirty 2026-10-23 23:23 | hz20 run 2: family B, B_hz20_in20 fingerprints, --shuffle-weights control, 40 epochs (= v44 settings) (approved) |
+| 2026-10-23 23:33 | qphulong | ann-backend-triplet-fingerprints | 64 | ANN attn B e40 --version B_hz20_in20 code@4c657f4+dirty 2026-10-23 23:33 | hz20 run 1 RERUN (v62 ERRORED_MOUNTING_DATASET): family B, B_hz20_in20, real weights, 40 epochs (= v42 settings) (approved) |

@@ -37,7 +37,21 @@ RERUN = {("vox2", 21): ("selenajexin", 47), ("vox2", 26): ("qphulong", 64),
          ("vox1", 2): ("jselena", 34), ("vox1", 3): ("jselena", 35), ("vox1", 4): ("jselena", 36)}
 SESSIONS_ALL = [(acc, c, s, v) if (c, s) not in RERUN else (RERUN[c, s][0], c, s, RERUN[c, s][1])
                 for acc, c, s, v in SESSIONS_ALL]
-SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL}
+# lab_01: B_hz20_in20, k=8 (vox2 clean + 1 aug), launch of 2026-10-23 (kernels/schedule_hz20_B.json);
+# vox1 dev_07 is the smoke test's output (outputs_smoke_hz20/vox1-s07), not relaunched
+FIRST_HZ20 = {"qphulong": 65, "phlongquan": 57, "phulongquan02": 56, "quanphulong03": 51,
+              "selenajexin": 48, "jexinselena": 47}
+SESSIONS_HZ20 = [(acc, "vox2", s, FIRST_HZ20[acc] + i) for j, acc in enumerate(FIRST_HZ20)
+                 for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
+SESSIONS_HZ20 += [("jselena", "vox2", 31, 37)] + [("jselena", "vox1", d, 37 + d) for d in (1, 2, 3, 4)]
+SESSIONS_HZ20 += [("longquanph", "vox1", d, 26 + d) for d in (5, 6)]
+# reruns 2026-10-23 ~16:40 with the calibration json shipped (no shard01 mount): s04/s07/s08/s28 failed
+# to mount shard01; vox1 dev_07 replaces the smoke output (its calibration differed in the 4th digit)
+RERUN_HZ20 = {("vox2", 4): ("qphulong", 70), ("vox2", 7): ("selenajexin", 53),
+              ("vox2", 8): ("phlongquan", 63), ("vox2", 28): ("jexinselena", 52)}
+SESSIONS_HZ20 = [(acc, c, s, v) if (c, s) not in RERUN_HZ20 else (RERUN_HZ20[c, s][0], c, s, RERUN_HZ20[c, s][1])
+                 for acc, c, s, v in SESSIONS_HZ20] + [("qphulong", "vox1", 7, 71)]
+SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20}
 
 
 def shard_tag(corpus, shard):
