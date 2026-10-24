@@ -25,7 +25,8 @@ of a run uses identical constants. Copy it between sessions or always attach the
 
 npz per shard:
   weights (N, n_types, 2R+1, H) f16 | in_counts (N, n_in) u16 | hid_counts (N, H) u16
-  in_frames (N, n_in, F) u8 | hid_frames (N, H, F) u8 | n_frames (N,) | T_ms (N,)
+  T_ms (N,) | with --frames only: in_frames (N, n_in, F) u8 | hid_frames (N, H, F) u8 | n_frames (N,)
+  (frames are off by default since 2026-10-24: ann_backend.py never reads them, ~80% of the file)
   person_ids, session_ids, labels, aug_kind ('' = clean) | in_idx | meta_json
 """
 import os
@@ -193,7 +194,7 @@ def run_shard(args, root, zca, exc_scale):
         with open(p, "rb") as f:
             rows += pickle.load(f)
     rows.sort(key=lambda r: (r[0]["label"], r[1]))
-    nf = max(r[2]["in_frames"].shape[1] for r in rows)
+    nf = max(r[2]["in_frames"].shape[1] for r in rows) if args.frames else 0
 
     def pad(key):
         o = np.zeros((len(rows),) + rows[0][2][key].shape[:1] + (nf,), np.uint8)
@@ -206,7 +207,7 @@ def run_shard(args, root, zca, exc_scale):
     meta = dict(version=args.version, spec=V.get(args.version), exc_scale=exc_scale,
                 corpus=args.corpus, shard=name, per_session=args.per_session,
                 aug_copies=args.aug_copies, max_ms=args.max_ms, frame_ms=X.FRAME_MS,
-                limit=args.limit, in_gain=(zca or {}).get("in_gain"),
+                limit=args.limit, frames=args.frames, in_gain=(zca or {}).get("in_gain"),
                 n_in=ex.P.n_in, n_hidden=ex.P.n_hidden, n_jobs=len(jobs),
                 sec_per_fp_worker=t_work * args.workers / max(n_work, 1))
     tmp = out + ".tmp.npz"
@@ -214,8 +215,9 @@ def run_shard(args, root, zca, exc_scale):
              weights=np.stack([r[2]["weights"] for r in rows]),
              in_counts=np.stack([r[2]["in_counts"] for r in rows]),
              hid_counts=np.stack([r[2]["hid_counts"] for r in rows]),
-             in_frames=pad("in_frames"), hid_frames=pad("hid_frames"),
-             n_frames=np.array([r[2]["in_frames"].shape[1] for r in rows]),
+             **(dict(in_frames=pad("in_frames"), hid_frames=pad("hid_frames"),
+                     n_frames=np.array([r[2]["in_frames"].shape[1] for r in rows]))
+                if args.frames else {}),
              T_ms=np.array([r[2]["T"] for r in rows]),
              person_ids=np.array([r[0]["person_id"] for r in rows]),
              session_ids=np.array([r[0]["session_id"] for r in rows]),
@@ -238,6 +240,8 @@ def main():
     ap.add_argument("--aug-copies", type=int, default=0)
     ap.add_argument("--per-session", type=int, default=1, help="0 = all utterances")
     ap.add_argument("--max-ms", type=int, default=8000)
+    ap.add_argument("--frames", action="store_true",
+                    help="also save per-frame spike counts (unused by ann_backend.py; ~5x larger files)")
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--budget-h", type=float, default=11.0, help="stop starting new shards after")
     ap.add_argument("--limit", type=int, default=0, help="debug: utterances per shard")

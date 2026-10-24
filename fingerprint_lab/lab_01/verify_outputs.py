@@ -48,13 +48,15 @@ def check(f):
        "more utterances per session than k")   # per_session 0 = all utterances
     ok(z["weights"].shape[1:] == e["weights"], f"weights {z['weights'].shape}")
     ok(np.isfinite(z["weights"].astype(np.float32)).all(), "non-finite weights")
-    ok(z["in_frames"].shape[1] == e["n_in"] and z["hid_frames"].shape[1] == e["H"], "frame dims")
-    F = z["in_frames"].shape[2]
-    nf = z["n_frames"]
-    ok(nf.max() == F and nf.min() > 0, f"n_frames range {nf.min()}..{nf.max()} vs F {F}")
-    pad = np.arange(F)[None, :] >= nf[:, None]
-    ok(not (z["in_frames"].transpose(0, 2, 1)[pad].any() or z["hid_frames"].transpose(0, 2, 1)[pad].any()),
-       "nonzero frames beyond n_frames")
+    ok(("in_frames" in z) == m.get("frames", True), "frame arrays present != meta frames")
+    if "in_frames" in z:                      # frames are optional since 2026-10-24 (fullscale --frames)
+        ok(z["in_frames"].shape[1] == e["n_in"] and z["hid_frames"].shape[1] == e["H"], "frame dims")
+        F = z["in_frames"].shape[2]
+        nf = z["n_frames"]
+        ok(nf.max() == F and nf.min() > 0, f"n_frames range {nf.min()}..{nf.max()} vs F {F}")
+        pad = np.arange(F)[None, :] >= nf[:, None]
+        ok(not (z["in_frames"].transpose(0, 2, 1)[pad].any() or z["hid_frames"].transpose(0, 2, 1)[pad].any()),
+           "nonzero frames beyond n_frames")
     T = z["T_ms"]
     ok(T.min() > 0 and T.max() <= m["max_ms"], f"T_ms {T.min()}..{T.max()}")
     isc = z["aug_kind"] == ""
