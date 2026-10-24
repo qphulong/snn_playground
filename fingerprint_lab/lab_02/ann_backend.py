@@ -1,0 +1,536 @@
+"""ann_backend.py — speaker embeddings from whole-clip fingerprints, attention between hidden neurons.
+
+Input per fingerprint (no spike frames): the weight image, the whole-clip rate of every input
+neuron and of every hidden neuron. One token per hidden neuron h:
+
+  W[:, :, h]                         (n_types, 11)  its incoming weights, by input type and band offset
+  log1p(in_rate)[in_idx[:, :, h]]    (n_types, 11)  rates of the input neurons behind those weights
+  log1p(hid_rate[h])                 (1,)
+  + learned band embedding + slot-in-band embedding
+
+-> transformer encoder (self-attention between the H hidden-neuron tokens: A 128, B 40)
+-> attentive statistics pooling -> 256-d embedding -> AAM-softmax over the vox2 speakers.
+
+Train: all vox2 rows (clean + augmented). Eval every epoch: vox1, cosine over all pairs;
+`eer` excludes same-session pairs (the main number), `eer_leaky` keeps them. The checkpoint with
+the best vox1 `eer` is kept (as the earlier ann_backend notebook; vox1 picks the epoch).
+Rates are spikes per second over the final pass of the clip (counts * 1000 / T_ms).
+
+Control --shuffle-weights: every row keeps its own rates but takes the weight image of another
+row of a DIFFERENT speaker (one fixed seeded permutation per split, so each weight image is used
+exactly once; train and vox1 alike). If EER does not get worse, the weights add nothing over rates.
+
+Control --features weights|rates: tokens keep only the T*11 weight columns (B 44), or only the T*11
+input-rate columns + the hidden rate (the in_idx wiring and band/slot embeddings are fixed, so they stay).
+
+Regularisation --w-noise S --neuron-drop P (training only, weights only; eval untouched): add
+Gaussian noise of S x (sd of the raw training weights) to every weight, and zero all incoming weights
+of a random fraction P of the hidden neurons, fresh each step. Rates are never touched, so it is
+moot with --features rates. Local subset test (weights only, 0.1 / 0.15): EER 0.2320 -> 0.2265.
+
+Model --model graph (GraphNet): neural-graph reader. Input neurons and hidden neurons are nodes,
+every real synapse is an edge carrying its weight; edge updates + mean message passing both ways +
+self-attention over all nodes. Same data, loss, eval and controls as the default --model attn.
+
+Scaling --speaker-frac F: train on a random fraction F of the vox2 speakers (all their rows); vox1
+eval unchanged. Subsets are nested (one seeded speaker order, first F of it), so 0.25 c 0.5 c 0.75.
+Tests whether EER is limited by the number of training speakers or by what the fingerprint holds.
+
+Control --no-aug: train on the clean vox2 rows only (augmented copies dropped; vox1 is clean anyway).
+Half the rows = half the steps per epoch, so match the updates of the main run with
+--epochs 80 --warmup 2 --margin-warmup 10. If EER gets clearly worse, the augmentation helps.
+
+  python ann_backend.py --family A --data <dir with fp_*.npz> --out <dir> [--smoke]
+"""
+import argparse
+import glob
+import json
+import math
+import os
+import time
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+GEOM = {  # n_bands, hidden per band (hidden h sits in band h // hpb)
+    "A": dict(n_bands=64, hpb=2),
+    "B": dict(n_bands=20, hpb=2),
+}
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+# ═══════════════════════════════ data ═══════════════════════════════
+
+def shard_files(data, version, corpus):
+    fs = sorted(glob.glob(os.path.join(data, f"fp_{version}__{corpus}__*.npz")))
+    if not fs:
+        raise FileNotFoundError(f"no fp_{version}__{corpus}__*.npz in {data}")
+    return fs
+
+
+def load(files):
+    """Eager, preallocated: W f16 (N,T,11,H), IR/HR f16 log1p rates, ids. Only the small members
+    and `weights` are read; the frame arrays are never touched."""
+    ns = []
+    for f in files:
+        with np.load(f) as z:
+            ns.append(len(z["person_ids"]))
+            if f is files[0]:
+                wshape, n_in, H = z["weights"].shape[1:], z["in_counts"].shape[1], z["hid_counts"].shape[1]
+                in_idx = z["in_idx"].astype(np.int64)
+    N = sum(ns)
+    d = dict(W=np.empty((N, *wshape), np.float16), IR=np.empty((N, n_in), np.float16),
+             HR=np.empty((N, H), np.float16), PID=np.empty(N, object), SID=np.empty(N, object),
+             AUG=np.empty(N, object))
+    o = 0
+    for f, n in zip(files, ns):
+        with np.load(f) as z:
+            assert np.array_equal(z["in_idx"], in_idx), f"{f}: in_idx differs"
+            sl = slice(0, n)
+            T_s = z["T_ms"][sl].astype(np.float32)[:, None] / 1000.0
+            d["W"][o:o + n] = z["weights"][sl]
+            d["IR"][o:o + n] = np.log1p(z["in_counts"][sl] / T_s)
+            d["HR"][o:o + n] = np.log1p(z["hid_counts"][sl] / T_s)
+            pid = z["person_ids"][sl].astype(str)
+            d["PID"][o:o + n] = pid
+            d["SID"][o:o + n] = np.char.add(np.char.add(pid, "/"), z["session_ids"][sl].astype(str))
+            d["AUG"][o:o + n] = z["aug_kind"][sl].astype(str)
+        o += n
+        log(f"  {os.path.basename(f)}: {n} rows")
+    d["in_idx"] = in_idx
+    return d
+
+
+def shuffle_weights(d, rng):
+    """Seeded permutation p with PID[p[i]] != PID[i] for all i; rows then read W[p[i]]."""
+    pid, _ = codes(d["PID"])
+    p = rng.permutation(len(pid))
+    bad = np.flatnonzero(pid[p] == pid)
+    while len(bad):                                          # few hundred rows: swap one by one
+        for i in bad:
+            j = int(rng.integers(len(pid)))
+            p[i], p[j] = p[j], p[i]
+        bad = np.flatnonzero(pid[p] == pid)
+    d["WIDX"] = p
+
+
+def rows(d, idx):
+    """(W, IR, HR) numpy rows; W goes through WIDX when weights are shuffled."""
+    return d["W"][d["WIDX"][idx] if "WIDX" in d else idx], d["IR"][idx], d["HR"][idx]
+
+
+def codes(x):
+    u, inv = np.unique(x.astype(str), return_inverse=True)
+    return inv.astype(np.int64), len(u)
+
+
+# ═══════════════════════════════ model ═══════════════════════════════
+
+class AttnNet(nn.Module):
+    def __init__(self, in_idx, n_in, n_bands, hpb, d=128, layers=4, heads=4, emb=256, drop=0.1,
+                 features="all"):
+        super().__init__()
+        T, O, H = in_idx.shape
+        self.T, self.O, self.H, self.n_in = T, O, H, n_in
+        self.register_buffer("in_idx", torch.as_tensor(in_idx).reshape(-1), persistent=False)
+        self.register_buffer("band", torch.arange(H) // hpb, persistent=False)
+        self.register_buffer("slot", torch.arange(H) % hpb, persistent=False)
+        wcols, rcols = torch.arange(T * O), torch.arange(T * O, 2 * T * O + 1)   # weights | in rates + hid rate
+        keep = {"all": torch.arange(2 * T * O + 1), "weights": wcols, "rates": rcols}[features]
+        self.register_buffer("keep", keep, persistent=False)
+        self.n_feat = len(keep)
+        self.register_buffer("mu", torch.zeros(self.n_feat))
+        self.register_buffer("sd", torch.ones(self.n_feat))
+        self.proj = nn.Linear(self.n_feat, d)
+        self.band_emb = nn.Embedding(n_bands, d)
+        self.slot_emb = nn.Embedding(hpb, d)
+        layer = nn.TransformerEncoderLayer(d, heads, 2 * d, drop, batch_first=True, norm_first=True,
+                                           activation="gelu")
+        self.enc = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
+        self.norm = nn.LayerNorm(d)
+        self.att = nn.Sequential(nn.Linear(d, d // 2), nn.Tanh(), nn.Linear(d // 2, 1))
+        self.head = nn.Sequential(nn.Linear(2 * d, emb), nn.BatchNorm1d(emb))
+
+    def tokens(self, w, ir, hr):
+        """w (B,T,11,H), ir (B,n_in), hr (B,H) -> raw token features (B,H,n_feat)."""
+        B = w.shape[0]
+        irp = torch.cat([ir, ir.new_zeros(B, 1)], 1)          # index n_in = no synapse -> 0
+        g = irp[:, self.in_idx].view(B, self.T * self.O, self.H)
+        x = torch.cat([w.reshape(B, self.T * self.O, self.H), g, hr[:, None, :]], 1)
+        return x[:, self.keep].transpose(1, 2)
+
+    @torch.no_grad()
+    def fit_norm(self, w, ir, hr):
+        f = self.tokens(w, ir, hr).reshape(-1, self.n_feat)
+        self.mu.copy_(f.mean(0))
+        self.sd.copy_(f.std(0).clamp_min(1e-3))
+
+    def forward(self, w, ir, hr):
+        x = (self.tokens(w.float(), ir.float(), hr.float()) - self.mu) / self.sd
+        x = self.proj(x) + self.band_emb(self.band) + self.slot_emb(self.slot)
+        x = self.norm(self.enc(x))                              # attention between hidden neurons
+        a = torch.softmax(self.att(x).float(), dim=1)            # (B,H,1) attentive stats pooling
+        x = x.float()
+        m = (a * x).sum(1)
+        s = ((a * x * x).sum(1) - m * m).clamp_min(1e-6).sqrt()
+        return self.head(torch.cat([m, s], 1))
+
+
+class GraphLayer(nn.Module):
+    """Edge update from (edge, its input node, its hidden node), then mean of edge messages into
+    both end nodes, then self-attention over all nodes. Pre-norm residual throughout. The wiring is
+    the same for every fingerprint, so gather and mean-scatter are matmuls with fixed 0/1 matrices
+    (tensor cores; ~10x faster than index gather + index_add_ on a T4)."""
+
+    def __init__(self, d, de, heads, drop):
+        super().__init__()
+        self.ln_e, self.ln_i, self.ln_h = nn.LayerNorm(de), nn.LayerNorm(d), nn.LayerNorm(d)
+        self.p_e, self.p_i, self.p_h = nn.Linear(de, 2 * de), nn.Linear(d, 2 * de), nn.Linear(d, 2 * de)
+        self.edge = nn.Sequential(nn.GELU(), nn.Linear(2 * de, de))   # = MLP of concat, nodes projected first
+        self.msg = nn.Linear(de, 2 * d)                           # -> message to hidden | to input
+        self.upd_h = nn.Sequential(nn.LayerNorm(2 * d), nn.Linear(2 * d, 2 * d), nn.GELU(), nn.Linear(2 * d, d))
+        self.upd_i = nn.Sequential(nn.LayerNorm(2 * d), nn.Linear(2 * d, 2 * d), nn.GELU(), nn.Linear(2 * d, d))
+        self.att = nn.TransformerEncoderLayer(d, heads, 2 * d, drop, batch_first=True, norm_first=True,
+                                              activation="gelu")
+        self.drop = nn.Dropout(drop)
+
+    def forward(self, xi, xh, e, g_i, g_h, s_i, s_h):
+        z = self.p_e(self.ln_e(e)) + g_i @ self.p_i(self.ln_i(xi)) + g_h @ self.p_h(self.ln_h(xh))
+        e = e + self.drop(self.edge(z))
+        mh, mi = self.msg(e).chunk(2, -1)
+        ah, ai = s_h @ mh, s_i @ mi
+        xh = xh + self.drop(self.upd_h(torch.cat([xh, ah.to(xh.dtype)], -1)))
+        xi = xi + self.drop(self.upd_i(torch.cat([xi, ai.to(xi.dtype)], -1)))
+        x = self.att(torch.cat([xi, xh], 1))
+        return x[:, :xi.shape[1]], x[:, xi.shape[1]:], e
+
+
+class GraphNet(nn.Module):
+    """Neural-graph reader (Kofinas et al., ICLR 2024): the fingerprint as a graph, input neurons and
+    hidden neurons are nodes, every real synapse is an edge carrying its weight. Unlike AttnNet, each
+    input neuron is a node of its own and sees all its outgoing weights (how every hidden neuron
+    learned from it), and hidden neurons sharing an input exchange information through it.
+    Edge init: weight + type/offset embedding; input node: log rate + type/band embedding; hidden node:
+    log rate + band/slot embedding. --features drops the weights (edges keep only the wiring
+    embeddings) or the rates (nodes keep only their embeddings), as in AttnNet."""
+
+    def __init__(self, in_idx, n_in, n_bands, hpb, d=128, layers=4, heads=4, emb=256, drop=0.1,
+                 features="all"):
+        super().__init__()
+        T, O, H = in_idx.shape
+        self.T, self.O, self.H, self.n_in = T, O, H, n_in
+        self.use_w, self.use_r = features in ("all", "weights"), features in ("all", "rates")
+        flat = torch.as_tensor(in_idx).reshape(-1)                # (T*O*H,), slot order of w.reshape
+        valid = torch.nonzero(flat < n_in).squeeze(1)
+        t, o, h = valid // (O * H), (valid // H) % O, valid % H
+        src = flat[valid]
+        for n, v in dict(eslot=valid, src=src, dst=h, etype=t, eoff=o,
+                         in_type=torch.arange(n_in) % T, in_band=torch.arange(n_in) // T,
+                         band=torch.arange(H) // hpb, slot=torch.arange(H) % hpb).items():
+            self.register_buffer(n, v, persistent=False)
+        assert (self.in_band < n_bands).all()
+        g_i = F.one_hot(src, n_in).float()                        # (E,n_in) gather; s_i (n_in,E) mean-scatter
+        g_h = F.one_hot(h, H).float()
+        for n, g in dict(i=g_i, h=g_h).items():
+            self.register_buffer(f"g_{n}", g, persistent=False)
+            self.register_buffer(f"s_{n}", (g / g.sum(0).clamp_min(1)).T.contiguous(), persistent=False)
+        for n, k in dict(w=1, ir=n_in, hr=H).items():             # standardisation
+            self.register_buffer(f"{n}_mu", torch.zeros(k))
+            self.register_buffer(f"{n}_sd", torch.ones(k))
+        de = d // 2
+        self.e_w, self.e_type, self.e_off = nn.Linear(1, de), nn.Embedding(T, de), nn.Embedding(O, de)
+        self.i_r, self.i_type, self.i_band = nn.Linear(1, d), nn.Embedding(T, d), nn.Embedding(n_bands, d)
+        self.h_r, self.h_band, self.h_slot = nn.Linear(1, d), nn.Embedding(n_bands, d), nn.Embedding(hpb, d)
+        self.kind = nn.Embedding(2, d)                            # input node | hidden node
+        self.layers = nn.ModuleList(GraphLayer(d, de, heads, drop) for _ in range(layers))
+        self.norm = nn.LayerNorm(d)
+        self.att = nn.Sequential(nn.Linear(d, d // 2), nn.Tanh(), nn.Linear(d // 2, 1))
+        self.head = nn.Sequential(nn.Linear(2 * d, emb), nn.BatchNorm1d(emb))
+        self.n_edges = len(valid)
+
+    @torch.no_grad()
+    def fit_norm(self, w, ir, hr):
+        we = w.reshape(w.shape[0], -1)[:, self.eslot]
+        self.w_mu.fill_(we.mean()); self.w_sd.fill_(we.std().clamp_min(1e-3))
+        self.ir_mu.copy_(ir.mean(0)); self.ir_sd.copy_(ir.std(0).clamp_min(1e-3))
+        self.hr_mu.copy_(hr.mean(0)); self.hr_sd.copy_(hr.std(0).clamp_min(1e-3))
+
+    def forward(self, w, ir, hr):
+        B = w.shape[0]
+        e = self.e_type(self.etype) + self.e_off(self.eoff)        # (E,de)
+        xi = self.i_type(self.in_type) + self.i_band(self.in_band) + self.kind.weight[0]
+        xh = self.h_band(self.band) + self.h_slot(self.slot) + self.kind.weight[1]
+        e, xi, xh = (z.expand(B, -1, -1) for z in (e, xi, xh))
+        if self.use_w:
+            we = (w.float().reshape(B, -1)[:, self.eslot] - self.w_mu) / self.w_sd
+            e = e + self.e_w(we[..., None])
+        if self.use_r:
+            xi = xi + self.i_r(((ir.float() - self.ir_mu) / self.ir_sd)[..., None])
+            xh = xh + self.h_r(((hr.float() - self.hr_mu) / self.hr_sd)[..., None])
+        for layer in self.layers:
+            xi, xh, e = layer(xi, xh, e, self.g_i, self.g_h, self.s_i, self.s_h)
+        x = self.norm(torch.cat([xi, xh], 1))
+        a = torch.softmax(self.att(x).float(), dim=1)             # attentive stats pooling, all nodes
+        x = x.float()
+        m = (a * x).sum(1)
+        s = ((a * x * x).sum(1) - m * m).clamp_min(1e-6).sqrt()
+        return self.head(torch.cat([m, s], 1))
+
+
+class AAMSoftmax(nn.Module):
+    def __init__(self, emb, n_cls, m=0.2, s=30.0):
+        super().__init__()
+        self.W = nn.Parameter(torch.empty(n_cls, emb))
+        nn.init.xavier_normal_(self.W)
+        self.s, self.m = s, m
+
+    def forward(self, e, y, m):
+        cos = F.linear(F.normalize(e.float()), F.normalize(self.W.float())).clamp(-1 + 1e-7, 1 - 1e-7)
+        sin = (1 - cos * cos).sqrt()
+        phi = cos * math.cos(m) - sin * math.sin(m)
+        phi = torch.where(cos > math.cos(math.pi - m), phi, cos - math.sin(math.pi - m) * m)
+        logits = torch.where(F.one_hot(y, cos.shape[1]).bool(), phi, cos) * self.s
+        return F.cross_entropy(logits, y), (cos.argmax(1) == y).float().mean()
+
+
+# ═══════════════════════════════ eval ═══════════════════════════════
+
+def eer_from_hist(gen, imp):
+    frr = np.cumsum(gen) / max(gen.sum(), 1)
+    far = 1.0 - np.cumsum(imp) / max(imp.sum(), 1)
+    k = int(np.argmin(np.abs(frr - far)))
+    return float((frr[k] + far[k]) / 2)
+
+
+@torch.no_grad()
+def embed(net, d, dev, batch=1024):
+    net.eval()
+    out = []
+    for s in range(0, len(d["W"]), batch):
+        idx = np.arange(s, min(s + batch, len(d["W"])))
+        with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+            e = net(*(torch.from_numpy(x).to(dev) for x in rows(d, idx)))
+        out.append(F.normalize(e.float(), dim=1))
+    return torch.cat(out)
+
+
+@torch.no_grad()
+def verify(E, spk, sess, dev, block=1024, bins=4000):
+    """All-pairs cosine EER on the eval set. eer: same-session pairs excluded; eer_leaky: kept.
+    rank1: nearest neighbour from another session is the same speaker."""
+    spk = torch.as_tensor(spk, device=dev)
+    sess = torch.as_tensor(sess, device=dev)
+    N = E.shape[0]
+    g_sf, g_lk, imp = np.zeros(bins), np.zeros(bins), np.zeros(bins)
+    r1 = n1 = 0
+    for s in range(0, N, block):
+        S = E[s:s + block] @ E.T
+        rows = torch.arange(s, min(s + block, N), device=dev)
+        same_spk = spk[rows, None] == spk[None]
+        same_ses = sess[rows, None] == sess[None]
+        self_ = rows[:, None] == torch.arange(N, device=dev)[None]
+        h = lambda m: torch.histc(S[m], bins, -1, 1).cpu().numpy()  # noqa: E731
+        g_sf += h(same_spk & ~same_ses)
+        g_lk += h(same_spk & ~self_)
+        imp += h(~same_spk)
+        Sx = S.masked_fill(same_ses, -3.0)
+        has = (same_spk & ~same_ses).any(1)
+        nn_ = Sx.argmax(1)
+        r1 += int((spk[nn_] == spk[rows])[has].sum())
+        n1 += int(has.sum())
+    return dict(eer=eer_from_hist(g_sf, imp), eer_leaky=eer_from_hist(g_lk, imp),
+                rank1=r1 / max(n1, 1))
+
+
+# ═══════════════════════════════ train ═══════════════════════════════
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--family", choices=("A", "B"), required=True)
+    ap.add_argument("--version", default=None,
+                    help="fingerprint version in the file names (fp_<version>__*.npz); default <family>_final")
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--batch", type=int, default=256)
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--wd", type=float, default=0.05)
+    ap.add_argument("--warmup", type=float, default=1.0, help="epochs of linear LR warmup")
+    ap.add_argument("--margin-warmup", type=int, default=5, help="epochs to ramp the AAM margin")
+    ap.add_argument("--d", type=int, default=128)
+    ap.add_argument("--layers", type=int, default=4)
+    ap.add_argument("--heads", type=int, default=4)
+    ap.add_argument("--stop-at", type=float, default=0, help="unix time; no epoch starts if it would end after")
+    ap.add_argument("--smoke", action="store_true", help="load everything (RAM/time check), train 2 epochs on 40k random rows, eval on full vox1")
+    ap.add_argument("--seed", type=int, default=1234)
+    ap.add_argument("--shuffle-weights", action="store_true",
+                    help="control: each row gets the weight image of a row of another speaker")
+    ap.add_argument("--no-aug", action="store_true",
+                    help="control: train on the clean vox2 rows only")
+    ap.add_argument("--features", choices=("all", "weights", "rates"), default="all",
+                    help="control: token holds weights + rates (all), only the weights, or only the rates")
+    ap.add_argument("--w-noise", type=float, default=0.0,
+                    help="train only: Gaussian weight noise, in units of the raw training-weight sd")
+    ap.add_argument("--neuron-drop", type=float, default=0.0,
+                    help="train only: fraction of hidden neurons whose incoming weights are zeroed each step")
+    ap.add_argument("--speaker-frac", type=float, default=1.0,
+                    help="scaling: train on this nested random fraction of the vox2 speakers")
+    ap.add_argument("--model", choices=("attn", "graph"), default="attn",
+                    help="attn: tokens = hidden neurons (AttnNet); graph: input + hidden neurons as nodes, synapses as edges")
+    ap.add_argument("--cpu", action="store_true", help="force CPU (local tests)")
+    a = ap.parse_args()
+    assert not (a.shuffle_weights and a.features == "rates"), "--shuffle-weights is moot with --features rates"
+    reg = a.w_noise > 0 or a.neuron_drop > 0
+    assert not (reg and a.features == "rates"), "--w-noise/--neuron-drop are moot with --features rates"
+    a.version = a.version or f"{a.family}_final"
+    assert a.version.startswith(a.family + "_"), "--version must belong to --family (geometry)"
+    if a.smoke:
+        a.epochs = 2
+    os.makedirs(a.out, exist_ok=True)
+    tag = ((a.family if a.version == f"{a.family}_final" else a.version) + ("_graph" if a.model == "graph" else "") + ("_shufW" if a.shuffle_weights else "") + ("_noaug" if a.no_aug else "")
+           + ("" if a.features == "all" else f"_{a.features}only")
+           + (f"_spk{a.speaker_frac:g}" if a.speaker_frac < 1 else "")
+           + (f"_wn{a.w_noise:g}" if a.w_noise else "") + (f"_nd{a.neuron_drop:g}" if a.neuron_drop else ""))
+    torch.manual_seed(a.seed)
+    rng = np.random.default_rng(a.seed)
+    dev = torch.device("cpu" if a.cpu or not torch.cuda.is_available() else "cuda")
+    log(f"device {dev} {torch.cuda.get_device_name(0) if dev.type == 'cuda' else ''} | args {vars(a)}")
+
+    t0 = time.time()
+    tr_files, te_files = shard_files(a.data, a.version, "vox2"), shard_files(a.data, a.version, "vox1")
+    log(f"loading train ({len(tr_files)} files)")
+    tr = load(tr_files)
+    log(f"loading eval ({len(te_files)} files)")
+    te = load(te_files)
+    if a.no_aug:
+        k = np.flatnonzero(tr["AUG"] == "")
+        log(f"control: clean rows only, {len(k)} of {len(tr['AUG'])} train rows kept")
+        for n in list(tr):
+            if n != "in_idx":
+                tr[n] = tr[n][k]                                  # one array at a time: peak RAM ~ 1.5x W
+        assert (tr["AUG"] == "").all()
+    if a.speaker_frac < 1:
+        u = np.unique(tr["PID"].astype(str))
+        order = np.random.default_rng(a.seed + 2).permutation(len(u))   # own stream: rest of the run = main runs
+        keep = u[order[:max(1, round(a.speaker_frac * len(u)))]]
+        k = np.flatnonzero(np.isin(tr["PID"].astype(str), keep))
+        log(f"scaling: {len(keep)} of {len(u)} speakers, {len(k)} of {len(tr['PID'])} train rows kept")
+        for n in list(tr):
+            if n != "in_idx":
+                tr[n] = tr[n][k]
+    if a.smoke:
+        full_rows = len(tr["W"])
+        k = np.sort(rng.choice(full_rows, min(40000, full_rows), replace=False))
+        tr = {n: (v[k] if n != "in_idx" else v) for n, v in tr.items()}
+        log(f"smoke: training on {len(k)} of {full_rows} rows")
+    assert np.array_equal(tr["in_idx"], te["in_idx"])
+    y, n_cls = codes(tr["PID"])
+    te_spk, _ = codes(te["PID"])
+    te_ses, _ = codes(te["SID"])
+    assert not set(tr["PID"]) & set(te["PID"]), "train/eval speaker overlap"
+    if a.shuffle_weights:
+        srng = np.random.default_rng(a.seed + 1)              # own stream: rest of the run = main runs
+        for d in (tr, te):
+            shuffle_weights(d, srng)
+            assert not (d["PID"][d["WIDX"]] == d["PID"]).any()
+            assert np.array_equal(np.sort(d["WIDX"]), np.arange(len(d["WIDX"])))
+        log("control: weights shuffled across speakers (train and eval), rates kept")
+    n_aug = int((tr["AUG"] != "").sum())
+    log(f"loaded in {time.time() - t0:.0f}s: train {len(y)} rows ({n_aug} augmented), {n_cls} speakers | "
+        f"eval {len(te_spk)} rows, {te_spk.max() + 1} speakers, {te_ses.max() + 1} sessions | "
+        f"W {tr['W'].shape[1:]} n_in {tr['IR'].shape[1]} H {tr['HR'].shape[1]} | "
+        f"RAM W {tr['W'].nbytes / 1e9:.1f} GB")
+
+    g = GEOM[a.family]
+    net = {"attn": AttnNet, "graph": GraphNet}[a.model](tr["in_idx"], tr["IR"].shape[1], g["n_bands"], g["hpb"], a.d, a.layers, a.heads,
+                  features=a.features).to(dev)
+    # token feature standardisation from 20k training rows
+    k = rng.choice(len(y), min(20000, len(y)), replace=False)
+    net.fit_norm(*(torch.from_numpy(x).float().to(dev) for x in rows(tr, np.sort(k))))
+    w_sd = float(rows(tr, np.sort(k))[0].astype(np.float32).std())
+    if reg:
+        log(f"regularisation: weight noise {a.w_noise} x sd {w_sd:.4f}, neuron drop {a.neuron_drop}")
+    aam = AAMSoftmax(256, n_cls).to(dev)
+    n_par = sum(p.numel() for p in net.parameters())
+    log(f"model: {n_par / 1e6:.2f}M params (+ AAM {aam.W.numel() / 1e6:.2f}M), "
+        + (f"{net.H} tokens x {net.n_feat} features" if a.model == "attn"
+           else f"{net.n_in} input + {net.H} hidden nodes, {net.n_edges} edges"))
+
+    steps_ep = len(y) // a.batch
+    total, warm = steps_ep * a.epochs, int(steps_ep * a.warmup)
+    opt = torch.optim.AdamW([{"params": [p for p in net.parameters() if p.ndim > 1], "weight_decay": a.wd},
+                             {"params": [p for p in net.parameters() if p.ndim <= 1], "weight_decay": 0.0},
+                             {"params": aam.parameters(), "weight_decay": a.wd}], lr=a.lr)
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda s: (s + 1) / max(warm, 1) if s < warm
+        else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(total - warm, 1))))
+    scaler = torch.amp.GradScaler(enabled=dev.type == "cuda")
+
+    hist, best, ep_s = [], None, None
+    for ep in range(a.epochs):
+        if a.stop_at and ep_s and time.time() + 1.1 * ep_s > a.stop_at:
+            log(f"stop: epoch {ep} would end after --stop-at")
+            break
+        te0 = time.time()
+        net.train(); aam.train()
+        m = aam.m * min(1.0, ep / max(a.margin_warmup, 1))
+        perm = rng.permutation(len(y))
+        lsum = asum = 0.0
+        for i in range(steps_ep):
+            idx = np.sort(perm[i * a.batch:(i + 1) * a.batch])
+            w, ir, hr = (torch.from_numpy(x).to(dev, non_blocking=True) for x in rows(tr, idx))
+            yy = torch.from_numpy(y[idx]).to(dev)
+            if reg:                                               # torch RNG only: batch order = main runs
+                w = w.float()
+                if a.w_noise:
+                    w = w + a.w_noise * w_sd * torch.randn_like(w)
+                if a.neuron_drop:
+                    w = w * (torch.rand(w.shape[0], 1, 1, w.shape[3], device=dev) >= a.neuron_drop)
+            with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                e = net(w, ir, hr)
+            loss, acc = aam(e, yy, m)
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
+            nn.utils.clip_grad_norm_(list(net.parameters()) + list(aam.parameters()), 5.0)
+            scaler.step(opt); scaler.update(); sched.step()
+            lsum += loss.item(); asum += acc.item()
+            if i == 9 and ep == 0:
+                t9 = time.time()
+            if i == 109 and ep == 0:
+                s_step = (time.time() - t9) / 100
+                full_steps = (full_rows if a.smoke else len(y)) // a.batch
+                log(f"  {s_step * 1000:.0f} ms/step -> ~{s_step * full_steps / 60:.1f} min per full-data epoch "
+                    f"({full_steps} steps)")
+            if (i + 1) % max(steps_ep // 5, 1) == 0:
+                log(f"  ep {ep} step {i + 1}/{steps_ep} loss {lsum / (i + 1):.3f} acc {asum / (i + 1):.3f}")
+        t_tr = time.time() - te0
+        tv = time.time()
+        r = verify(embed(net, te, dev), te_spk, te_ses, dev)
+        t_ev = time.time() - tv
+        ep_s = time.time() - te0
+        row = dict(epoch=ep, loss=lsum / steps_ep, train_acc=asum / steps_ep, margin=m,
+                   lr=sched.get_last_lr()[0], **r, train_s=t_tr, eval_s=t_ev)
+        hist.append(row)
+        is_best = best is None or r["eer"] < best["eer"]
+        if is_best:
+            best = row
+            torch.save(dict(net=net.state_dict(), aam=aam.state_dict(), args=vars(a), row=row),
+                       os.path.join(a.out, f"best_{tag}.pt"))
+        log(f"ep {ep}: loss {row['loss']:.3f} acc {row['train_acc']:.3f} | vox1 EER {r['eer']:.4f} "
+            f"(leaky {r['eer_leaky']:.4f}) rank1 {r['rank1']:.3f}{'  *best*' if is_best else ''} | "
+            f"train {t_tr / 60:.1f} min, eval {t_ev / 60:.1f} min")
+        json.dump(dict(family=a.family, args=vars(a), best=best, history=hist),
+                  open(os.path.join(a.out, f"history_{tag}.json"), "w"), indent=1)
+    import resource
+    log(f"peak RAM {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB")
+    log(f"done. best epoch {best['epoch']}: vox1 EER {best['eer']:.4f} rank1 {best['rank1']:.3f}")
+
+
+if __name__ == "__main__":
+    main()

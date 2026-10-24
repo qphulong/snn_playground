@@ -478,3 +478,23 @@ Results in `results/ann_hz20/v6{3,4}/`.
 `version_label`) and `cancel_kernel_session` (needs the session id), so the "API cannot stop it"
 remark above is not quite right. Next step: the user decides (candidate: experiment 2, the
 greedy layer-wise tonotopic pyramid, each layer calibrated to ~20 Hz).
+
+## 2026-10-24 — lab_01 closed (continues in lab_02)
+
+**Final result.** B_hz20_in20 (B_final with hidden and input calibrated to ~20 Hz) at full scale,
+attention backend v64: vox1 EER best 0.163 (ep 33), mean ep 10-39 0.167, rank-1 0.402, vs the
+lab's starting point B_final v42 0.174 / 0.176 / 0.368. Real vs shuffled weights (v63) 0.020 best,
+0.0185 mean (was 0.012 / 0.013), real better at 40/40 epochs. One seed per arm: the gain is ~6x
+the epoch-to-epoch sd, but run-to-run seed noise was never measured (the gap increase is the
+less certain number).
+
+**Committed.** f71b6f2 (full-scale extraction tools, `--version` in ann_backend.py, calibration
+json, backend histories in `results/ann_hz20/`, the entry above), 39d20ef (full-scale extraction
+no longer saves the per-frame spike counts, `--frames` keeps them; ~70% smaller files).
+Not kept locally: the 38 full-scale npz (27 GB; on Kaggle as the current version of
+`qphulong/vox1and2-fingerprints-tripletstdp`) and the screen's `runs/*.npz` / `results/emb_*.npz`
+(deleted 2026-10-24 to free space; the eval JSONs hold the numbers). `cache/zca20_cal.npz` was
+deleted too and restored from `qphulong/fp-screen-zca20-cache` (same 4,868 bytes).
+
+**Continues in lab_02** (opened by the user): other SNN architectures, starting from B_hz20_in20
+as the baseline and every layer calibrated to ~20 Hz. lab_01 is not edited after this entry.
