@@ -23,3 +23,20 @@ epochs, optional zca20 run). Nothing built or run yet.
 User: 1a (zca80 on the SNN's exact data, k = 8 + 1 augmented copy; mel80 control at k = 2 of the
 same picks), ECAPA C = 512, 40 epochs, no zca20 run. Next: feature extraction (Kaggle CPU), then the
 training notebook; smoke runs before any full launch.
+
+## 2026-10-25 — feature extraction built; Kaggle smoke OK; training script built
+
+- `features.py` (per shard folder of .npy: zca int8 (F, 20), mel uint8 (F, 80), offsets, ids). Checked
+  locally against lab_02: clip picks identical (dev_04, 18,398 clips), rank < 2 = the per_session=2
+  set, augmentation seeds identical, the 1 ms drive rebuilt from the stored z equals the SNN
+  encoder's to the quantisation bound (max |diff| 0.00417).
+- Smoke qphulong `prepare-fingerprint-triplet-stdp` v77 (vox2 s31, 300 clips x 2): heartbeat, 600
+  rows, mel 250, 0 undecodable, 16 MB, 0.594 s/row/worker (0.149 s/row wall). It queued ~17 min
+  before starting. Full run estimate: vox2 about 2.1 h per shard (2.5 h max), vox1 about 0.7 h;
+  output about 1.2 GB per vox2 shard, about 43 GB total.
+- `ceiling.py`: ECAPA C=512 (TaoRuijie, front-end removed) on the stored frames; zca80 = the SNN
+  drive rebuilt on the GPU + fixed per-channel standardisation; mel80 = log-mel with per-crop mean
+  normalisation; SpecAugment for both; eval = lab_02 ann_backend.verify verbatim on every eval clip.
+  CPU-tested on tiny local sets (both inputs train + eval) and resume from a checkpoint (epoch and
+  lr schedule continue).
+- `launch.py`, `fetch_outputs.py`, `make_schedule.py` (lab_02's account/shard mapping, checked).

@@ -21,7 +21,7 @@ FILES = ["snnfp/__init__.py", "snnfp/encoders.py", "snnfp/audio.py", "features.p
 CAL = "calibration/calibration_B_hz20_in20.json"
 OWNER = "qphulong"                                   # owns the datasets
 # Kaggle CPU wall s per row (4 workers); set from the smoke run
-S_PER_ROW = {"vox2": None, "vox1": None}
+S_PER_ROW = {"vox2": 0.149, "vox1": None}          # smoke 2026-10-25: 0.594 s/row/worker, 4 workers
 
 HEARTBEAT = """import threading, time as _t
 _T0 = _t.time()
