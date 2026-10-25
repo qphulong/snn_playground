@@ -152,3 +152,55 @@ same spike times and would learn the same weight unless the rule changes too (tw
 
 Screen decision rule (agreed 2026-10-25): tapped weights beat no-tap weights 0.234 by >= 0.01
 mlp AND beat their own tap sum by >= 0.01. Open: full-scale data size (~4x) if it passes.
+
+## 2026-10-25 — Experiment 3, step 0: the input's 20-80 ms timing adds no identity (no pass)
+
+`step0_lags.py`, local (6000 screen clips, input spikes of B_hz20_in20 at 10 ms bins, 49 s; readers
+3 min each). `results/step0_lags.json`.
+
+| features | lda | mlp (3 seeds) |
+|---|---|---|
+| input rates (= screen `input` 0.2366) | 0.2952 | 0.2364 ± 0.0007 |
+| rates + zero-lag co-activation C0 | 0.2137 | 0.2296 ± 0.0045 |
+| rates + C0 + lags 20/40/80 ms | 0.2058 | 0.2303 ± 0.0022 |
+| lags 20/40/80 ms alone | 0.2210 | 0.2417 ± 0.0064 |
+
+- Sanity: rates reproduce the screen's input control (0.2364 vs 0.2366).
+- **Lags add nothing over C0 under the mlp** (+0.0007, rule needed -0.01) -> no pass. Under lda they
+  add 0.008 (about 2 noise SDs, unpaired). The lags alone do carry identity (0.242 mlp), but it is
+  the same identity C0 already holds: correlations at 20-80 ms mostly repeat the zero-lag pattern
+  (the 25 ms / 10 ms framing smooths the input in time).
+- By the agreed rule the delay-tap screen is not run (user decides).
+- **Side finding:** a plain statistic of the input spikes, rates + zero-lag co-activation, scores
+  0.2296 mlp / 0.2137 lda, against the SNN fingerprint's screen 0.2342 mlp (full) / 0.306 lda. On the
+  screen the STDP fingerprint does not beat this non-learned input feature (C0 has 3040 dims vs the
+  weights' 1760). Single screen split; not yet checked at full scale.
+
+## 2026-10-25 — Experiment 3 screen: delay taps do not help (negative, direct)
+
+Run anyway after the step 0 no-pass, to test the taps directly (user's call). qphulong
+`fp-rate-screen` v14 (code e4df2c5), 41 min. Calibration: input 19.86 Hz at in_gain 3.134,
+exc_scale 2.011 -> hidden 20.01 Hz (no taps: 2.394); screen 20.45 Hz, 0% silent; 0.624 s/clip/worker
+on Kaggle (no taps 0.267: about 2.3x).
+
+| control (mlp, 3 seeds) | no taps (B_hz20_in20) | 4 taps (B_dly4_hz20) |
+|---|---|---|
+| full | 0.2342 ± 0.0007 | 0.2337 ± 0.0013 |
+| weights | 0.2343 ± 0.0016 | 0.2344 ± 0.0012 |
+| rates | 0.2375 | 0.2387 |
+| taps summed: weights / full | - | 0.2324 ± 0.0023 / 0.2334 ± 0.0015 |
+| lda weights / full | 0.3316 / 0.3060 | 0.3283 / 0.3077 |
+| session AUC (raw weights) | 0.992 | 0.991 (summed 0.991) |
+
+- Decision rule (agreed): tapped weights must beat 0.2343 by >= 0.01 AND beat their tap sum by
+  >= 0.01. Tapped weights 0.2344 (+0.0001), and the tap sum is slightly better (0.2324) -> **fail on
+  both**. The extra time dimension adds nothing; the reader does as well or better with the lags
+  summed away.
+- **Why: the taps hardly learned different lags.** Mean share of a pair's weight per tap (0/20/40/80
+  ms): 25.3 / 25.1 / 24.8 / 24.7 % (equal = 25 %), the same for every input type; clip to clip a tap's
+  share moves 1.9 points, while the pair's total weight moves 41 % (sd/mean, 1228 pairs present in
+  every clip). The four taps are near copies of one weight. Matches step 0: the 25 ms / 10 ms framed
+  input carries no extra timing at these lags for STDP to pick out. (The page's toy clip did split
+  32/29/25/14 %; its synthetic syllables are sharper than real zca20 input.)
+- Experiment 3 closes negative with both the indirect (step 0) and the direct (screen) test. The
+  remaining lever for timing would be the input encoding (finer than 10 ms frames), not the network.

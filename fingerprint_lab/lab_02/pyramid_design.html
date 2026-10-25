@@ -256,8 +256,14 @@ td.l { text-align: left; white-space: normal; }
   </div>
 
   <header class="sechead">
-    <div class="eyebrow">lab_02 · experiment 3 · proposed · delay taps on L1</div>
+    <div class="eyebrow">lab_02 · experiment 3 (closed) · delay taps on L1</div>
     <h2>Delay Taps: weights over frequency and time</h2>
+    <p class="result"><b>Result (2026-10-25): negative.</b> Step 0: the input's 20–80 ms lags add no identity beyond
+      its zero-lag co-activation (MLP 0.2303 vs 0.2296). Screen (4 taps, 0/20/40/80 ms): tapped weights 0.2344 vs
+      0.2343 without taps, and the taps summed back into one weight do slightly better (0.2324). On real input the
+      taps hardly learn different lags: a pair's weight splits 25.3 / 25.1 / 24.8 / 24.7 % (equal = 25 %), so the
+      four taps are near copies of one weight. The toy clip below splits far more unevenly than real speech does
+      after the 25 ms / 10 ms zca20 framing.</p>
     <p class="lede">Today every input neuron reaches an L1 neuron through one synapse, so a weight says how much a
       neuron listens to a band, not when. With delay taps each input → L1 pair gets several synapses. Tap k delivers
       the spike d<sub>k</sub> ms later and has its own weight; the STDP rule and its time constants are unchanged.
@@ -363,18 +369,18 @@ td.l { text-align: left; white-space: normal; }
     <ol class="qs">
       <li><b>Step 0 · input-only check</b> (<code>step0_lags.py</code>, local, no STDP). Do the input's 20–80 ms lags carry
         identity beyond its rates and zero-lag co-activation? Pass: MLP EER (rates + lag 0 + lags) at least 0.01 below
-        (rates + lag 0). If not, the taps have little to learn from and we stop here.<span class="tag ready">ready · needs your OK</span></li>
+        (rates + lag 0). Result: 0.2303 vs 0.2296, no pass.<span class="tag done">done · no pass</span></li>
       <li><b>Kernel.</b> Taps as virtual input neurons plus a ring buffer. Tests: no taps = today bit for bit (reset,
         continuous, stacked raster); one tap at d ms = the input shifted by d ms.<span class="tag done">done</span></li>
       <li><b>Version <code>B_dly4_hz20</code>.</b> B_hz20_in20 + taps at 0, 20, 40, 80 ms, input and L1 recalibrated to
-        20 Hz, one shared budget per neuron.<span class="tag prop">proposed</span></li>
+        20 Hz, one shared budget per neuron.<span class="tag done">done</span></li>
       <li><b>Screen</b> (Kaggle CPU, about 1 h). The usual controls (full, rates, input, weights) plus the taps summed
         back into one weight per pair (<code>tapsum.weights</code>, <code>tapsum.full</code>). Baseline = the existing
-        B_hz20_in20 screen (identical code path): MLP weights 0.234.<span class="tag prop">proposed</span></li>
+        B_hz20_in20 screen (identical code path): MLP weights 0.234. Result: weights 0.2344, taps summed 0.2324.<span class="tag done">done · negative</span></li>
       <li><b>Decision rule.</b> Go to full scale if the tapped weights beat the no-tap weights (0.234) by at least 0.01
-        and beat their own tap sum by at least 0.01, so it is the lag, not just a different L1, that helps.<span class="tag prop">agreed</span></li>
+        and beat their own tap sum by at least 0.01, so it is the lag, not just a different L1, that helps. Failed on both counts.<span class="tag done">agreed · failed</span></li>
       <li><b>Full-scale cost if it passes.</b> About 1.7× the extraction time, 4× the weight data (about 30 GB), and the
-        backend's RAM near Kaggle's 31 GB, so it may need 3 taps or a smaller weight format.<span class="tag">open</span></li>
+        backend's RAM near Kaggle's 31 GB. Not needed: the screen failed. (Measured on Kaggle: 2.3× per clip.)<span class="tag done">moot</span></li>
     </ol>
   </section>
 

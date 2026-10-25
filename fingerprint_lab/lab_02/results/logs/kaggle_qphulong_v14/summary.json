@@ -1,0 +1,12 @@
+{
+ "runs": [
+  [
+   "B_dly4_hz20",
+   0
+  ]
+ ],
+ "session_h": 0.48411113189326394,
+ "evals": [
+  "eval_B_dly4_hz20.json"
+ ]
+}
