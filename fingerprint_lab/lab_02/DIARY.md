@@ -98,3 +98,28 @@ l2x2 2.3196).
 
 **Next.** Backend runs (`ann_backend.py --version B2_hz20 --stack ...`): l2x4 real vs shuffled
 weights, and L1 + l2x4 vs L1 (v64 0.163).
+
+## 2026-10-25 — Experiment 2 backend at full scale: L2 adds nothing (negative, confirmed)
+
+Attention backend, 40 epochs, settings = lab_01 v64, on the B2_hz20 dataset (L1 bit-identical to
+B_hz20_in20). Smokes first (qphulong v65, phlongquan v1: peak RAM 8.9 / 8.0 GB, 4.2 / 2.9 min per
+epoch, all four code paths ran). Full runs pushed 08:40, all finished (2.2-3.3 h), no stalls.
+Histories + logs in `results/ann_B2/`. Single seed each.
+
+| run | best (epoch) | mean ep10-39 | final | rank1 |
+|---|---|---|---|---|
+| L1 alone, real (lab_01 v64) | 0.1630 (33) | 0.1667 | 0.1653 | 0.402 |
+| L1 alone, shuffled (lab_01 v63) | 0.1830 (33) | 0.1852 | 0.1852 | 0.356 |
+| L1 + l2x4, real (qphulong v66) | 0.1634 (33) | 0.1672 | 0.1656 | 0.402 |
+| L1 + l2x4, shuffled (qphulong v67) | 0.1839 (33) | 0.1860 | 0.1861 | 0.357 |
+| L1 + l2x2, real (phlongquan v2) | 0.1635 (33) | 0.1673 | 0.1658 | 0.402 |
+| L1 + l2x2, shuffled (phlongquan v3) | 0.1839 (24) | 0.1856 | 0.1863 | 0.355 |
+
+- **Adding L2 does not help.** Per epoch, L1+l2x4 is 0.0005 worse than L1 alone (better on 8/40
+  epochs), L1+l2x2 0.0006 worse (12/40). Below single-seed noise, and the sign is against L2.
+- **The weight gap is unchanged:** real - shuffled, mean ep10-39, 0.0187 (l2x4), 0.0183 (l2x2) vs
+  0.0185 for L1 alone; real better on 39-40/40 epochs in every pair. So all the weight identity
+  is L1's; L2's weights add none (as the screen found: L2 weights alone 0.46).
+- The shuffle permutes L1 and L2 weights together, so this measures the weights jointly. An
+  L2-only shuffle was not run; with L1+L2 = L1 to 0.0005, it would not change the conclusion.
+- Conclusion: the screen's negative result holds at full scale. Next step is the user's call.
