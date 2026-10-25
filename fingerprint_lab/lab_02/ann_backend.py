@@ -40,6 +40,13 @@ Control --no-aug: train on the clean vox2 rows only (augmented copies dropped; v
 Half the rows = half the steps per epoch, so match the updates of the main run with
 --epochs 80 --warmup 2 --margin-warmup 10. If EER gets clearly worse, the augmentation helps.
 
+Stacked layers --stack (lab_02, versions with L2 heads, e.g. B2_hz20): which layers' neurons are
+tokens. l1 = as above (default; plain AttnNet). <head> (l2x4, l2x2) = only that head's neurons: token =
+its incoming weights (L1 slot x 6 bands), the L1 rates behind them, its own rate. l1+<head> = both in
+one sequence (StackAttnNet: per-layer projection + band/slot embeddings + a layer embedding, one
+shared transformer, so L1 and L2 tokens attend to each other). --shuffle-weights shuffles every
+layer's weights with the same permutation; rates are kept.
+
   python ann_backend.py --family A --data <dir with fp_*.npz> --out <dir> [--smoke]
 """
 import argparse
@@ -73,9 +80,10 @@ def shard_files(data, version, corpus):
     return fs
 
 
-def load(files):
+def load(files, heads=()):
     """Eager, preallocated: W f16 (N,T,11,H), IR/HR f16 log1p rates, ids. Only the small members
-    and `weights` are read; the frame arrays are never touched."""
+    and `weights` are read; the frame arrays are never touched. heads: L2 heads to load as well
+    (W_<h>, HR_<h>, in_idx_<h>, geometry from the file's meta)."""
     ns = []
     for f in files:
         with np.load(f) as z:
@@ -83,10 +91,18 @@ def load(files):
             if f is files[0]:
                 wshape, n_in, H = z["weights"].shape[1:], z["in_counts"].shape[1], z["hid_counts"].shape[1]
                 in_idx = z["in_idx"].astype(np.int64)
+                hshape = {h: z[f"weights_{h}"].shape[1:] for h in heads}
+                hidx = {h: z[f"in_idx_{h}"].astype(np.int64) for h in heads}
+                spec = json.loads(str(z["meta_json"]))["spec"]
+                hgeom = {x["name"]: dict(n_bands=x["net"]["n_bands"], hpb=x["net"]["hpb"])
+                         for x in spec.get("l2", []) if x["name"] in heads}
     N = sum(ns)
     d = dict(W=np.empty((N, *wshape), np.float16), IR=np.empty((N, n_in), np.float16),
              HR=np.empty((N, H), np.float16), PID=np.empty(N, object), SID=np.empty(N, object),
              AUG=np.empty(N, object))
+    for h in heads:
+        d[f"W_{h}"] = np.empty((N, *hshape[h]), np.float16)
+        d[f"HR_{h}"] = np.empty((N, hshape[h][-1]), np.float16)
     o = 0
     for f, n in zip(files, ns):
         with np.load(f) as z:
@@ -96,6 +112,10 @@ def load(files):
             d["W"][o:o + n] = z["weights"][sl]
             d["IR"][o:o + n] = np.log1p(z["in_counts"][sl] / T_s)
             d["HR"][o:o + n] = np.log1p(z["hid_counts"][sl] / T_s)
+            for h in heads:
+                assert np.array_equal(z[f"in_idx_{h}"], hidx[h]), f"{f}: in_idx_{h} differs"
+                d[f"W_{h}"][o:o + n] = z[f"weights_{h}"][sl]
+                d[f"HR_{h}"][o:o + n] = np.log1p(z[f"hid_counts_{h}"][sl] / T_s)
             pid = z["person_ids"][sl].astype(str)
             d["PID"][o:o + n] = pid
             d["SID"][o:o + n] = np.char.add(np.char.add(pid, "/"), z["session_ids"][sl].astype(str))
@@ -103,7 +123,14 @@ def load(files):
         o += n
         log(f"  {os.path.basename(f)}: {n} rows")
     d["in_idx"] = in_idx
+    for h in heads:
+        d[f"in_idx_{h}"], d[f"geom_{h}"] = hidx[h], hgeom[h]
     return d
+
+
+def set_stack(d, stack):
+    """d["groups"]: per token layer (weights, source rates, own rates) keys, in sequence order."""
+    d["groups"] = [("W", "IR", "HR") if g == "l1" else (f"W_{g}", "HR", f"HR_{g}") for g in stack]
 
 
 def shuffle_weights(d, rng):
@@ -120,8 +147,16 @@ def shuffle_weights(d, rng):
 
 
 def rows(d, idx):
-    """(W, IR, HR) numpy rows; W goes through WIDX when weights are shuffled."""
-    return d["W"][d["WIDX"][idx] if "WIDX" in d else idx], d["IR"][idx], d["HR"][idx]
+    """(W, IR, HR) numpy rows per token layer, flattened; every W goes through WIDX when weights
+    are shuffled (the same permutation for all layers)."""
+    widx = d["WIDX"][idx] if "WIDX" in d else idx
+    return [x for wk, sk, ok in d.get("groups", [("W", "IR", "HR")])
+            for x in (d[wk][widx], d[sk][idx], d[ok][idx])]
+
+
+def ROW_KEYS(d):
+    """Per-row arrays of a loaded split (sliced together when rows are dropped)."""
+    return [n for n in d if not n.startswith(("in_idx", "geom_")) and n != "groups"]
 
 
 def codes(x):
@@ -179,6 +214,71 @@ class AttnNet(nn.Module):
         m = (a * x).sum(1)
         s = ((a * x * x).sum(1) - m * m).clamp_min(1e-6).sqrt()
         return self.head(torch.cat([m, s], 1))
+
+
+class StackAttnNet(nn.Module):
+    """AttnNet over the tokens of several layers in one sequence (lab_02): groups = [dict(in_idx,
+    n_src, n_bands, hpb)], inputs (w, src_rates, own_rates) per group, flattened. Per group its own
+    token projection, band and slot embeddings and feature standardisation, plus a layer embedding;
+    one shared transformer and pooling as AttnNet."""
+
+    def __init__(self, groups, d=128, layers=4, heads=4, emb=256, drop=0.1, features="all"):
+        super().__init__()
+        self.parts = nn.ModuleList()
+        for g in groups:
+            T, O, H = g["in_idx"].shape
+            m = nn.Module()
+            m.T, m.O, m.H = T, O, H
+            m.register_buffer("in_idx", torch.as_tensor(g["in_idx"]).reshape(-1), persistent=False)
+            m.register_buffer("band", torch.arange(H) // g["hpb"], persistent=False)
+            m.register_buffer("slot", torch.arange(H) % g["hpb"], persistent=False)
+            wcols, rcols = torch.arange(T * O), torch.arange(T * O, 2 * T * O + 1)
+            keep = {"all": torch.arange(2 * T * O + 1), "weights": wcols, "rates": rcols}[features]
+            m.register_buffer("keep", keep, persistent=False)
+            m.n_feat = len(keep)
+            m.register_buffer("mu", torch.zeros(m.n_feat))
+            m.register_buffer("sd", torch.ones(m.n_feat))
+            m.proj = nn.Linear(m.n_feat, d)
+            m.band_emb = nn.Embedding(g["n_bands"], d)
+            m.slot_emb = nn.Embedding(g["hpb"], d)
+            self.parts.append(m)
+        self.layer_emb = nn.Embedding(len(groups), d)
+        self.H = sum(m.H for m in self.parts)
+        self.n_feat = "/".join(str(m.n_feat) for m in self.parts)
+        layer = nn.TransformerEncoderLayer(d, heads, 2 * d, drop, batch_first=True, norm_first=True,
+                                           activation="gelu")
+        self.enc = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
+        self.norm = nn.LayerNorm(d)
+        self.att = nn.Sequential(nn.Linear(d, d // 2), nn.Tanh(), nn.Linear(d // 2, 1))
+        self.head = nn.Sequential(nn.Linear(2 * d, emb), nn.BatchNorm1d(emb))
+
+    @staticmethod
+    def _tokens(m, w, src, own):
+        B = w.shape[0]
+        srcp = torch.cat([src, src.new_zeros(B, 1)], 1)       # index n_src = no synapse -> 0
+        g = srcp[:, m.in_idx].view(B, m.T * m.O, m.H)
+        x = torch.cat([w.reshape(B, m.T * m.O, m.H), g, own[:, None, :]], 1)
+        return x[:, m.keep].transpose(1, 2)
+
+    @torch.no_grad()
+    def fit_norm(self, *xs):
+        for m, k in zip(self.parts, range(0, len(xs), 3)):
+            f = self._tokens(m, *xs[k:k + 3]).reshape(-1, m.n_feat)
+            m.mu.copy_(f.mean(0))
+            m.sd.copy_(f.std(0).clamp_min(1e-3))
+
+    def forward(self, *xs):
+        toks = []
+        for i, (m, k) in enumerate(zip(self.parts, range(0, len(xs), 3))):
+            w, src, own = (x.float() for x in xs[k:k + 3])
+            x = (self._tokens(m, w, src, own) - m.mu) / m.sd
+            toks.append(m.proj(x) + m.band_emb(m.band) + m.slot_emb(m.slot) + self.layer_emb.weight[i])
+        x = self.norm(self.enc(torch.cat(toks, 1)))
+        a = torch.softmax(self.att(x).float(), dim=1)
+        x = x.float()
+        mu = (a * x).sum(1)
+        s = ((a * x * x).sum(1) - mu * mu).clamp_min(1e-6).sqrt()
+        return self.head(torch.cat([mu, s], 1))
 
 
 class GraphLayer(nn.Module):
@@ -382,20 +482,28 @@ def main():
                     help="scaling: train on this nested random fraction of the vox2 speakers")
     ap.add_argument("--model", choices=("attn", "graph"), default="attn",
                     help="attn: tokens = hidden neurons (AttnNet); graph: input + hidden neurons as nodes, synapses as edges")
+    ap.add_argument("--stack", default="l1",
+                    help="token layers: l1 (default), an L2 head (l2x4, l2x2) or l1+<head>")
     ap.add_argument("--cpu", action="store_true", help="force CPU (local tests)")
     a = ap.parse_args()
+    stack = a.stack.split("+")
+    heads = [g for g in stack if g != "l1"]
+    plain = stack == ["l1"]
+    assert plain or (a.model == "attn" and not (a.w_noise or a.neuron_drop)), \
+        "--stack beyond l1: attention reader only, no --w-noise / --neuron-drop"
     assert not (a.shuffle_weights and a.features == "rates"), "--shuffle-weights is moot with --features rates"
     reg = a.w_noise > 0 or a.neuron_drop > 0
     assert not (reg and a.features == "rates"), "--w-noise/--neuron-drop are moot with --features rates"
     a.version = a.version or f"{a.family}_final"
-    assert a.version.startswith(a.family + "_"), "--version must belong to --family (geometry)"
+    assert a.version.startswith(a.family), "--version must belong to --family (geometry)"   # B_*, B2_*
     if a.smoke:
         a.epochs = 2
     os.makedirs(a.out, exist_ok=True)
     tag = ((a.family if a.version == f"{a.family}_final" else a.version) + ("_graph" if a.model == "graph" else "") + ("_shufW" if a.shuffle_weights else "") + ("_noaug" if a.no_aug else "")
            + ("" if a.features == "all" else f"_{a.features}only")
            + (f"_spk{a.speaker_frac:g}" if a.speaker_frac < 1 else "")
-           + (f"_wn{a.w_noise:g}" if a.w_noise else "") + (f"_nd{a.neuron_drop:g}" if a.neuron_drop else ""))
+           + (f"_wn{a.w_noise:g}" if a.w_noise else "") + (f"_nd{a.neuron_drop:g}" if a.neuron_drop else "")
+           + ("" if plain else "_" + a.stack.replace("+", "-")))
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     dev = torch.device("cpu" if a.cpu or not torch.cuda.is_available() else "cuda")
@@ -404,14 +512,14 @@ def main():
     t0 = time.time()
     tr_files, te_files = shard_files(a.data, a.version, "vox2"), shard_files(a.data, a.version, "vox1")
     log(f"loading train ({len(tr_files)} files)")
-    tr = load(tr_files)
+    tr = load(tr_files, heads)
     log(f"loading eval ({len(te_files)} files)")
-    te = load(te_files)
+    te = load(te_files, heads)
     if a.no_aug:
         k = np.flatnonzero(tr["AUG"] == "")
         log(f"control: clean rows only, {len(k)} of {len(tr['AUG'])} train rows kept")
         for n in list(tr):
-            if n != "in_idx":
+            if n in ROW_KEYS(tr):
                 tr[n] = tr[n][k]                                  # one array at a time: peak RAM ~ 1.5x W
         assert (tr["AUG"] == "").all()
     if a.speaker_frac < 1:
@@ -421,14 +529,16 @@ def main():
         k = np.flatnonzero(np.isin(tr["PID"].astype(str), keep))
         log(f"scaling: {len(keep)} of {len(u)} speakers, {len(k)} of {len(tr['PID'])} train rows kept")
         for n in list(tr):
-            if n != "in_idx":
+            if n in ROW_KEYS(tr):
                 tr[n] = tr[n][k]
     if a.smoke:
         full_rows = len(tr["W"])
         k = np.sort(rng.choice(full_rows, min(40000, full_rows), replace=False))
-        tr = {n: (v[k] if n != "in_idx" else v) for n, v in tr.items()}
+        tr = {n: (v[k] if isinstance(v, np.ndarray) and n in ROW_KEYS(tr) else v) for n, v in tr.items()}
         log(f"smoke: training on {len(k)} of {full_rows} rows")
     assert np.array_equal(tr["in_idx"], te["in_idx"])
+    for d in (tr, te):
+        set_stack(d, stack)
     y, n_cls = codes(tr["PID"])
     te_spk, _ = codes(te["PID"])
     te_ses, _ = codes(te["SID"])
@@ -447,8 +557,13 @@ def main():
         f"RAM W {tr['W'].nbytes / 1e9:.1f} GB")
 
     g = GEOM[a.family]
-    net = {"attn": AttnNet, "graph": GraphNet}[a.model](tr["in_idx"], tr["IR"].shape[1], g["n_bands"], g["hpb"], a.d, a.layers, a.heads,
-                  features=a.features).to(dev)
+    if plain:
+        net = {"attn": AttnNet, "graph": GraphNet}[a.model](tr["in_idx"], tr["IR"].shape[1], g["n_bands"], g["hpb"], a.d, a.layers, a.heads,
+                      features=a.features).to(dev)
+    else:
+        groups = [dict(in_idx=tr["in_idx"], n_src=tr["IR"].shape[1], **g) if s == "l1" else
+                  dict(in_idx=tr[f"in_idx_{s}"], n_src=tr["HR"].shape[1], **tr[f"geom_{s}"]) for s in stack]
+        net = StackAttnNet(groups, a.d, a.layers, a.heads, features=a.features).to(dev)
     # token feature standardisation from 20k training rows
     k = rng.choice(len(y), min(20000, len(y)), replace=False)
     net.fit_norm(*(torch.from_numpy(x).float().to(dev) for x in rows(tr, np.sort(k))))
@@ -483,7 +598,8 @@ def main():
         lsum = asum = 0.0
         for i in range(steps_ep):
             idx = np.sort(perm[i * a.batch:(i + 1) * a.batch])
-            w, ir, hr = (torch.from_numpy(x).to(dev, non_blocking=True) for x in rows(tr, idx))
+            xs = [torch.from_numpy(x).to(dev, non_blocking=True) for x in rows(tr, idx)]
+            w, rest = xs[0], xs[1:]
             yy = torch.from_numpy(y[idx]).to(dev)
             if reg:                                               # torch RNG only: batch order = main runs
                 w = w.float()
@@ -492,7 +608,7 @@ def main():
                 if a.neuron_drop:
                     w = w * (torch.rand(w.shape[0], 1, 1, w.shape[3], device=dev) >= a.neuron_drop)
             with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
-                e = net(w, ir, hr)
+                e = net(w, *rest)
             loss, acc = aam(e, yy, m)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()

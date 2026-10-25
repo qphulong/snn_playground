@@ -41,6 +41,7 @@ def main():
     ap.add_argument("--per-session", type=int, default=8, help="0 = all utterances")
     ap.add_argument("--versions", nargs="+", default=["A_final", "B_final"])
     ap.add_argument("--aug-copies", type=int, default=None, help="default: vox2 1, vox1 0")
+    ap.add_argument("--calibration", default=None, help="calibration json shipped in every notebook")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     rows = json.load(open(a.schedule))
@@ -52,7 +53,8 @@ def main():
         subprocess.run([PY, os.path.join(HERE, "build_kaggle_notebook.py"), "--corpus", r["corpus"],
                         "--shard", str(r["shard"]), "--per-session", str(r.get("per_session", a.per_session)),
                         "--account", r["account"], "--kernel", slug, title, "--versions", *a.versions]
-                       + (["--aug-copies", str(a.aug_copies)] if a.aug_copies is not None else []),
+                       + (["--aug-copies", str(a.aug_copies)] if a.aug_copies is not None else [])
+                       + (["--calibration", a.calibration] if a.calibration else []),
                        check=True, capture_output=True)
         meta = json.load(open(os.path.join(kd, "kernel-metadata.json")))
         target = dt.datetime.combine(today, dt.time.fromisoformat(r["time"]))

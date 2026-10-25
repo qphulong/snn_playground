@@ -51,7 +51,20 @@ RERUN_HZ20 = {("vox2", 4): ("qphulong", 70), ("vox2", 7): ("selenajexin", 53),
               ("vox2", 8): ("phlongquan", 63), ("vox2", 28): ("jexinselena", 52)}
 SESSIONS_HZ20 = [(acc, c, s, v) if (c, s) not in RERUN_HZ20 else (RERUN_HZ20[c, s][0], c, s, RERUN_HZ20[c, s][1])
                  for acc, c, s, v in SESSIONS_HZ20] + [("qphulong", "vox1", 7, 71)]
-SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20}
+# lab_02 exp2: B2_hz20 (L1 = B_hz20_in20 + L2 heads), k=8, launch of 2026-10-24 (kernels/schedule_B2.json,
+# kernels/launch_B2.log); calibration_B2_hz20.json shipped. Reruns: s11/s26/s30 sat RUNNING with an empty
+# log for 5.5 h (never started), stopped by the user and pushed again.
+FIRST_B2 = {"qphulong": 72, "phlongquan": 64, "phulongquan02": 61, "quanphulong03": 56,
+            "selenajexin": 54, "jexinselena": 53}
+SESSIONS_B2 = [(acc, "vox2", s, FIRST_B2[acc] + i) for j, acc in enumerate(FIRST_B2)
+               for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
+SESSIONS_B2 += [("jselena", "vox2", 31, 42)] + [("jselena", "vox1", d, 42 + d) for d in (1, 2, 3, 4)]
+SESSIONS_B2 += [("longquanph", "vox1", d, 28 + d) for d in (5, 6, 7)]
+RERUN_B2 = {("vox2", 11): ("phulongquan02", 66), ("vox2", 26): ("jexinselena", 58),
+            ("vox2", 30): ("jexinselena", 59)}
+SESSIONS_B2 = [(acc, c, s, v) if (c, s) not in RERUN_B2 else (RERUN_B2[c, s][0], c, s, RERUN_B2[c, s][1])
+               for acc, c, s, v in SESSIONS_B2]
+SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20, "B2": SESSIONS_B2}
 
 
 def shard_tag(corpus, shard):

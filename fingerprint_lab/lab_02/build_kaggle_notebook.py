@@ -16,8 +16,11 @@ made the mount fail). Resume after a kill: add the killed version's output as a 
 import argparse
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from snnfp import variants as V   # noqa: E402  (plain dicts; no numba import)
 FILES = ["snnfp/__init__.py", "snnfp/network.py", "snnfp/encoders.py", "snnfp/audio.py",
          "snnfp/extract.py", "snnfp/variants.py", "fullscale.py"]
 OWNER = "qphulong"                                   # owns the datasets
@@ -26,7 +29,9 @@ CAL = f"{OWNER}/vox2-voices-200person-shard01"
 S_PER_FP = {("A_final", "vox2"): 0.389, ("B_final", "vox2"): 0.278,
             ("A_final", "vox1"): 0.456, ("B_final", "vox1"): 0.370,
             # lab_01 exp1: per-clip sim time about unchanged at 20/20 Hz -> B_final's numbers
-            ("B_hz20_in20", "vox2"): 0.278, ("B_hz20_in20", "vox1"): 0.370}
+            ("B_hz20_in20", "vox2"): 0.278, ("B_hz20_in20", "vox1"): 0.370,
+            # lab_02 exp2: screen on Kaggle 0.499 vs 0.267 s/clip/worker for B_hz20_in20 (x1.87)
+            ("B2_hz20", "vox2"): 0.283, ("B2_hz20", "vox1"): 0.377}   # vox2: full-scale smoke 2026-10-24
 
 # first line printed before any network step: an empty log then means the machine never ran us.
 # pip is time-limited and loud, so a stalled install fails the session instead of hanging it silently.
@@ -180,6 +185,9 @@ def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=No
     instead of computing) and shard01 is not attached -> identical constants on every machine and
     one dataset mount fewer (shard01 mount failures killed 4 sessions on 2026-10-23)."""
     aug = (1 if corpus == "vox2" else 0) if aug is None else aug
+    # a shipped json without the heads' scales still needs the training shard to compute them
+    need_cal_root = calibration is None or (
+        any(V.get(v).get("l2") for v in versions) and "l2_scales" not in json.load(open(calibration)))
     if corpus == "vox2":
         root, ds = f"vox2-voices-200person-shard{shard:02d}", f"{OWNER}/vox2-voices-200person-shard{shard:02d}"
     else:
@@ -198,7 +206,8 @@ def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=No
              code(SETUP),
              code(CONFIG.format(versions=list(versions), corpus=corpus, per_session=per_session,
                                 aug=aug, limit=limit, owner=OWNER, root=root,
-                                cal_line=('CAL_ROOT = "shipped"   # calibration json written below' if calibration
+                                cal_line=('CAL_ROOT = "shipped"   # calibration json written below'
+                                          if not need_cal_root
                                           else 'CAL_ROOT = find("vox2-voices-200person-shard01")')))]
     if calibration:
         cells.append(code(f"%%writefile /kaggle/working/{os.path.basename(calibration)}\n"
@@ -217,7 +226,7 @@ def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=No
     json.dump(nb, open(os.path.join(kd, f"{slug}.ipynb"), "w"), indent=1)
     meta = dict(id=f"{account}/{slug}", title=title, code_file=f"{slug}.ipynb", language="python",
                 kernel_type="notebook", is_private=True, enable_gpu=False, enable_tpu=False,
-                enable_internet=True, dataset_sources=sorted({ds} if calibration else {ds, CAL}),
+                enable_internet=True, dataset_sources=sorted({ds} if not need_cal_root else {ds, CAL}),
                 competition_sources=[],
                 kernel_sources=[resume_from] if resume_from else [], model_sources=[])
     json.dump(meta, open(os.path.join(kd, "kernel-metadata.json"), "w"), indent=1)

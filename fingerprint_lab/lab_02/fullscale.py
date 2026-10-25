@@ -28,6 +28,11 @@ npz per shard:
   T_ms (N,) | with --frames only: in_frames (N, n_in, F) u8 | hid_frames (N, H, F) u8 | n_frames (N,)
   (frames are off by default since 2026-10-24: ann_backend.py never reads them, ~80% of the file)
   person_ids, session_ids, labels, aug_kind ('' = clean) | in_idx | meta_json
+  versions with L2 heads (lab_02): weights_<h> (N, n_slots, win, H2) f16 | hid_counts_<h> (N, H2) u16
+  | l1rec_counts (N, H) u16 | in_idx_<h>; meta l2_scales, heads
+
+A shipped calibration json without l2_scales (e.g. B_hz20_in20's, renamed) keeps its L1 constants
+and gets the heads' scales computed from --cal-root: L1 then stays identical to that version's run.
 """
 import os
 
@@ -82,9 +87,14 @@ def enumerate_shard(root, per_session=1):
 
 def calibration(version, cal_root, out_dir, max_ms, n_cal=64, n_drive=8):
     path = os.path.join(out_dir, f"calibration_{version}.json")
+    spec = V.get(version)
     if os.path.exists(path):
         c = json.load(open(path))
         log(f"[cal] loaded {path}")
+        if spec.get("l2") and "l2_scales" not in c:
+            c["l2_scales"] = l2_calibration(spec, c, cal_root, max_ms, n_cal, n_drive)
+            json.dump(c, open(path, "w"))
+            log(f"[cal] l2 scales {c['l2_scales']} -> {path}")
     else:
         spec = V.get(version)
         c = dict(version=version, cal_root=cal_root, exc_scale=1.0, zca=None)
@@ -100,14 +110,29 @@ def calibration(version, cal_root, out_dir, max_ms, n_cal=64, n_drive=8):
                                 target_hz=cal["target_hz"])
                 if "in_gain" in cal:          # in_hz versions: gains above already include it
                     c["in_gain"], c["in_hz"] = cal["in_gain"], cal["in_hz"]
+        if spec.get("l2"):
+            c["l2_scales"] = l2_calibration(spec, c, cal_root, max_ms, n_cal, n_drive)
         os.makedirs(out_dir, exist_ok=True)
         json.dump(c, open(path, "w"))
         log(f"[cal] computed -> {path}")
     zca = None
     if c["zca"] is not None:
         zca = dict(mu=np.array(c["zca"]["mu"]), W=np.array(c["zca"]["W"]), gains=c["zca"]["gains"],
-                   in_gain=c.get("in_gain"))
+                   in_gain=c.get("in_gain"), l2_scales=c.get("l2_scales"))
     return zca, c["exc_scale"]
+
+
+def l2_calibration(spec, c, cal_root, max_ms, n_cal, n_drive):
+    """Heads' exc_scales on the same training clips and currents as the L1 drive calibration
+    (calibrate_version: first n_drive of the n_cal picks, seeds 0..), with c's L1 constants."""
+    ents = enumerate_shard(cal_root)
+    pick = np.random.default_rng(0).choice(len(ents), min(n_cal, len(ents)), replace=False)
+    sigs = [s for s in (audio.load(ents[k]["path"], max_ms) for k in sorted(pick)) if s is not None]
+    zca = dict(mu=np.array(c["zca"]["mu"]), W=np.array(c["zca"]["W"]), gains=c["zca"]["gains"])
+    l1 = {k: v for k, v in spec.items() if k != "l2"}
+    ex = X.Extractor(l1, zca)
+    drive = [ex.current(ex.features(s), k) for k, s in enumerate(sigs[:n_drive])]
+    return X.calibrate_l2(spec, zca, c["exc_scale"], drive, log=log)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Workers
@@ -204,7 +229,16 @@ def run_shard(args, root, zca, exc_scale):
         return o
 
     ex = X.Extractor(V.get(args.version), zca, exc_scale)
+    heads = list(ex.heads)
+    extra = {}
+    for h in heads:
+        extra[f"weights_{h}"] = np.stack([r[2][f"weights_{h}"] for r in rows])
+        extra[f"hid_counts_{h}"] = np.stack([r[2][f"hid_counts_{h}"] for r in rows])
+        extra[f"in_idx_{h}"] = ex.heads[h].g.in_idx
+    if heads:
+        extra["l1rec_counts"] = np.stack([r[2]["l1rec_counts"] for r in rows])
     meta = dict(version=args.version, spec=V.get(args.version), exc_scale=exc_scale,
+                heads=heads, l2_scales=(zca or {}).get("l2_scales"),
                 corpus=args.corpus, shard=name, per_session=args.per_session,
                 aug_copies=args.aug_copies, max_ms=args.max_ms, frame_ms=X.FRAME_MS,
                 limit=args.limit, frames=args.frames, in_gain=(zca or {}).get("in_gain"),
@@ -223,7 +257,7 @@ def run_shard(args, root, zca, exc_scale):
              session_ids=np.array([r[0]["session_id"] for r in rows]),
              labels=np.array([r[0]["label"] + (f"#aug{r[1]}" if r[1] else "") for r in rows]),
              aug_kind=np.array([r[3] for r in rows]),
-             in_idx=ex.in_idx, meta_json=np.array(json.dumps(meta)))
+             in_idx=ex.in_idx, meta_json=np.array(json.dumps(meta)), **extra)
     os.replace(tmp, out)
     shutil.rmtree(parts)
     log(f"[{name}] {len(rows)} fingerprints -> {out} ({os.path.getsize(out) / 1e6:.0f} MB)")

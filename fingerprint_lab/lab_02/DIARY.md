@@ -71,3 +71,30 @@ wide layer, or if L2's weights alone clearly carry identity.
 
 **Next (user decides).** Write up as negative, or one cheap test of the "evened out" explanation
 (L2 also hearing the input layer, or a faster L2 learning rate), or another architecture.
+
+## 2026-10-24 — Experiment 2 at full scale: B2_hz20 extraction (data only, no backend yet)
+
+The user asked for a full-scale run anyway, to make sure the negative screen holds with all data.
+Same protocol as lab_01's B_hz20_in20 (k=8 clips/session, vox2 31 shards aug=1, vox1 7 dev aug=0),
+variant `B2_hz20` (L1 = B_hz20_in20 + heads l2x4, l2x2). Calibration shipped as
+`calibration/calibration_B2_hz20.json` (L1 constants equal B_hz20_in20's; l2_scales l2x4 2.2798,
+l2x2 2.3196).
+
+- **Smoke** (qphulong `snnfp-vox2-s31-k8-b2smoke` v1): verify OK, heads 19.7 Hz, 0.283 s/fp (same
+  speed as hz20: the L2 heads are cheap).
+- **Launch** 38 sessions 11:43-11:54 local (`kernels/schedule_B2.json`, `kernels/launch_B2.log`).
+  35 finished (vox2 1.8-5.0 h, vox1 about 1.6 h). Three (phulongquan02 v61 s11, jexinselena v53 s26,
+  v57 s30) sat RUNNING with an empty log and no outputs for 5.5 h: they never started. Stopped by the
+  user, relaunched 17:50 (v66, v58, v59), all completed in about 4.7 h. Lesson: check every session's
+  log about 10 min after launch; a session that has not printed its heartbeat by then has not started.
+- **Verification** (`verify_outputs.py`, all 38): ALL OK. vox2 1,562,018 rows (781,009 clean x 2),
+  6,112 speakers; vox1 116,855 rows, 1,251 speakers, picks identical to local. L1 19.85-20.44 Hz,
+  input 20.31-20.98 Hz, l2x4 19.53-20.06 Hz, l2x2 19.55-20.08 Hz, 0% silent everywhere; calibration
+  identical in 38 copies.
+- **L1 is bit-identical** to the existing B_hz20_in20 data (vox1 dev_07: weights, in/hid counts, T_ms).
+  So the L2 heads are the only difference, and `--stack l1` on this data reproduces the L1 baseline.
+- Uploaded by the user as a new version of `qphulong/vox1and2-fingerprints-tripletstdp` (38 files,
+  9.50 GB, names and sizes identical to local). That version holds only B2 files. Local npz deleted.
+
+**Next.** Backend runs (`ann_backend.py --version B2_hz20 --stack ...`): l2x4 real vs shuffled
+weights, and L1 + l2x4 vs L1 (v64 0.163).

@@ -23,7 +23,10 @@ sys.path.insert(0, HERE)
 EXPECT = {"A_final": dict(weights=(2, 11, 128), n_in=128, H=128, hz=(3, 20)),
           "B_final": dict(weights=(4, 11, 40), n_in=80, H=40, hz=(2, 10)),
           # lab_01 exp1 pick: calibrated to 20 Hz hidden / 20 Hz input on 8 vox2 shard01 clips
-          "B_hz20_in20": dict(weights=(4, 11, 40), n_in=80, H=40, hz=(15, 25), in_hz=(15, 25))}
+          "B_hz20_in20": dict(weights=(4, 11, 40), n_in=80, H=40, hz=(15, 25), in_hz=(15, 25)),
+          # lab_02 exp2: B_hz20_in20 + L2 heads on the frozen L1's spikes, each calibrated to 20 Hz
+          "B2_hz20": dict(weights=(4, 11, 40), n_in=80, H=40, hz=(15, 25), in_hz=(15, 25),
+                          heads=dict(l2x4=(2, 6, 40), l2x2=(2, 6, 20)), head_hz=(15, 25))}
 
 
 def check(f):
@@ -67,10 +70,23 @@ def check(f):
        f"input rate {in_hz:.2f} Hz")
     silent = (z["hid_counts"][isc] == 0).mean() * 100
     ok(silent <= 10, f"{silent:.1f}% silent hidden cells")
+    head_rep = {}
+    for h, shape in e.get("heads", {}).items():
+        ok(f"weights_{h}" in z and z[f"weights_{h}"].shape[1:] == shape, f"head {h} weights shape")
+        if f"weights_{h}" not in z:
+            continue
+        ok(np.isfinite(z[f"weights_{h}"].astype(np.float32)).all(), f"head {h} non-finite weights")
+        hh = (z[f"hid_counts_{h}"].astype(float) / (T[:, None] / 1000))[isc].mean()
+        hs = (z[f"hid_counts_{h}"][isc] == 0).mean() * 100
+        ok(e["head_hz"][0] <= hh <= e["head_hz"][1], f"head {h} rate {hh:.2f} Hz")
+        ok(hs <= 10, f"head {h}: {hs:.1f}% silent cells")
+        head_rep[h] = dict(hz=round(hh, 2), silent_pct=round(hs, 2))
+    if e.get("heads"):
+        ok(m.get("l2_scales") and set(m["l2_scales"]) == set(e["heads"]), "l2_scales missing in meta")
     rep = dict(file=os.path.basename(f), version=v, N=N, clean=len(clean),
                sessions=len(per_sess), speakers=len({p for p, _ in per_sess}),
                aug={k: c for k, c in sorted(kinds.items()) if k}, hid_hz=round(hz, 2), in_hz=round(in_hz, 2),
-               silent_pct=round(silent, 2), mean_T_s=round(T[isc].mean() / 1000, 2),
+               silent_pct=round(silent, 2), heads=head_rep, mean_T_s=round(T[isc].mean() / 1000, 2),
                s_fp_worker=round(m["sec_per_fp_worker"], 3), MB=round(os.path.getsize(f) / 1e6),
                problems=bad)
     return rep, set(clean), m
