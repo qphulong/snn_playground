@@ -1,15 +1,17 @@
 """build_ann_notebook.py — the Kaggle notebook that trains ann_backend.py on the fingerprint dataset.
 
-Writes kernels/qphulong__ann-backend-triplet-fingerprints/ as a new version of the existing
-notebook (same slug and exact title); push with push.py, which logs to kernels/PUSH_LOG.md.
+Writes kernels/<owner>__ann-backend-triplet-fingerprints/ (default owner qphulong) as a new version
+of that notebook (same slug and exact title); push with push.py, which logs to kernels/PUSH_LOG.md.
 
   python build_ann_notebook.py --family A --smoke
   python build_ann_notebook.py --family B --epochs 20
   python build_ann_notebook.py --family B --epochs 40 --runs "--speaker-frac 0.25" ""   # 2 runs in one session
+  python build_ann_notebook.py --family B --epochs 40 --extra "--version B2_hz20 --stack l1+l2x4"
 """
 import argparse
 import json
 import os
+import re
 import subprocess
 import time
 
@@ -17,6 +19,7 @@ from build_kaggle_notebook import HEARTBEAT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OWNER, SLUG, TITLE = "qphulong", "ann-backend-triplet-fingerprints", "ANN backend Triplet Fingerprints"
+DATA_OWNER = "qphulong"                  # the dataset stays on qphulong; --owner only moves the notebook
 DATASET = "vox1and2-fingerprints-tripletstdp"
 STOP_H = 11.5
 
@@ -31,7 +34,7 @@ def lines(s):
     return s.splitlines(keepends=True)
 
 
-def build(family, smoke, epochs, extra="", runs=None):
+def build(family, smoke, epochs, extra="", runs=None, owner=OWNER):
     runs = runs if runs else [extra]                          # one ann_backend.py call per entry, in order
     extra = " | ".join(x or "(default)" for x in runs) if len(runs) > 1 else runs[0]
     label = (f"ANN attn {family} {'smoke' if smoke else f'e{epochs}'}{' ' + extra if extra else ''} "
@@ -40,10 +43,11 @@ def build(family, smoke, epochs, extra="", runs=None):
     doc = src.split('"""')[1].strip()
     base = f"--family {family} " + ("--smoke" if smoke else f"--epochs {epochs}")
     flags = [base + (f" {x}" if x else "") for x in runs]
+    versions = sorted({(re.findall(r"--version (\S+)", f) or [f"{family}_final"])[-1] for f in flags})
     cells = [
         ("markdown", f"# ANN backend — attention between hidden neurons, family {family}\n\n"
                      f"**Version label:** `{label}`\n\n"
-                     f"Data: `{OWNER}/{DATASET}` (A_final / B_final fingerprints, vox2 train, vox1 eval).\n"
+                     f"Data: `{DATA_OWNER}/{DATASET}` (fingerprints {', '.join(versions)}; vox2 train, vox1 eval).\n"
                      f"Code: `ann_backend.py` in "
                      f"`fingerprint_lab/lab_02/` (written out below).\n\n"
                      f"```\n{doc}\n```\n"),
@@ -57,14 +61,16 @@ def build(family, smoke, epochs, extra="", runs=None):
                  "print(subprocess.run(['free', '-g'], capture_output=True, text=True, timeout=60).stdout)\n"),
         ("code", f"FAMILY = \"{family}\"\n"
                  f"FLAGS  = {flags!r}\n"
+                 f"VERSIONS = {versions!r}               # fp_<version>__*.npz the runs read\n"
                  f"STOP_AT = T_START + {STOP_H} * 3600     # no epoch starts if it would end after this\n\n"
                  "def find(rel):\n"
-                 f"    for base in (\"/kaggle/input/datasets/{OWNER}\", \"/kaggle/input\"):\n"
+                 f"    for base in (\"/kaggle/input/datasets/{DATA_OWNER}\", \"/kaggle/input\"):\n"
                  "        if os.path.isdir(f\"{base}/{rel}\"):\n"
                  "            return f\"{base}/{rel}\"\n"
                  "    raise FileNotFoundError((rel, os.listdir(\"/kaggle/input\")))\n"
                  f"DATA = find(\"{DATASET}\")\n"
-                 "print(DATA, len([f for f in os.listdir(DATA) if f.startswith(f'fp_{FAMILY}_')]), 'files for', FAMILY)\n"),
+                 "for v in VERSIONS:\n"
+                 "    print(DATA, len([f for f in os.listdir(DATA) if f.startswith(f'fp_{v}__')]), 'files for', v)\n"),
         ("code", "%%writefile ann_backend.py\n" + src),
         *[("code", f"FL = FLAGS[{i}]\n"
                    "!python -u ann_backend.py $FL --data {DATA} --out /kaggle/working --stop-at {STOP_AT}\n")
@@ -83,12 +89,12 @@ def build(family, smoke, epochs, extra="", runs=None):
               metadata=dict(kernelspec=dict(display_name="Python 3", language="python", name="python3"),
                             language_info=dict(name="python")),
               nbformat=4, nbformat_minor=5)
-    kd = os.path.join(HERE, "kernels", f"{OWNER}__{SLUG}")
+    kd = os.path.join(HERE, "kernels", f"{owner}__{SLUG}")
     os.makedirs(kd, exist_ok=True)
     json.dump(nb, open(os.path.join(kd, f"{SLUG}.ipynb"), "w"), indent=1)
-    json.dump(dict(id=f"{OWNER}/{SLUG}", title=TITLE, code_file=f"{SLUG}.ipynb", language="python",
+    json.dump(dict(id=f"{owner}/{SLUG}", title=TITLE, code_file=f"{SLUG}.ipynb", language="python",
                    kernel_type="notebook", is_private=False, enable_gpu=True, enable_tpu=False,
-                   enable_internet=True, keywords=["gpu"], dataset_sources=[f"{OWNER}/{DATASET}"],
+                   enable_internet=True, keywords=["gpu"], dataset_sources=[f"{DATA_OWNER}/{DATASET}"],
                    kernel_sources=[], competition_sources=[], model_sources=[],
                    machine_shape="NvidiaTeslaT4"),
               open(os.path.join(kd, "kernel-metadata.json"), "w"), indent=2)
@@ -101,9 +107,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--family", choices=("A", "B"), required=True)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--owner", default=OWNER, help="account that owns the notebook (token in ~/.kaggle/accounts)")
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--extra", default="", help="more ann_backend.py flags, e.g. '--batch 512'")
     ap.add_argument("--runs", nargs="+", help="several runs in one session: one flag string each ('' = default)")
     a = ap.parse_args()
     assert not (a.runs and a.extra), "--runs or --extra, not both"
-    build(a.family, a.smoke, a.epochs, a.extra, a.runs)
+    build(a.family, a.smoke, a.epochs, a.extra, a.runs, a.owner)
