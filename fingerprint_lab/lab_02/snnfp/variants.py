@@ -132,3 +132,10 @@ _L2 = [dict(name="l2x4", net=dict(n_bands=10, hpb=4, R=3), rate_match=20.0),
 VERSIONS["B2_hz20"] = dict(VERSIONS["B_hz20_in20"], l2=_L2)
 # control: one layer reaching about as many input bands as L2 (radius 8 -> 15 bands), no depth
 VERSIONS["B_hz20_in20_r8"] = dict(_over(VERSIONS["B_final"], rate_match=20.0, R=8), in_hz=20.0)
+
+# ── lab_02 experiment 3: delay taps on L1 (B_hz20_in20 otherwise unchanged) ──
+# Every input->hidden pair gets one synapse per tap; tap k arrives d_k ms after the input spike.
+# The zca20 input is framed at 25 ms / 10 ms, so the taps span the frame scale, not pitch periods.
+# Input and hidden rates recalibrated to 20 / 20 Hz (the taps share one weight budget per neuron).
+VERSIONS["B_dly4_hz20"] = dict(_over(VERSIONS["B_final"], rate_match=20.0, delays=(0, 20, 40, 80)),
+                               in_hz=20.0)

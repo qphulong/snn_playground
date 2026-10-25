@@ -123,3 +123,32 @@ Histories + logs in `results/ann_B2/`. Single seed each.
 - The shuffle permutes L1 and L2 weights together, so this measures the weights jointly. An
   L2-only shuffle was not run; with L1+L2 = L1 to 0.0005, it would not change the conclusion.
 - Conclusion: the screen's negative result holds at full scale. Next step is the user's call.
+
+## 2026-10-25 — Experiment 3 prepared: delay taps on L1 (nothing run yet)
+
+Idea: every input -> L1 pair gets D synapses ("taps"); tap k delivers the spike d_k ms later and has
+its own weight. STDP rule, time constants and the per-neuron weight cap unchanged (the cap is
+shared by the taps, so they compete). The weight image becomes (D * 4, 11, 40): which lag of each
+band mattered, not only how much. zca20 is framed at 25 ms / 10 ms, so the taps are 0/20/40/80 ms
+(formant movement, onsets), not pitch periods. Biology: conduction delays and multiple contacts
+exist but differ by ~1-20 ms; tens of ms usually come from slow synapses (NMDA) or chains. A
+fast/slow-synapse version was considered and deferred: with pair/triplet STDP both taps share the
+same spike times and would learn the same weight unless the rule changes too (two changes at once).
+
+- Kernel (`snnfp/network.py`): `delays` parameter; tap k of input i = virtual pre neuron k*n_in + i,
+  fed from a ring buffer of the last max(d)+1 steps (Brian2 on_pre delay semantics: the whole on_pre
+  pathway runs at arrival). `test_delays.py`: delays=(0,) is bit-identical to the committed network
+  (reset, continuous, stacked raster); one tap at 1/7/40 ms == the raster shifted by that much; 4 taps
+  give (16, 11, 40) weights that differ between taps.
+- Cost (local, uncalibrated): 0.21-0.25 s/clip vs 0.13 s (about 1.7x).
+- Version `B_dly4_hz20` = B_hz20_in20 + delays (0, 20, 40, 80), in/hidden recalibrated to 20/20 Hz.
+- `evaluate.py`: controls `tapsum.weights`, `tapsum.full` (taps summed back to one weight per pair:
+  keeps strength, loses lag) and tap-sum convergence.
+- `step0_lags.py` (step 0, local, no STDP): input spikes at 10 ms bins (checked identical to the
+  screen's), lagged correlations C_d between inputs <= 5 bands apart. Pass rule fixed before the run:
+  mlp EER(rates + C0 + C20/40/80) <= EER(rates + C0) - 0.01.
+- `pyramid_design.html`: experiment 2 result, and an experiment 3 section (timing diagram, the JS
+  model with taps, per-tap weight images, weight share per tap, plan).
+
+Screen decision rule (agreed 2026-10-25): tapped weights beat no-tap weights 0.234 by >= 0.01
+mlp AND beat their own tap sum by >= 0.01. Open: full-scale data size (~4x) if it passes.

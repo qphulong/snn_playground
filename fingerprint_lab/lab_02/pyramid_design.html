@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tonotopic Pyramid</title>
+<title>Pyramid and Delay Taps</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,12 +120,28 @@ ol.qs b { font-weight: 600; }
   border: 1px solid var(--learn); border-radius: 3px; padding: 2px 4px; margin-left: 6px; vertical-align: 2px; }
 .tag.prop { color: var(--frozen); border-color: var(--frozen); }
 footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
+.tag.done { color: var(--muted); border-color: var(--muted); }
+.tag.ready { color: var(--on); border-color: var(--on); }
+.sechead { display: grid; gap: 4px; padding-top: 18px; border-top: 1px solid var(--line); }
+.sechead h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.1; }
+.result { margin: 0; padding: 8px 10px; border-left: 3px solid var(--frozen); background: var(--bg); font-size: 14px; }
+.panel { position: relative; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font: 12px/1.4 var(--font-mono);
+  padding: 5px 8px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, -110%); display: none; z-index: 2; }
+svg.timing { width: 100%; height: auto; display: block; font: 11px var(--font-mono); }
+svg.timing .grid { stroke: var(--line); }
+svg.timing .lab { fill: var(--muted); }
+svg.timing .row { fill: var(--ink); font-weight: 500; }
+svg.timing .spk { stroke-width: 3; stroke-linecap: round; }
+svg.timing .win { fill: var(--learn); opacity: .14; }
+svg.timing .gap { stroke: var(--muted); stroke-width: 1; }
+td.l { text-align: left; white-space: normal; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">lab_02 · experiment 2 draft · input → L1 → L2</div>
+    <div class="eyebrow">lab_02 · experiment 2 (closed) · input → L1 → L2</div>
     <h1>Tonotopic Pyramid</h1>
     <p class="lede">Today's network (input + L1 = B_hz20_in20) with a second STDP layer on top. L1 is trained on the
       clip for 8 passes, frozen, and its spikes are recorded once. L2 is then trained for 8 passes on that recording.
@@ -224,6 +240,9 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
 
     <section class="card" aria-label="Decisions">
       <h2>Decisions for experiment 2</h2>
+      <p class="result"><b>Result (2026-10-25): negative.</b> At full scale L1 + L2 equals L1 alone (EER 0.1634 with
+        10 × 4, 0.1635 with 10 × 2, vs 0.1630), and the real-vs-shuffled weight gap is unchanged (0.0187 / 0.0183 vs
+        0.0185). L2's weights come out nearly the same for every clip.</p>
       <ol class="qs">
         <li><b>L2 size.</b> 10 × 4 = 40 neurons (same as L1, fair on fingerprint size) or 10 × 2 = 20 (a true pyramid).<span class="tag">open</span></li>
         <li><b>L2 radius.</b> ±3 L1 bands: each L2 neuron then hears about 14 of the 20 input bands.<span class="tag">open</span></li>
@@ -236,13 +255,137 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
     </section>
   </div>
 
+  <header class="sechead">
+    <div class="eyebrow">lab_02 · experiment 3 · proposed · delay taps on L1</div>
+    <h2>Delay Taps: weights over frequency and time</h2>
+    <p class="lede">Today every input neuron reaches an L1 neuron through one synapse, so a weight says how much a
+      neuron listens to a band, not when. With delay taps each input → L1 pair gets several synapses. Tap k delivers
+      the spike d<sub>k</sub> ms later and has its own weight; the STDP rule and its time constants are unchanged.
+      STDP judges every tap by when its spike arrives, so the taps that arrive just before the neuron fires grow. The
+      weight image then records which lag of each band mattered. The input is framed every 10 ms, so the taps span
+      20 to 80 ms (formant movement, onsets), not pitch periods.</p>
+  </header>
+
+  <div class="cols wide-left">
+    <section class="card" aria-label="How one tap learns">
+      <h2>How one tap learns</h2>
+      <svg class="timing" viewBox="0 0 600 214" role="img" aria-label="Timeline: input A fires at 100 ms; tap 1 arrives at 100 ms, tap 2 at 140 ms; L1 neuron B fires at 145 ms. Tap 2 arrived 5 ms before B and is strengthened a lot; tap 1 arrived 45 ms before and changes little.">
+        <rect class="win" x="334.4" y="16" width="117.6" height="166"/>
+        <text class="lab" x="393" y="30" text-anchor="middle">20 ms before B</text>
+        <g class="grid">
+          <line x1="110" y1="182" x2="580" y2="182"/>
+          <line x1="128.75" y1="182" x2="128.75" y2="187"/><line x1="187.5" y1="182" x2="187.5" y2="187"/>
+          <line x1="305" y1="182" x2="305" y2="187"/><line x1="422.5" y1="182" x2="422.5" y2="187"/>
+          <line x1="540" y1="182" x2="540" y2="187"/>
+        </g>
+        <g class="lab" text-anchor="middle">
+          <text x="128.75" y="200">90</text><text x="187.5" y="200">100</text><text x="305" y="200">120</text>
+          <text x="422.5" y="200">140</text><text x="540" y="200">160 ms</text>
+        </g>
+        <g class="row">
+          <text x="6" y="56">input A</text><text x="6" y="96">tap 1 · 0 ms</text>
+          <text x="6" y="136">tap 2 · 40 ms</text><text x="6" y="176">L1 neuron B</text>
+        </g>
+        <path d="M187.5 62 L187.5 132 L416 132" fill="none" stroke="var(--muted)" stroke-dasharray="3 3"/>
+        <text class="lab" x="305" y="126" text-anchor="middle">delivered 40 ms later</text>
+        <line class="spk" x1="187.5" y1="42" x2="187.5" y2="62" style="stroke:var(--on)"/>
+        <line class="spk" x1="187.5" y1="82" x2="187.5" y2="102" style="stroke:var(--frozen)"/>
+        <line class="spk" x1="422.5" y1="122" x2="422.5" y2="142" style="stroke:var(--frozen)"/>
+        <line class="spk" x1="452" y1="162" x2="452" y2="182" style="stroke:var(--spike)"/>
+        <line class="gap" x1="190" y1="112" x2="452" y2="112"/>
+        <text class="lab" x="320" y="108" text-anchor="middle">45 ms before B → small change</text>
+        <line class="gap" x1="425" y1="152" x2="452" y2="152"/>
+        <text class="lab" x="418" y="157" text-anchor="end">5 ms before B → strong growth</text>
+      </svg>
+      <p class="note">If B keeps firing about 40 ms after A, tap 2 grows and tap 1 shrinks: the pair has learned "B
+        answers A from 40 ms ago". Tap 1 still gets a little growth from the slow triplet trace (100 ms).</p>
+    </section>
+
+    <section class="card" aria-label="What changes">
+      <h2>What changes</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th></th><th>Today (B_hz20_in20)</th><th>4 taps (B_dly4_hz20)</th></tr></thead>
+          <tbody>
+            <tr><td>Synapses per input → L1 pair</td><td class="mono">1</td><td class="mono">4 · 0, 20, 40, 80 ms</td></tr>
+            <tr><td>Excitatory synapses</td><td class="mono">1,520</td><td class="mono">6,080</td></tr>
+            <tr><td>Weight image</td><td class="mono">(4, 11, 40) = 1,760</td><td class="mono">(16, 11, 40) = 7,040</td></tr>
+            <tr><td>STDP rule, time constants</td><td class="mono">triplet</td><td class="mono">same</td></tr>
+            <tr><td>Weight budget per neuron</td><td class="mono">1 cap</td><td class="mono">1 cap, shared by the taps</td></tr>
+            <tr><td>Rates</td><td class="mono">20 Hz in / 20 Hz L1</td><td class="mono">recalibrated to the same</td></tr>
+            <tr><td>Cost per clip (local, measured)</td><td class="mono">0.13 s</td><td class="mono">0.21–0.25 s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">One shared cap makes the taps compete: a lag can only gain weight by taking it from the others. The
+        kernel treats tap k of input i as a virtual input neuron fed from a short buffer of past spikes, so the code
+        path without taps is unchanged (checked bit for bit in <code>test_delays.py</code>).</p>
+    </section>
+  </div>
+
+  <section class="controls" aria-label="Delay tap controls">
+    <div class="field">
+      <label for="dtaps">Taps</label>
+      <select id="dtaps">
+        <option value="p4">4 taps · 0, 20, 40, 80 ms (proposed)</option>
+        <option value="p4s">4 taps · 0, 10, 20, 40 ms</option>
+        <option value="p2">2 taps · 0, 40 ms</option>
+      </select>
+    </div>
+    <button id="drun" class="primary" type="button" disabled>Train with taps</button>
+    <div class="status" id="dstatus" aria-live="polite">Waiting for the page's calibration.</div>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-label="Weight per tap">
+      <h2>Weight images per tap</h2>
+      <canvas id="dfp" aria-label="Weight image of each tap, the taps summed, and L1 without taps"></canvas>
+      <div class="info" id="dinfo">Click a cell to see that input → L1 pair's weight on every tap.</div>
+      <p class="note">Same clip as the animation above, trained 8 passes with the taps, readout = mean over passes 5 to 8.
+        The tap images share one colour scale. "Taps summed" (what the <code>tapsum</code> reader control sees) and
+        "no taps" each use their own scale. Rows: input type (sust / onset × ON / OFF) × band offset −5 to +5;
+        columns: the 40 L1 neurons, low to high frequency.</p>
+    </section>
+    <section class="panel" aria-label="Share of weight per tap">
+      <h2>Share of each pair's weight per tap</h2>
+      <canvas id="dshare" aria-label="Bar chart: mean share of each pair's weight on each tap, per input type"></canvas>
+      <div class="legend" id="dlegend"></div>
+      <div class="tip" id="dtip"></div>
+      <div class="passes" id="drates"></div>
+      <p class="note">For every input → L1 pair with any weight: the fraction of its total on each tap, averaged per
+        input type. All taps start equal, so bars at the dashed line (1 / number of taps) mean the taps learned
+        nothing different; bars apart from it mean STDP picked lags.</p>
+    </section>
+  </div>
+
+  <section class="card" aria-label="Plan for experiment 3">
+    <h2>Plan for experiment 3</h2>
+    <ol class="qs">
+      <li><b>Step 0 · input-only check</b> (<code>step0_lags.py</code>, local, no STDP). Do the input's 20–80 ms lags carry
+        identity beyond its rates and zero-lag co-activation? Pass: MLP EER (rates + lag 0 + lags) at least 0.01 below
+        (rates + lag 0). If not, the taps have little to learn from and we stop here.<span class="tag ready">ready · needs your OK</span></li>
+      <li><b>Kernel.</b> Taps as virtual input neurons plus a ring buffer. Tests: no taps = today bit for bit (reset,
+        continuous, stacked raster); one tap at d ms = the input shifted by d ms.<span class="tag done">done</span></li>
+      <li><b>Version <code>B_dly4_hz20</code>.</b> B_hz20_in20 + taps at 0, 20, 40, 80 ms, input and L1 recalibrated to
+        20 Hz, one shared budget per neuron.<span class="tag prop">proposed</span></li>
+      <li><b>Screen</b> (Kaggle CPU, about 1 h). The usual controls (full, rates, input, weights) plus the taps summed
+        back into one weight per pair (<code>tapsum.weights</code>, <code>tapsum.full</code>). Baseline = the existing
+        B_hz20_in20 screen (identical code path): MLP weights 0.234.<span class="tag prop">proposed</span></li>
+      <li><b>Decision rule.</b> Go to full scale if the tapped weights beat the no-tap weights (0.234) by at least 0.01
+        and beat their own tap sum by at least 0.01, so it is the lag, not just a different L1, that helps.<span class="tag prop">agreed</span></li>
+      <li><b>Full-scale cost if it passes.</b> About 1.7× the extraction time, 4× the weight data (about 30 GB), and the
+        backend's RAM near Kaggle's 31 GB, so it may need 3 taps or a smaller weight format.<span class="tag">open</span></li>
+    </ol>
+  </section>
+
   <footer>
     <p>The neuron and synapse equations, constants, schedule (8 passes, state reset each pass, weights kept, weights
       averaged over passes 5 to 8, budget enforced every 100 ms) and calibration procedure (geometric bisection of the
       input gain, then of each layer's excitatory scale) are ported from <code>snnfp/network.py</code> and
       <code>snnfp/extract.py</code>. The toy parts: the sound is a synthetic 2 s "voice" instead of a VoxCeleb clip,
       per-band z-scores stand in for the ZCA whitening, and calibration uses 2 clips instead of 8. Numbers on this page
-      show behaviour, not results.</p>
+      show behaviour, not results. The toy voice holds its formants steady within a syllable, so most lag structure
+      it offers comes from onsets and offsets; real speech also has formant glides.</p>
   </footer>
 </div>
 
@@ -366,8 +509,9 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
     return { ptr, ids };
   }
 
-  // network.build_geometry generalised to a source layer with a different band count
-  function makeHidden(src, nb, per, R, scale) {
+  // network.build_geometry generalised to a source layer with a different band count, and to delay
+  // taps: tap k of source neuron i is the virtual pre neuron k * src.n + i (synapses tap-major)
+  function makeHidden(src, nb, per, R, scale, delays = [0]) {
     const n = nb * per, pre = [], post = [], topo = [];
     let Wd = 0;
     for (let t = 0; t < nb; t++) {
@@ -381,14 +525,19 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
       }
       Wd = Math.max(Wd, c);
     }
+    const D = delays.length, K1 = pre.length;
+    for (let k = 1; k < D; k++) for (let e = 0; e < K1; e++) { pre.push(pre[e] + k * src.n); post.push(post[e]); topo.push(topo[e]); }
     const K = pre.length, cap = P.norm_exc * scale;
     const L = { src, nb, per, n, R, Wd, scale, cap_e: cap, cap_i: P.norm_inh,
+      D, delays: Int32Array.from(delays), npre: src.n * D, tapped: !(D === 1 && delays[0] === 0),
+      Lb: Math.max(...delays) + 1, vspk: new Int32Array(src.n * D),
       epre: Int32Array.from(pre), epost: Int32Array.from(post), topo: Float64Array.from(topo), w: new Float64Array(K) };
+    L.buf = new Array(L.Lb).fill(null);
     const col = new Float64Array(n);
     for (let e = 0; e < K; e++) col[L.epost[e]] += P.wmax * L.topo[e];
     for (let e = 0; e < K; e++) L.w[e] = P.wmax * L.topo[e] * (col[L.epost[e]] > 0 ? cap / col[L.epost[e]] : 1);
     L.w0 = L.w.slice();
-    const o = csr(L.epre, src.n), i = csr(L.epost, n);
+    const o = csr(L.epre, L.npre), i = csr(L.epost, n);
     L.outPtr = o.ptr; L.outIds = o.ids; L.incPtr = i.ptr; L.incIds = i.ids;
     // lateral inhibition between neurons whose windows overlap, Jaccard-scaled (overlap / union)
     const ipre = [], ipost = [], jac = [], winit = [], R42 = mulberry32(42);
@@ -404,7 +553,7 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
     const ho = csr(L.ipre, n), hi = csr(L.ipost, n);
     L.hoPtr = ho.ptr; L.hoIds = ho.ids; L.hiPtr = hi.ptr; L.hiIds = hi.ids;
     L.v = new Float64Array(n); L.vth = new Float64Array(n); L.tr = new Float64Array(n);
-    L.X = new Float64Array(src.n); L.R2 = new Float64Array(src.n);
+    L.X = new Float64Array(L.npre); L.R2 = new Float64Array(L.npre);
     L.Y = new Float64Array(n); L.O2 = new Float64Array(n); L.Xh = new Float64Array(n); L.Yh = new Float64Array(n);
     L.spk = new Int32Array(n); L.ns = 0;
     L.snap = new Float64Array(K); L.snapN = 0;
@@ -414,6 +563,7 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
   function freshHidden(L) {
     L.v.fill(0); L.vth.fill(P.vth_rest); L.tr.fill(0);
     L.X.fill(0); L.R2.fill(0); L.Y.fill(0); L.O2.fill(0); L.Xh.fill(0); L.Yh.fill(0); L.ns = 0;
+    L.buf.fill(null);                       // reset mode: the delay buffer starts empty every pass
   }
   function resetWeights(L) { L.w.set(L.w0); L.wi.set(L.wi0); L.snap.fill(0); L.snapN = 0; }
 
@@ -430,7 +580,7 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
   }
   function hiddenStep(L, pre, npre, g, plastic, snapOn) {
     const { n, v, vth, tr, X, R2, Y, O2, Xh, Yh, w, topo, epre, epost, wi, jac, ipre, ipost, spk } = L;
-    for (let i = 0; i < L.src.n; i++) { X[i] *= dX; R2[i] *= dR2; }
+    for (let i = 0; i < L.npre; i++) { X[i] *= dX; R2[i] *= dR2; }
     for (let j = 0; j < n; j++) { Y[j] *= dY; O2[j] *= dO2; Xh[j] *= dX; Yh[j] *= dY; }
     for (let j = 0; j < n; j++) {
       v[j] += -v[j] / P.tau_h + NSD * randn();
@@ -439,9 +589,19 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
     }
     let nh = 0;
     for (let j = 0; j < n; j++) if (v[j] > vth[j]) spk[nh++] = j;
+    // delay taps: this step's source spikes into the ring buffer; tap k delivers those of step g - d_k
+    let vp = pre, nv = npre;
+    if (L.tapped) {
+      const Lb = L.Lb; L.buf[g % Lb] = Array.from(pre.slice(0, npre)); nv = 0;
+      for (let k = 0; k < L.D; k++) {
+        const a = L.buf[((g - L.delays[k]) % Lb + Lb) % Lb];
+        if (a) for (let q = 0; q < a.length; q++) L.vspk[nv++] = k * L.src.n + a[q];
+      }
+      vp = L.vspk;
+    }
     // on_pre, excitatory
-    for (let q = 0; q < npre; q++) {
-      const i = pre[q];
+    for (let q = 0; q < nv; q++) {
+      const i = vp[q];
       for (let p = L.outPtr[i]; p < L.outPtr[i + 1]; p++) {
         const s = L.outIds[p], j = epost[s];
         v[j] += w[s] * (1 - tr[j]);
@@ -544,9 +704,9 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
   }
   const tick = () => new Promise(r => setTimeout(r, 0));
   // network.calibrate_exc_scale: geometric bisection, then log-linear interpolation
-  async function bisectScale(rate, label) {
+  async function bisectScale(rate, label, out = setStatus) {
     let lo = 0.25, hi = 32, k = 0;
-    const say = () => setStatus(`<b>Calibrating ${label}</b> to ${TARGET} Hz on two other clips · step ${++k} of 10`);
+    const say = () => out(`<b>Calibrating ${label}</b> to ${TARGET} Hz on two other clips · step ${++k} of 10`);
     say(); let rlo = rate(lo); await tick();
     say(); let rhi = rate(hi); await tick();
     if (!(rlo < TARGET && TARGET < rhi)) return TARGET <= rlo ? lo : hi;
@@ -575,7 +735,7 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
       let r = 0; for (const I of Is) r += trainL1(makeHidden(IN, 20, 2, 5, sc), I); return r / Is.length;
     }, "L1's drive");
     const recs = Is.map(I => { const L1 = makeHidden(IN, 20, 2, 5, s1); trainL1(L1, I); return recordL1(L1, I); });
-    cal = { k, inHz: rk(k), s1, recs };
+    cal = { k, inHz: rk(k), s1, recs, Is };
     await calibrateL2();
   }
   async function calibrateL2() {
@@ -690,17 +850,17 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
     for (let s = 0; s < out.length; s++) out[s] = L.snapN ? L.snap[s] / L.snapN : L.w[s];
     return out;
   }
-  // extract.Extractor.fingerprint: image[type or slot, offset, neuron]; 0 where pre or post was silent
+  // extract.Extractor.fingerprint: image[tap, type or slot, offset, neuron]; 0 where pre or post was silent
   function weightImage(L, w, cntPre, cntPost) {
-    const rows = L.src.per * L.Wd, img = new Float32Array(rows * L.n);
+    const rows = L.D * L.src.per * L.Wd, img = new Float32Array(rows * L.n);
     for (let s = 0; s < w.length; s++) {
-      const i = L.epre[s], j = L.epost[s];
+      const iv = L.epre[s], j = L.epost[s], k = Math.floor(iv / L.src.n), i = iv % L.src.n;
       const sb = Math.floor(i / L.src.per), a = i % L.src.per, tb = Math.floor(j / L.per);
       const o = Math.round((sb + .5) - (tb + .5) * L.src.nb / L.nb + (L.Wd - 1) / 2);
       if (o < 0 || o >= L.Wd) continue;
-      img[(a * L.Wd + o) * L.n + j] = (cntPre[i] === 0 || cntPost[j] === 0) ? 0 : w[s];
+      img[((k * L.src.per + a) * L.Wd + o) * L.n + j] = (cntPre[i] === 0 || cntPost[j] === 0) ? 0 : w[s];
     }
-    return { rows, cols: L.n, groups: L.src.per, Wd: L.Wd, img };
+    return { rows, cols: L.n, groups: L.D * L.src.per, per: L.src.per, taps: L.D, Wd: L.Wd, img };
   }
 
   // ── geometry derived for display: which input bands each neuron can reach ──
@@ -998,6 +1158,190 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
   }
   function setBusy(b) { for (const id of ["preset", "newclip", "reset"]) $(id).disabled = b; }
 
+
+  // ── experiment 3: L1 with delay taps, trained on the same clip ──
+  const TAP_SETS = { p4: [0, 20, 40, 80], p4s: [0, 10, 20, 40], p2: [0, 40] };
+  const SHORT = ["sust ON", "onset ON", "sust OFF", "onset OFF"];
+  const dly = { fp: null, sum: null, base: null, delays: null, rates: [], baseRates: [], scale: null, seed: null, sel: null };
+  const dsay = html => { $("dstatus").innerHTML = html; };
+  async function trainTracked(L, I, say) {       // 8 passes; per-pass rates and the final pass's counts
+    const In = makeInput(), rates = [], cIn = new Int32Array(N_IN), cH = new Int32Array(L.n);
+    for (let e = 0; e < P.passes; e++) {
+      freshInput(In); freshHidden(L); cIn.fill(0); cH.fill(0);
+      for (let t = 0; t < T_MS; t++) {
+        inputStep(In, I, t, t); hiddenStep(L, In.spk, In.ns, t, true, e >= P.snap_from);
+        for (let q = 0; q < In.ns; q++) cIn[In.spk[q]]++;
+        for (let q = 0; q < L.ns; q++) cH[L.spk[q]]++;
+        inputReset(In, t);
+      }
+      let c = 0; for (const v of cH) c += v;
+      rates.push(c / (L.n * T_MS) * 1000);
+      say(e); await tick();
+    }
+    return { rates, cIn, cH };
+  }
+  function tapSum(F) {
+    const n1 = F.per * F.Wd * F.cols, img = new Float32Array(n1);
+    for (let k = 0; k < F.taps; k++) for (let x = 0; x < n1; x++) img[x] += F.img[k * n1 + x];
+    return { ...F, taps: 1, groups: F.per, rows: F.per * F.Wd, img };
+  }
+  async function runDelays() {
+    if (!cal) return;
+    const delays = TAP_SETS[$("dtaps").value];
+    $("drun").disabled = true; $("dtaps").disabled = true;
+    try {
+      const scale = await bisectScale(sc => {
+        let r = 0; for (const I of cal.Is) r += trainL1(makeHidden(IN, 20, 2, 5, sc, delays), I); return r / cal.Is.length;
+      }, "the tapped L1's drive", dsay);
+      const seed = clipSeed, I = makeCurrent(makeFeatures(seed), cal.k, seed * 31 + 5);
+      const L = makeHidden(IN, 20, 2, 5, scale, delays), B = makeHidden(IN, 20, 2, 5, cal.s1);
+      const r = await trainTracked(L, I, e => dsay(`<b>Training L1 with taps</b> on clip ${seed} · pass ${e + 1} of ${P.passes}`));
+      const rb = await trainTracked(B, I, e => dsay(`<b>Training L1 without taps</b> on the same clip · pass ${e + 1} of ${P.passes}`));
+      Object.assign(dly, { delays, scale, seed, rates: r.rates, baseRates: rb.rates, sel: null,
+        fp: weightImage(L, snapMean(L), r.cIn, r.cH), base: weightImage(B, snapMean(B), rb.cIn, rb.cH) });
+      dly.sum = tapSum(dly.fp);
+      const f1 = a => a[a.length - 1].toFixed(1);
+      dsay(`<b>Done</b> · clip ${seed} · drive scale ${scale.toFixed(3)} with taps, ${cal.s1.toFixed(3)} without · last pass ` +
+           `${f1(r.rates)} Hz with taps, ${f1(rb.rates)} Hz without.`);
+      drawDelay(); describeDelay();
+    } finally { $("drun").disabled = false; $("dtaps").disabled = false; }
+  }
+
+  // weight images: one panel per tap (shared scale), then the taps summed and L1 without taps
+  const dfp = $("dfp"), dsh = $("dshare");
+  let dPanels = [], dBars = [];
+  function drawDelayImages() {
+    const w = Math.max(260, dfp.parentElement.clientWidth - 16);
+    dPanels = [];
+    if (!dly.fp) {
+      const x = sizeCanvas(dfp, w, 56);
+      x.font = "12px " + MONO; x.fillStyle = C.muted; x.textBaseline = "middle"; x.textAlign = "left";
+      x.fillText(cal ? "Press “Train with taps”." : "Appears after the page's calibration.", 8, 28);
+      return;
+    }
+    const F = dly.fp, n1 = F.per * F.Wd * F.cols, items = [];
+    for (let k = 0; k < F.taps; k++) items.push({ title: `tap ${k + 1} · ${dly.delays[k]} ms`, img: F.img.subarray(k * n1, (k + 1) * n1), shared: true, col: C.frozen });
+    items.push({ title: "taps summed", img: dly.sum.img, col: C.learn });
+    items.push({ title: "no taps (today's L1)", img: dly.base.img, col: C.ink });
+    const ncol = w >= 760 ? 3 : w >= 470 ? 2 : 1, gx = 14, LBL = 62, cell = 3, gap = 3, TT = 18;
+    const pw = (w - gx * (ncol - 1)) / ncol, ph = TT + F.per * F.Wd * cell + (F.per - 1) * gap + 12;
+    const x = sizeCanvas(dfp, w, Math.ceil(items.length / ncol) * ph);
+    let mxTap = 0; for (const it of items) if (it.shared) for (const v of it.img) if (v > mxTap) mxTap = v;
+    items.forEach((it, q) => {
+      const x0 = (q % ncol) * (pw + gx), y0 = Math.floor(q / ncol) * ph, cw = (pw - LBL) / F.cols;
+      let mx = mxTap; if (!it.shared) { mx = 0; for (const v of it.img) if (v > mx) mx = v; }
+      x.font = "600 12px " + MONO; x.fillStyle = C.ink; x.textAlign = "left"; x.textBaseline = "middle";
+      x.fillText(it.title, x0, y0 + 8);
+      for (let g = 0; g < F.per; g++) {
+        const gy = y0 + TT + g * (F.Wd * cell + gap);
+        x.font = "10px " + MONO; x.fillStyle = C.muted; x.textAlign = "right";
+        x.fillText(SHORT[g], x0 + LBL - 5, gy + F.Wd * cell / 2);
+        x.fillStyle = it.col;
+        for (let o = 0; o < F.Wd; o++) for (let j = 0; j < F.cols; j++) {
+          const v = it.img[(g * F.Wd + o) * F.cols + j];
+          x.globalAlpha = 0.06 + 0.94 * (mx > 0 ? v / mx : 0);
+          x.fillRect(x0 + LBL + j * cw, gy + o * cell, Math.max(1, cw - 0.5), cell - 0.4);
+        }
+        x.globalAlpha = 1;
+      }
+      if (dly.sel) {
+        const { g, o, j } = dly.sel;
+        x.strokeStyle = C.sel; x.lineWidth = 1.5;
+        x.strokeRect(x0 + LBL + j * cw - 1, y0 + TT + g * (F.Wd * cell + gap) + o * cell - 1, cw + 1.5, cell + 1.6);
+      }
+      dPanels.push({ x0: x0 + LBL, y0: y0 + TT, w: pw - LBL, cw, cell, gap, F });
+    });
+  }
+  dfp.addEventListener("click", ev => {
+    const r = dfp.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    for (const p of dPanels) {
+      const F = p.F, gh = F.Wd * p.cell + p.gap;
+      if (mx < p.x0 || mx >= p.x0 + p.w || my < p.y0 || my >= p.y0 + F.per * gh) continue;
+      const g = Math.floor((my - p.y0) / gh), o = Math.floor((my - p.y0 - g * gh) / p.cell), j = Math.floor((mx - p.x0) / p.cw);
+      if (o < F.Wd && j < F.cols) { dly.sel = { g, o, j }; drawDelayImages(); describeDelay(); }
+      return;
+    }
+  });
+  function describeDelay() {
+    const el = $("dinfo");
+    if (!dly.fp || !dly.sel) { el.textContent = "Click a cell to see that input → L1 pair's weight on every tap."; return; }
+    const F = dly.fp, { g, o, j } = dly.sel, n1 = F.per * F.Wd * F.cols, idx = (g * F.Wd + o) * F.cols + j;
+    const ws = Array.from({ length: F.taps }, (_, k) => F.img[k * n1 + idx]), tot = ws.reduce((a, b) => a + b, 0);
+    const off = o - (F.Wd - 1) / 2, head = `${TYPE_NAMES[g]} input, band offset ${off > 0 ? "+" : ""}${off} → L1 neuron ${j + 1} (band ${Math.floor(j / 2) + 1})`;
+    if (tot <= 0) { el.textContent = `${head}: no weight (off the edge, at the kernel's edge d = R, or a neuron that stayed silent).`; return; }
+    el.textContent = `${head} · ` + ws.map((v, k) => `${dly.delays[k]} ms ${v.toFixed(4)} (${Math.round(100 * v / tot)}%)`).join(" · ") +
+      ` · sum ${tot.toFixed(4)} · without taps ${dly.base.img[idx].toFixed(4)}`;
+  }
+
+  // share of each pair's weight on each tap, per input type (mean over pairs that hold any weight)
+  function tapShares(F) {
+    const n1 = F.per * F.Wd * F.cols, out = [];
+    const all = new Float64Array(F.taps); let nAll = 0;
+    for (let g = 0; g < F.per; g++) {
+      const a = new Float64Array(F.taps); let n = 0;
+      for (let o = 0; o < F.Wd; o++) for (let j = 0; j < F.cols; j++) {
+        const idx = (g * F.Wd + o) * F.cols + j;
+        let tot = 0; for (let k = 0; k < F.taps; k++) tot += F.img[k * n1 + idx];
+        if (tot <= 0) continue;
+        n++; nAll++;
+        for (let k = 0; k < F.taps; k++) { const v = F.img[k * n1 + idx] / tot; a[k] += v; all[k] += v; }
+      }
+      out.push({ name: SHORT[g], v: Array.from(a, x => n ? x / n : 0), n });
+    }
+    out.push({ name: "all", v: Array.from(all, x => nAll ? x / nAll : 0), n: nAll });
+    return out;
+  }
+  const tapAlpha = (k, D) => D > 1 ? 0.3 + 0.7 * k / (D - 1) : 1;
+  function drawShares() {
+    const w = Math.max(260, dsh.parentElement.clientWidth - 16), h = 210, x = sizeCanvas(dsh, w, h);
+    dBars = [];
+    if (!dly.fp) { $("dlegend").innerHTML = ""; $("drates").textContent = ""; return; }
+    const D = dly.fp.taps, S = tapShares(dly.fp), L = 44, R = 8, T = 12, B = 26, pw = w - L - R, ph = h - T - B;
+    let top = 0; for (const s of S) for (const v of s.v) top = Math.max(top, v);
+    const ymax = Math.max(2 / D, Math.ceil(top * 10 + 0.5) / 10), Y = v => T + ph - v / ymax * ph;
+    x.font = "11px " + MONO; x.textBaseline = "middle"; x.textAlign = "right"; x.lineWidth = 1;
+    for (let v = 0; v <= ymax + 1e-9; v += 0.1) {
+      x.strokeStyle = C.line; x.globalAlpha = v === 0 ? 1 : 0.5;
+      x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(L + pw, Y(v)); x.stroke();
+      x.globalAlpha = 1; x.fillStyle = C.muted;
+      if (Math.round(v * 10) % 2 === 0) x.fillText(Math.round(v * 100) + "%", L - 6, Y(v));
+    }
+    x.setLineDash([5, 4]); x.strokeStyle = C.ink; x.globalAlpha = 0.7;
+    x.beginPath(); x.moveTo(L, Y(1 / D)); x.lineTo(L + pw, Y(1 / D)); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
+    const gw = pw / S.length, bw = Math.min(22, (gw - 14) / D);
+    S.forEach((s, gi) => {
+      const gx0 = L + gi * gw + (gw - D * bw) / 2;
+      s.v.forEach((v, k) => {
+        const bx = gx0 + k * bw, by = Y(v), bh = T + ph - by;
+        x.globalAlpha = tapAlpha(k, D); x.fillStyle = C.frozen;
+        x.beginPath();
+        if (x.roundRect) x.roundRect(bx + 1, by, bw - 2, bh, [3, 3, 0, 0]); else x.rect(bx + 1, by, bw - 2, bh);
+        x.fill();
+        dBars.push({ x0: bx, x1: bx + bw, y0: Math.min(by, T + ph - 12), y1: T + ph, s, k, v });
+      });
+      x.globalAlpha = 1; x.fillStyle = C.muted; x.textAlign = "center"; x.textBaseline = "top";
+      x.fillText(s.name, L + gi * gw + gw / 2, T + ph + 8);
+      x.textBaseline = "middle";
+    });
+    $("dlegend").innerHTML = dly.delays.map((d, k) =>
+      `<span><i class="sw" style="background:var(--frozen);opacity:${tapAlpha(k, D).toFixed(2)}"></i>tap ${k + 1} · ${d} ms</span>`).join("") +
+      `<span><i style="display:inline-block;width:18px;border-top:2px dashed var(--ink)"></i>equal share (1/${D})</span>`;
+    const f = a => a.map(v => v.toFixed(1)).join(" · ");
+    $("drates").textContent = `pass  with taps: ${f(dly.rates)}   without: ${f(dly.baseRates)}  (Hz)`;
+  }
+  dsh.addEventListener("mousemove", ev => {
+    const r = dsh.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top, tip = $("dtip");
+    const b = dBars.find(b => mx >= b.x0 && mx < b.x1 && my >= b.y0 - 6 && my <= b.y1);
+    if (!b) { tip.style.display = "none"; return; }
+    tip.textContent = `${b.s.name} · tap ${b.k + 1} (${dly.delays[b.k]} ms): ${(100 * b.v).toFixed(1)}% · ${b.s.n} pairs`;
+    tip.style.left = (dsh.offsetLeft + (b.x0 + b.x1) / 2) + "px"; tip.style.top = (dsh.offsetTop + b.y0) + "px";
+    tip.style.display = "block";
+  });
+  dsh.addEventListener("mouseleave", () => { $("dtip").style.display = "none"; });
+  function drawDelay() { drawDelayImages(); drawShares(); }
+  $("drun").addEventListener("click", runDelays);
+  new ResizeObserver(() => drawDelay()).observe(dfp.parentElement);
+
   // ── controls ──
   $("preset").addEventListener("change", async ev => {
     const p = L2_PRESETS[ev.target.value]; if (!p) return;
@@ -1012,12 +1356,12 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
   $("theme").addEventListener("change", ev => {
     const v = ev.target.value;
     if (v === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v;
-    readTheme(); drawRates(); drawFingerprints();
+    readTheme(); drawRates(); drawFingerprints(); drawDelay();
   });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readTheme(); drawRates(); drawFingerprints(); });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readTheme(); drawRates(); drawFingerprints(); drawDelay(); });
   new ResizeObserver(() => layout()).observe(cv.parentElement);
 
-  readTheme(); syncPlay(); renderStages();
+  readTheme(); syncPlay(); renderStages(); drawDelay();
   let frame = 0;
   function loop() {
     if (ready && playing && !waiting) {
@@ -1034,6 +1378,8 @@ footer p { font-size: 13px; color: var(--muted); margin: 0; max-width: 84ch; }
     await calibrateAll();
     setBusy(false);
     newRun();
+    $("drun").disabled = false; dsay("Ready: trains L1 with the chosen taps on the clip shown above (calibration takes a few seconds).");
+    drawDelay();
     if (!playing) for (let k = 0; k < 600; k++) step();
     loop();
   })();

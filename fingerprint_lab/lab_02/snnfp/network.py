@@ -44,6 +44,14 @@ Stacked layers (lab_02): a network whose input is a recorded spike raster instea
   run(raster=...)   : the raster's spikes replace the input LIF layer (same pathways after that)
   run(plastic=False): frozen weights (no STDP, no normalisation)
   run(record=True)  : also returns the hidden layer's spike raster (ptr, ids, T)
+
+Delay taps (lab_02 experiment 3): delays=(d0, d1, ...) ms gives every input->hidden pair one
+synapse per tap; tap k's spike arrives d_k ms after the input spike (Brian2 on_pre delay: the
+whole on_pre pathway, weight change and pre traces included, runs at arrival). Implemented as
+virtual pre neurons v = k * n_in + i, fed from a ring buffer of the last max(d)+1 steps of input
+spikes, so the traces still factor per (virtual) neuron. All taps share topo, wmax, the STDP
+constants and ONE column cap (the taps compete for the weight budget). delays=(0,) (default)
+is the network without taps, step for step.
 """
 import math
 from types import SimpleNamespace
@@ -60,7 +68,7 @@ from numba import njit
 DEFAULTS = dict(
     # -- geometry --
     n_bands=64, n_types=3, hpb=3, R=11, p_exc=3, wrap=True, type_split=False,
-    inhibition=True, src_bands=None,
+    inhibition=True, src_bands=None, delays=(0,),
     # -- schedule / readout --
     mode="reset", n_epochs=8, readout="snapmean", snap_from=4,
     # -- input layer --
@@ -87,6 +95,10 @@ def make_params(**over):
     assert P.src_bands == P.n_bands or not P.wrap, "wrap is defined for equal band counts only"
     P.n_in = P.src_bands * P.n_types
     P.n_hidden = P.n_bands * P.hpb
+    P.delays = tuple(int(d) for d in P.delays)
+    assert len(P.delays) >= 1 and min(P.delays) >= 0 and len(set(P.delays)) == len(P.delays), P.delays
+    P.n_taps = len(P.delays)
+    P.n_pre = P.n_in * P.n_taps             # virtual pre neurons (input neuron, tap)
     P.cap_exc = P.norm_limit_exc * P.exc_scale
     return P
 
@@ -126,13 +138,15 @@ def build_geometry(P):
     if P.type_split:
         mask &= in_type[:, None] == (h_slot[None, :] % NT)
     pre, post = np.where(mask)
-    g = SimpleNamespace(pre=pre.astype(np.int32), post=post.astype(np.int32),
-                        topo=topo[pre, post].astype(np.float64))
+    D = P.n_taps                                          # synapses tap-major: tap k = block k
+    g = SimpleNamespace(pre=np.concatenate([pre + k * N for k in range(D)]).astype(np.int32),
+                        post=np.tile(post, D).astype(np.int32),
+                        topo=np.tile(topo[pre, post], D).astype(np.float64))
 
     w0 = P.wmax * g.topo
     col = np.bincount(g.post, weights=w0, minlength=H)
     g.w_init = w0 * np.where(col > 0, P.cap_exc / np.maximum(col, 1e-300), 1.0)[g.post]
-    g.pre_ptr, g.pre_ids = _csr(g.pre, N)
+    g.pre_ptr, g.pre_ids = _csr(g.pre, N * D)
     g.post_ptr, g.post_ids = _csr(g.post, H)
 
     if P.inhibition:
@@ -153,8 +167,9 @@ def build_geometry(P):
     g.hpre_ptr, g.hpre_ids = _csr(g.hpre, H)
     g.hpost_ptr, g.hpost_ids = _csr(g.hpost, H)
 
-    # Fingerprint image gather: in_idx[t, o, j] = input neuron at band offset o of hidden j's
-    # band, type t; N (-> 0) where there is no synapse (off the edge, or type_split).
+    # Fingerprint image gather: in_idx[k * NT + t, o, j] = virtual pre neuron (tap k, type t) at
+    # band offset o of hidden j's band; N * D (-> 0) where there is no synapse (off the edge, or
+    # type_split). Without taps: (NT, win, H) as before.
     if SB == B:
         offs = np.arange(-R, R + 1)
         src_band = h_band[None, :] + offs[:, None]
@@ -164,11 +179,12 @@ def build_geometry(P):
     if P.wrap:
         src_band = src_band % B
     ok = (src_band >= 0) & (src_band < SB)
-    in_idx = np.stack([np.where(ok, src_band * NT + t, N) for t in range(NT)])
-    conn = np.zeros((N + 1, H), dtype=bool)
+    in_idx = np.stack([np.where(ok, k * N + src_band * NT + t, N * D)
+                       for k in range(D) for t in range(NT)])
+    conn = np.zeros((N * D + 1, H), dtype=bool)
     conn[g.pre, g.post] = True
     j_row = np.broadcast_to(np.arange(H), in_idx.shape)
-    g.in_idx = np.where(conn[in_idx, j_row], in_idx, N).astype(np.int64)
+    g.in_idx = np.where(conn[in_idx, j_row], in_idx, N * D).astype(np.int64)
     g.j_row = np.ascontiguousarray(j_row)
     g.win = g_win
     return g
@@ -179,7 +195,8 @@ def build_geometry(P):
 
 @njit(cache=True, nogil=True)
 def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast, out_ptr, out_ids,
-             v_in, a_in, last_in, v_h, vth, tr,
+             delays,
+             v_in, a_in, last_in, v_h, vth, tr, buf_ids, buf_n,
              X, R2, Y, O2, Xh, Yh, w, w_inh,
              pre_ptr, pre_ids, post_ptr, post_ids, syn_pre, syn_post, topo,
              hpre_ptr, hpre_ids, hpost_ptr, hpost_ids, ih_pre, ih_post, jac,
@@ -192,18 +209,24 @@ def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast,
     """Simulate T steps of input I (N, T); clock = g0 + t. Mutates every state array.
     If rec: per-neuron counts into cin/chid and frame counts into fin/fhid.
     use_rast: input spikes at step t are rast_ids[rast_ptr[t]:rast_ptr[t+1]] (the input LIF
-    layer is skipped). plastic=False: no weight change. rec_rast: hidden spikes -> out_ptr/out_ids."""
+    layer is skipped). plastic=False: no weight change. rec_rast: hidden spikes -> out_ptr/out_ids.
+    delays: tap delays (steps); the input spikes of step t - delays[k] act at step t as the
+    virtual pre neurons k * N + i (buf_ids / buf_n: ring buffer of the last len(buf_n) steps)."""
     N = v_in.shape[0]
+    NV = X.shape[0]
+    D = delays.shape[0]
+    L = buf_n.shape[0]
     H = v_h.shape[0]
     K = w.shape[0]
     M = w_inh.shape[0]
     spk_in = np.empty(N, dtype=np.int32)
+    spk_v = np.empty(NV, dtype=np.int32)
     spk_h = np.empty(H, dtype=np.int32)
     colsum = np.empty(H)
     for t in range(T):
         g = g0 + t
         # -- event-driven traces: exact decay to this step --
-        for i in range(N):
+        for i in range(NV):
             X[i] *= dX
             R2[i] *= dR2
         for j in range(H):
@@ -232,14 +255,25 @@ def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast,
                 if v_in[i] > vth_in and (g - last_in[i]) >= refrac:
                     spk_in[ns] = i
                     ns += 1
+        # -- delay taps: this step's input spikes into the ring buffer, then the arrivals --
+        sl = g % L
+        for q in range(ns):
+            buf_ids[sl, q] = spk_in[q]
+        buf_n[sl] = ns
+        nv = 0
+        for k in range(D):
+            sk = (g - delays[k]) % L
+            for q in range(buf_n[sk]):
+                spk_v[nv] = k * N + buf_ids[sk, q]
+                nv += 1
         nh = 0
         for j in range(H):
             if v_h[j] > vth[j]:
                 spk_h[nh] = j
                 nh += 1
         # -- on_pre pathways (excitatory, then inhibitory: they commute) --
-        for q in range(ns):
-            i = spk_in[q]
+        for q in range(nv):
+            i = spk_v[q]
             for p in range(pre_ptr[i], pre_ptr[i + 1]):
                 s = pre_ids[p]
                 j = syn_post[s]
@@ -378,10 +412,14 @@ class Network:
         fin = np.zeros((N, nb), np.int32); fhid = np.zeros((H, nb), np.int32)
         snap_sum = np.zeros_like(w); snap_n = np.zeros(1, np.int64)
 
+        NV, L = P.n_pre, max(P.delays) + 1
+        delays = np.array(P.delays, np.int64)
+
         def fresh():
             return (np.zeros(N), np.zeros(N), np.full(N, -10 ** 9, np.int64),
                     np.zeros(H), np.full(H, P.vth_rest), np.zeros(H),
-                    np.zeros(N), np.zeros(N), np.zeros(H), np.zeros(H),
+                    np.zeros((L, N), np.int32), np.zeros(L, np.int64),
+                    np.zeros(NV), np.zeros(NV), np.zeros(H), np.zeros(H),
                     np.zeros(H), np.zeros(H))
 
         consts = (1.0 / P.tau_m, 1.0 / P.tau_a, 1.0 / P.tau_current, P.beta, P.v_th_in,
@@ -403,7 +441,7 @@ class Network:
             last = e == n_epochs - 1
             snap_on = plastic and P.readout == "snapmean" and e >= P.snap_from
             _segment(I, T, g0, snap_on, raster is not None, rp, ri, plastic, record and last, op, oi,
-                     *state, w, w_inh, *syn,
+                     delays, *state, w, w_inh, *syn,
                      cin, chid, fin, fhid, frame_ms, last, snap_sum, snap_n, *consts)
 
         w_out = snap_sum / snap_n[0] if (P.readout == "snapmean" and snap_n[0] > 0) else w
@@ -414,7 +452,8 @@ class Network:
         return out
 
     def dense(self, w):
-        out = np.zeros((self.P.n_in, self.P.n_hidden), dtype=np.float32)
+        """(n_pre, H): rows k * n_in + i = tap k of input neuron i."""
+        out = np.zeros((self.P.n_pre, self.P.n_hidden), dtype=np.float32)
         out[self.g.pre, self.g.post] = w
         return out
 

@@ -29,6 +29,13 @@ Versions with L2 heads (lab_02) get four more controls per head h (L1 controls u
      h.ww    = L1 weights + head weights
      h.rates = input rates + L1 rates + head rates   (what the two weight layers must beat)
      h.full  = everything
+
+Versions with delay taps (lab_02 experiment 3, D > 1 taps) get two more controls: the taps
+collapsed back into one weight per input->hidden pair (sum over taps), so the reader keeps the
+weights' strength but loses WHEN each input mattered:
+     tapsum.weights = summed weights alone        (vs weights: does the lag carry identity?)
+     tapsum.full    = summed weights + rates      (vs full)
+A control may also be given as a tuple of feature-block keys (step0_lags.py).
 """
 import os
 
@@ -49,6 +56,7 @@ RESULTS = os.path.join(HERE, "results")
 CONTROLS = ("full", "rates", "input", "weights")
 PCA_DIMS = dict(W=200, IA=100, HA=100)
 HEAD_CONTROLS = ("w", "ww", "rates", "full")
+TAP_CONTROLS = ("tapsum.weights", "tapsum.full")
 
 
 def pca_dims(key):
@@ -80,6 +88,9 @@ def load(name):
              sid=z["session_ids"].astype(str), lab=z["labels"].astype(str),
              split=z["split"].astype(str), aug=z["aug"], meta=json.loads(str(z["meta_json"])))
     d["heads"] = d["meta"].get("heads") or []
+    d["n_taps"] = len(d["meta"]["spec"]["net"].get("delays", (0,)))
+    if d["n_taps"] > 1:
+        d["Wsum"] = d["W"].reshape(len(d["W"]), d["n_taps"], -1).sum(1)
     for h in d["heads"]:
         d[f"W_{h}"] = z[f"weights_{h}"].reshape(len(z["labels"]), -1).astype(np.float32)
         d[f"HA_{h}"] = _norm_act(z[f"hid_counts_{h}"].astype(np.float32))
@@ -88,10 +99,15 @@ def load(name):
 
 
 def controls(d):
-    return list(CONTROLS) + [f"{h}.{k}" for h in d["heads"] for k in HEAD_CONTROLS]
+    return (list(CONTROLS) + [f"{h}.{k}" for h in d["heads"] for k in HEAD_CONTROLS]
+            + (list(TAP_CONTROLS) if d["n_taps"] > 1 else []))
 
 
 def blocks(control):
+    if isinstance(control, tuple):
+        return control
+    if control in TAP_CONTROLS:
+        return dict(weights=("Wsum",), full=("Wsum", "IA", "HA"))[control.split(".")[1]]
     if "." in control:
         h, k = control.split(".")
         return dict(w=(f"W_{h}",), ww=("W", f"W_{h}"), rates=("IA", "HA", f"HA_{h}"),
@@ -427,6 +443,8 @@ def evaluate(name, use_mlp=False, use_attn=False, seeds=(1, 2, 3)):
     out["convergence_rates"] = convergence(d, "HA")
     for h in d["heads"]:
         out[f"convergence_weights_{h}"] = convergence(d, f"W_{h}")
+    if d["n_taps"] > 1:
+        out["convergence_weights_tapsum"] = convergence(d, "Wsum")
     if use_mlp:
         for c in controls(d):
             v = []
@@ -501,6 +519,10 @@ def table(names):
                   "  ".join(f"{k} lda {r['lda'][f'{h}.{k}']['eer']:.4f}"
                             + (f" mlp {r['mlp'][f'{h}.{k}']['eer']:.4f}" if r.get("mlp") else "")
                             for k in HEAD_CONTROLS))
+        if any(c in r["lda"] for c in TAP_CONTROLS):
+            print(f"  {n} taps collapsed: " + "  ".join(
+                f"{c} lda {r['lda'][c]['eer']:.4f}" + (f" mlp {r['mlp'][c]['eer']:.4f}" if r.get("mlp") else "")
+                for c in TAP_CONTROLS) + f" | sessA {r['convergence_weights_tapsum']['auc_session_vs_other_speaker']:.4f}")
     print("\nfull/rates/input/wonly: lda EER by control | ± noise SD of full | augQ/clnQ: EER with "
           "augmented vs clean queries\nmlpF/R/W: trained reader EER | sessA: same-session vs other "
           "speaker AUC (raw weights) | sessB: same-session vs same-speaker-other-session AUC")

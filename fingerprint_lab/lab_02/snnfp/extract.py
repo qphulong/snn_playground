@@ -5,6 +5,8 @@ Per clip the fingerprint is (all over the FINAL epoch / final weights):
                type, column o = band offset from the hidden neuron's band, then hidden neuron.
                Cells with no synapse, or whose pre or post neuron never fired, are 0
                (same convention as every earlier pipeline).
+               With delay taps (net delays, D taps): (D * n_types, 2R+1, H), row k * n_types + t
+               = tap k, type t.
   in_counts    (n_in,)  uint16  spikes per input neuron
   hid_counts   (H,)     uint16  spikes per hidden neuron
   in_frames    (n_in, F) uint8  spikes per input neuron per FRAME_MS bin   -> attention backend
@@ -88,12 +90,13 @@ class Extractor:
 
 
 def weight_image(net, w, pre_counts, post_counts):
-    """(n_types, win, H) float16; 0 where there is no synapse or the pre / post neuron was silent."""
+    """(n_taps * n_types, win, H) float16; 0 where there is no synapse or the pre / post neuron
+    was silent. pre_counts: spikes per (real) source neuron, shared by its taps."""
     W = net.dense(w)
     Wp = np.vstack([W, np.zeros((1, W.shape[1]), np.float32)])
     g = net.g
     img = Wp[g.in_idx, g.j_row]
-    pre_sil = np.append(pre_counts == 0, True)
+    pre_sil = np.append(np.tile(pre_counts == 0, net.P.n_taps), True)
     img[pre_sil[g.in_idx] | (post_counts == 0)[None, None, :]] = 0.0
     return img.astype(np.float16)
 
@@ -108,7 +111,7 @@ def l2_params(spec, head, exc_scale):
     """A head = L1's neuron model and schedule; its source is L1 (src_bands, n_types = L1's
     bands and neurons per band); head["net"] sets its own bands / hpb / R."""
     l1 = make_params(**spec["net"])
-    return make_params(**{**spec["net"], "src_bands": l1.n_bands, "n_types": l1.hpb,
+    return make_params(**{**spec["net"], "src_bands": l1.n_bands, "n_types": l1.hpb, "delays": (0,),
                           **head["net"], "exc_scale": exc_scale})
 
 
@@ -123,7 +126,7 @@ def calibrate_l2(spec, cal, exc_scale, drive, seed=0, log=print):
     scales = {}
     for h in spec["l2"]:
         kw = vars(l2_params(spec, h, 1.0)).copy()
-        for k in ("n_in", "n_hidden", "cap_exc"):
+        for k in ("n_in", "n_hidden", "cap_exc", "n_taps", "n_pre"):
             kw.pop(k)
         k, hz = calibrate_exc_scale(kw, rasters, h["rate_match"], seed=seed,
                                     log=lambda m, n=h["name"]: log(f"[l2 {n}] {m}"))
