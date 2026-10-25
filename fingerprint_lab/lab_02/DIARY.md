@@ -204,3 +204,32 @@ on Kaggle (no taps 0.267: about 2.3x).
   32/29/25/14 %; its synthetic syllables are sharper than real zca20 input.)
 - Experiment 3 closes negative with both the indirect (step 0) and the direct (screen) test. The
   remaining lever for timing would be the input encoding (finer than 10 ms frames), not the network.
+
+## 2026-10-25 — Starting weights are forgotten: per-clip STDP is a fixed function of the clip
+
+After a literature search (STDP on short frames: Dong et al. 2018, Tavanaei & Maida 2017 learn a
+shared filter bank across a dataset and use activity, not weights; no per-utterance-weight work,
+almost no STDP speaker work), a "learned shared start + per-clip adaptation" (GMM-UBM-like) idea
+was proposed. The user expected the start to be forgotten if it is in range; `init_test.py` tests
+it (B_hz20_in20, screen calibration, 15 test sessions x 2 clean clips, 32 s local,
+`results/init_test.json`). Distances between fingerprints (snapmean weights), relative to
+different-speaker distance:
+
+| pair | distance | cosine |
+|---|---|---|
+| same clip, only the noise seed differs | 0.079 | 0.993 |
+| same clip, 3 random starts (in range, at the cap) | 0.077-0.079 | 0.993 |
+| same clip, start = mean of 50 training clips | 0.079 | 0.993 |
+| same clip, start = another speaker's learned weights | 0.078 | 0.993 |
+| same clip, low start (default x 0.3, below the cap) | 0.228 | 0.913 |
+| same session, other clip | 0.511 | 0.694 |
+| different speakers | 1.000 | -0.064 |
+
+- **In range, the start is erased** to the noise floor (starts as far apart as two speakers end
+  0.078 apart). Already after pass 1 the gap between starts is at its plateau (end-of-pass weights,
+  0.23-0.25 for every pass 1-8).
+- **Out of range it is not:** below the cap the column normalisation never acts (it only scales
+  down), so the total weight stays low and the result differs (0.228 = 3x noise).
+- So a learned shared start cannot add information: per-clip STDP maps clip -> weights with no
+  memory of where it began. Consistent with step 0 (rates + zero-lag co-activation of the input tie
+  the STDP weights): the weights behave like a fixed statistic of the clip's input.
