@@ -1,0 +1,383 @@
+{
+ "note": "parsed from the session logs (sessions stopped by the user 2026-10-26, outputs not saved); eval = vox1 dev 116,855 clips, lab_02 ann_backend.verify protocol (same-session pairs excluded)",
+ "snn_reference_eer": 0.163,
+ "mel80": {
+  "run": "qphulong/ann-backend-triplet-fingerprints v70",
+  "train_rows": 553260,
+  "epochs_planned": 40,
+  "stopped_by_user_after": 22,
+  "best": {
+   "epoch": 21,
+   "loss": 3.819,
+   "train_acc": 0.835,
+   "eer": 0.0289,
+   "eer_leaky": 0.0281,
+   "rank1": 0.97,
+   "train_min": 11.2,
+   "eval_min": 2.9,
+   "rows_seen_M": 12.17
+  },
+  "history": [
+   {
+    "epoch": 0,
+    "loss": 12.085,
+    "train_acc": 0.106,
+    "eer": 0.1346,
+    "eer_leaky": 0.1324,
+    "rank1": 0.637,
+    "train_min": 11.3,
+    "eval_min": 2.7,
+    "rows_seen_M": 0.55
+   },
+   {
+    "epoch": 1,
+    "loss": 8.374,
+    "train_acc": 0.407,
+    "eer": 0.0752,
+    "eer_leaky": 0.0734,
+    "rank1": 0.828,
+    "train_min": 11.2,
+    "eval_min": 2.7,
+    "rows_seen_M": 1.11
+   },
+   {
+    "epoch": 2,
+    "loss": 7.05,
+    "train_acc": 0.548,
+    "eer": 0.0594,
+    "eer_leaky": 0.0579,
+    "rank1": 0.882,
+    "train_min": 11.2,
+    "eval_min": 2.7,
+    "rows_seen_M": 1.66
+   },
+   {
+    "epoch": 3,
+    "loss": 6.391,
+    "train_acc": 0.618,
+    "eer": 0.0519,
+    "eer_leaky": 0.0505,
+    "rank1": 0.908,
+    "train_min": 11.2,
+    "eval_min": 2.6,
+    "rows_seen_M": 2.21
+   },
+   {
+    "epoch": 4,
+    "loss": 5.952,
+    "train_acc": 0.661,
+    "eer": 0.0488,
+    "eer_leaky": 0.0475,
+    "rank1": 0.923,
+    "train_min": 11.3,
+    "eval_min": 2.9,
+    "rows_seen_M": 2.77
+   },
+   {
+    "epoch": 5,
+    "loss": 5.629,
+    "train_acc": 0.692,
+    "eer": 0.0439,
+    "eer_leaky": 0.0427,
+    "rank1": 0.936,
+    "train_min": 11.3,
+    "eval_min": 2.8,
+    "rows_seen_M": 3.32
+   },
+   {
+    "epoch": 6,
+    "loss": 5.372,
+    "train_acc": 0.716,
+    "eer": 0.0432,
+    "eer_leaky": 0.0421,
+    "rank1": 0.94,
+    "train_min": 11.2,
+    "eval_min": 3.0,
+    "rows_seen_M": 3.87
+   },
+   {
+    "epoch": 7,
+    "loss": 5.159,
+    "train_acc": 0.734,
+    "eer": 0.0402,
+    "eer_leaky": 0.0391,
+    "rank1": 0.947,
+    "train_min": 11.2,
+    "eval_min": 3.0,
+    "rows_seen_M": 4.43
+   },
+   {
+    "epoch": 8,
+    "loss": 4.979,
+    "train_acc": 0.749,
+    "eer": 0.038,
+    "eer_leaky": 0.0369,
+    "rank1": 0.951,
+    "train_min": 11.2,
+    "eval_min": 2.9,
+    "rows_seen_M": 4.98
+   },
+   {
+    "epoch": 9,
+    "loss": 4.833,
+    "train_acc": 0.76,
+    "eer": 0.0367,
+    "eer_leaky": 0.0357,
+    "rank1": 0.955,
+    "train_min": 11.2,
+    "eval_min": 3.0,
+    "rows_seen_M": 5.53
+   },
+   {
+    "epoch": 10,
+    "loss": 4.693,
+    "train_acc": 0.772,
+    "eer": 0.0358,
+    "eer_leaky": 0.0348,
+    "rank1": 0.957,
+    "train_min": 11.2,
+    "eval_min": 2.9,
+    "rows_seen_M": 6.09
+   },
+   {
+    "epoch": 11,
+    "loss": 4.576,
+    "train_acc": 0.781,
+    "eer": 0.0347,
+    "eer_leaky": 0.0338,
+    "rank1": 0.96,
+    "train_min": 11.2,
+    "eval_min": 2.9,
+    "rows_seen_M": 6.64
+   },
+   {
+    "epoch": 12,
+    "loss": 4.469,
+    "train_acc": 0.789,
+    "eer": 0.0336,
+    "eer_leaky": 0.0327,
+    "rank1": 0.961,
+    "train_min": 11.2,
+    "eval_min": 2.9,
+    "rows_seen_M": 7.19
+   },
+   {
+    "epoch": 13,
+    "loss": 4.372,
+    "train_acc": 0.796,
+    "eer": 0.0328,
+    "eer_leaky": 0.0319,
+    "rank1": 0.963,
+    "train_min": 11.2,
+    "eval_min": 3.0,
+    "rows_seen_M": 7.75
+   },
+   {
+    "epoch": 14,
+    "loss": 4.28,
+    "train_acc": 0.803,
+    "eer": 0.0316,
+    "eer_leaky": 0.0307,
+    "rank1": 0.965,
+    "train_min": 11.2,
+    "eval_min": 2.9,
+    "rows_seen_M": 8.3
+   },
+   {
+    "epoch": 15,
+    "loss": 4.203,
+    "train_acc": 0.808,
+    "eer": 0.0311,
+    "eer_leaky": 0.0303,
+    "rank1": 0.965,
+    "train_min": 11.2,
+    "eval_min": 3.0,
+    "rows_seen_M": 8.85
+   },
+   {
+    "epoch": 16,
+    "loss": 4.125,
+    "train_acc": 0.814,
+    "eer": 0.0314,
+    "eer_leaky": 0.0305,
+    "rank1": 0.967,
+    "train_min": 11.2,
+    "eval_min": 3.0,
+    "rows_seen_M": 9.41
+   },
+   {
+    "epoch": 17,
+    "loss": 4.058,
+    "train_acc": 0.819,
+    "eer": 0.0304,
+    "eer_leaky": 0.0295,
+    "rank1": 0.967,
+    "train_min": 11.2,
+    "eval_min": 2.9,
+    "rows_seen_M": 9.96
+   },
+   {
+    "epoch": 18,
+    "loss": 3.995,
+    "train_acc": 0.823,
+    "eer": 0.0309,
+    "eer_leaky": 0.03,
+    "rank1": 0.968,
+    "train_min": 11.2,
+    "eval_min": 2.9,
+    "rows_seen_M": 10.51
+   },
+   {
+    "epoch": 19,
+    "loss": 3.933,
+    "train_acc": 0.827,
+    "eer": 0.0302,
+    "eer_leaky": 0.0294,
+    "rank1": 0.969,
+    "train_min": 11.2,
+    "eval_min": 3.0,
+    "rows_seen_M": 11.07
+   },
+   {
+    "epoch": 20,
+    "loss": 3.874,
+    "train_acc": 0.831,
+    "eer": 0.0305,
+    "eer_leaky": 0.0296,
+    "rank1": 0.97,
+    "train_min": 11.2,
+    "eval_min": 3.0,
+    "rows_seen_M": 11.62
+   },
+   {
+    "epoch": 21,
+    "loss": 3.819,
+    "train_acc": 0.835,
+    "eer": 0.0289,
+    "eer_leaky": 0.0281,
+    "rank1": 0.97,
+    "train_min": 11.2,
+    "eval_min": 2.9,
+    "rows_seen_M": 12.17
+   }
+  ]
+ },
+ "zca80": {
+  "run": "phlongquan/ann-backend-triplet-fingerprints v4",
+  "train_rows": 1562018,
+  "epochs_planned": 40,
+  "stopped_by_user_after": 9,
+  "best": {
+   "epoch": 8,
+   "loss": 4.472,
+   "train_acc": 0.777,
+   "eer": 0.0356,
+   "eer_leaky": 0.0347,
+   "rank1": 0.947,
+   "train_min": 29.9,
+   "eval_min": 2.2,
+   "rows_seen_M": 14.06
+  },
+  "history": [
+   {
+    "epoch": 0,
+    "loss": 8.667,
+    "train_acc": 0.387,
+    "eer": 0.0722,
+    "eer_leaky": 0.0703,
+    "rank1": 0.835,
+    "train_min": 30.5,
+    "eval_min": 2.3,
+    "rows_seen_M": 1.56
+   },
+   {
+    "epoch": 1,
+    "loss": 6.242,
+    "train_acc": 0.623,
+    "eer": 0.0553,
+    "eer_leaky": 0.0538,
+    "rank1": 0.889,
+    "train_min": 29.9,
+    "eval_min": 2.2,
+    "rows_seen_M": 3.12
+   },
+   {
+    "epoch": 2,
+    "loss": 5.629,
+    "train_acc": 0.683,
+    "eer": 0.0488,
+    "eer_leaky": 0.0475,
+    "rank1": 0.912,
+    "train_min": 29.9,
+    "eval_min": 2.2,
+    "rows_seen_M": 4.69
+   },
+   {
+    "epoch": 3,
+    "loss": 5.279,
+    "train_acc": 0.714,
+    "eer": 0.0446,
+    "eer_leaky": 0.0434,
+    "rank1": 0.924,
+    "train_min": 29.9,
+    "eval_min": 2.2,
+    "rows_seen_M": 6.25
+   },
+   {
+    "epoch": 4,
+    "loss": 5.041,
+    "train_acc": 0.734,
+    "eer": 0.0414,
+    "eer_leaky": 0.0403,
+    "rank1": 0.933,
+    "train_min": 29.9,
+    "eval_min": 2.2,
+    "rows_seen_M": 7.81
+   },
+   {
+    "epoch": 5,
+    "loss": 4.857,
+    "train_acc": 0.749,
+    "eer": 0.0391,
+    "eer_leaky": 0.0381,
+    "rank1": 0.939,
+    "train_min": 29.9,
+    "eval_min": 2.2,
+    "rows_seen_M": 9.37
+   },
+   {
+    "epoch": 6,
+    "loss": 4.707,
+    "train_acc": 0.76,
+    "eer": 0.0379,
+    "eer_leaky": 0.0368,
+    "rank1": 0.942,
+    "train_min": 29.9,
+    "eval_min": 2.2,
+    "rows_seen_M": 10.93
+   },
+   {
+    "epoch": 7,
+    "loss": 4.582,
+    "train_acc": 0.769,
+    "eer": 0.0368,
+    "eer_leaky": 0.0358,
+    "rank1": 0.945,
+    "train_min": 29.9,
+    "eval_min": 2.2,
+    "rows_seen_M": 12.5
+   },
+   {
+    "epoch": 8,
+    "loss": 4.472,
+    "train_acc": 0.777,
+    "eer": 0.0356,
+    "eer_leaky": 0.0347,
+    "rank1": 0.947,
+    "train_min": 29.9,
+    "eval_min": 2.2,
+    "rows_seen_M": 14.06
+   }
+  ]
+ }
+}

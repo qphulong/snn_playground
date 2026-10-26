@@ -1,8 +1,9 @@
 """ceiling.py — ECAPA-TDNN trained directly on precomputed input frames (features.py), no SNN.
 
-  python ceiling.py --input zca80 --train "<dir>/vox2__*" --eval "<dir>/vox1__*" --out <dir> [--resume <dir>]
+  python ceiling.py --input zca80 --train "<dir>/vox2_s*__meta.json" --eval "<dir>/vox1_s*__meta.json" \
+      --out <dir> [--resume <dir>]
   python ceiling.py --input mel80 ...          # control: the same recipe on log-mel
-  python ceiling.py --input zca80 ... --smoke  # 2 short epochs on 20k rows, full eval
+  python ceiling.py --input zca80 ... --smoke  # 2 epochs of 300 steps on the full training set, full eval
 
 Inputs (10 ms frames, 80 channels):
   zca80  the SNN's input drive rebuilt from the stored z (features.zca80: per band sust ON, onset ON,
@@ -15,6 +16,10 @@ Train rows: zca80 every row of the shards (clean + augmented copies); mel80 the 
 Eval: every clip of the eval shards (clean), whole clip, scored with lab_02 ann_backend.verify
 (all-pairs cosine, same-session pairs excluded, histogram EER) -> directly comparable to the SNN.
 Checkpoint <out>/ckpt_<input>.pt after every epoch; --resume <dir> continues from <dir>/ckpt_<input>.pt.
+--frames: where the frame arrays are read from during training. mmap = in place (random 2 s crops from
+a Kaggle dataset mount are far too slow: >5 s per step, smoke v68); local = copied once to --stage-dir
+(sequential read), memmapped there, deleted at the end; falls back to ram when the disk is short;
+ram = read whole into memory.
 """
 import argparse
 import glob
@@ -22,6 +27,7 @@ import json
 import math
 import os
 import queue
+import shutil
 import sys
 import threading
 import time
@@ -142,13 +148,40 @@ class AAMSoftmax(nn.Module):                    # = lab_02 ann_backend.AAMSoftma
 
 # ═══════════════════════════════ data ═══════════════════════════════
 
+def place_frames(paths, how, stage):
+    """{path: how to open it} for the frame arrays: 'mmap', 'local' (copy to stage) or 'ram'."""
+    if how == "local":
+        need = sum(os.path.getsize(p) for p in paths)
+        os.makedirs(stage, exist_ok=True)
+        free = shutil.disk_usage(stage).free
+        log(f"frames {need / 1e9:.1f} GB, {stage} free {free / 1e9:.1f} GB")
+        if need > free - 3e9:
+            log("not enough local disk: frames go to RAM")
+            how = "ram"
+    return {p: how for p in paths}
+
+
+def open_frames(path, how, stage):
+    if how == "ram":
+        return np.load(path)
+    if how == "local":
+        dst = os.path.join(stage, path.replace("/", "_"))
+        if not os.path.exists(dst):
+            shutil.copyfile(path, dst + ".tmp")
+            os.replace(dst + ".tmp", dst)
+        path = dst
+    return np.load(path, mmap_mode="r")
+
+
 class Bank:
-    """Rows of several shards: memmapped frames + offsets, one global row index.
+    """Rows of several shards: frame arrays + offsets, one global row index.
     A shard is a file prefix: "<folder>/" (features.py layout) or "<dir>/vox2_s01__" (flattened upload)."""
-    def __init__(self, prefixes, key, need):
+    def __init__(self, prefixes, key, need, how="mmap", stage=None):
         self.arrs, self.src, self.start, self.len, pid, ses = [], [], [], [], [], []
+        t0 = time.time()
+        place = place_frames([f"{d}{key}.npy" for d in prefixes], how, stage)
         for k, d in enumerate(sorted(prefixes)):
-            a = np.load(f"{d}{key}.npy", mmap_mode="r")
+            a = open_frames(f"{d}{key}.npy", place[f"{d}{key}.npy"], stage)
             off = np.load(f"{d}{key}_off.npy")
             n = np.diff(off)
             keep = np.flatnonzero(n >= need) if key == "mel" else np.arange(len(n))
@@ -160,6 +193,7 @@ class Bank:
         self.src, self.start, self.len = (np.concatenate(x) for x in (self.src, self.start, self.len))
         self.pid, self.ses = np.concatenate(pid), np.concatenate(ses)
         self.n = len(self.src)
+        log(f"  {len(prefixes)} shards of {key} frames ({set(place.values())}) in {time.time() - t0:.0f}s")
 
     def crops(self, rows, T, rng):
         """(B, T, C) raw frames: a random T-frame crop of each row (wrapped if shorter)."""
@@ -205,11 +239,12 @@ class Transform(nn.Module):
 
 class Prefetch:
     """Background threads building training batches (numpy memmap reads release the GIL)."""
-    def __init__(self, bank, y, batch, epoch_seed, n_threads=4, depth=8):
+    def __init__(self, bank, y, batch, epoch_seed, n_threads=4, depth=8, max_steps=0):
         self.q = queue.Queue(depth)
         rng = np.random.default_rng(epoch_seed)
         perm = rng.permutation(bank.n)
-        self.steps = bank.n // batch
+        self.full = bank.n // batch
+        self.steps = min(self.full, max_steps) if max_steps else self.full
         jobs = queue.Queue()
         for i in range(self.steps):
             jobs.put((i, np.sort(perm[i * batch:(i + 1) * batch])))
@@ -315,7 +350,10 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--wd", type=float, default=2e-5)
     ap.add_argument("--stop-at", type=float, default=0.0, help="unix time: no epoch starts that would end after it")
-    ap.add_argument("--smoke", action="store_true", help="2 epochs on 20k training rows")
+    ap.add_argument("--steps", type=int, default=0, help="cap on steps per epoch (0 = the whole training set)")
+    ap.add_argument("--smoke", action="store_true", help="2 epochs of 300 steps (= --epochs 2 --steps 300)")
+    ap.add_argument("--frames", choices=("mmap", "local", "ram"), default="mmap")
+    ap.add_argument("--stage-dir", default="/tmp/ceiling_frames", help="--frames local: copy target")
     ap.add_argument("--seed", type=int, default=1234)
     ap.add_argument("--cpu", action="store_true")
     a = ap.parse_args()
@@ -324,17 +362,14 @@ def main():
     torch.manual_seed(a.seed)
     key = "zca" if a.input == "zca80" else "mel"
     t0 = time.time()
-    tr = Bank([m[:-len("meta.json")] for m in glob.glob(a.train)], key, need=1)
-    te = Bank([m[:-len("meta.json")] for m in glob.glob(a.eval)], key, need=1)
+    tr = Bank([m[:-len("meta.json")] for m in glob.glob(a.train)], key, 1, a.frames, a.stage_dir)
+    te = Bank([m[:-len("meta.json")] for m in glob.glob(a.eval)], key, 1, a.frames, a.stage_dir)
     assert not set(tr.pid) & set(te.pid), "train/eval speaker overlap"
     y, spk_names = codes(tr.pid)
     te_spk, _ = codes(te.pid)
     te_ses, _ = codes(te.ses)
     if a.smoke:
-        k = np.sort(np.random.default_rng(0).choice(tr.n, min(20000, tr.n), replace=False))
-        for f in ("src", "start", "len", "pid", "ses"):
-            setattr(tr, f, getattr(tr, f)[k])
-        tr.n, y, a.epochs = len(k), y[k], 2
+        a.epochs, a.steps = 2, 300
     log(f"device {dev} {torch.cuda.get_device_name(0) if dev.type == 'cuda' else ''} | input {a.input} | "
         f"train {tr.n} rows {len(spk_names)} speakers, mean {tr.len.mean():.0f} frames | eval {te.n} rows "
         f"{len(set(te.pid))} speakers {len(set(te.ses))} sessions | loaded in {time.time() - t0:.0f}s")
@@ -375,9 +410,12 @@ def main():
             break
         te0 = time.time()
         net.train(); aam.train()
-        pf = Prefetch(tr, y, a.batch, a.seed * 100 + ep)
-        lsum = asum = 0.0
+        pf = Prefetch(tr, y, a.batch, a.seed * 100 + ep, max_steps=a.steps)
+        lsum = asum = wait = 0.0
+        marks = {}
+        tw = time.time()
         for i, (q, yy) in enumerate(pf):
+            wait += time.time() - tw
             x = specaug(tf(torch.from_numpy(q).to(dev, non_blocking=True)))
             with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
                 e = net(x)
@@ -386,11 +424,15 @@ def main():
             scaler.scale(loss).backward()
             scaler.step(opt); scaler.update()
             lsum += loss.item(); asum += acc.item()
-            if i == 9:
-                t9 = time.time()
-            if i == 109:
-                log(f"  {(time.time() - t9) * 10:.0f} ms/step -> ~{(time.time() - t9) / 100 * pf.steps / 60:.1f} min per epoch "
-                    f"({pf.steps} steps)")
+            if i in (10, 110):                     # steps 1-10, then 11-110 (step 0 = warm-up)
+                k0 = 0 if i == 10 else 10
+                dt_, dw = time.time() - marks[k0][0], wait - marks[k0][1]
+                log(f"  steps {k0 + 1}-{i}: {dt_ / (i - k0) * 1e3:.0f} ms/step ({dw / (i - k0) * 1e3:.0f} waiting for "
+                    f"data) -> ~{dt_ / (i - k0) * pf.full / 60:.1f} min per full epoch ({pf.full} steps) | GPU peak "
+                    f"{torch.cuda.max_memory_allocated() / 2**30 if dev.type == 'cuda' else 0:.1f} GB")
+            if i in (0, 10):
+                marks[i] = (time.time(), wait)
+            tw = time.time()
             if (i + 1) % max(pf.steps // 5, 1) == 0:
                 log(f"  ep {ep} step {i + 1}/{pf.steps} loss {lsum / (i + 1):.3f} acc {asum / (i + 1):.3f}")
         sched.step()
@@ -415,6 +457,8 @@ def main():
         os.replace(tmp, ck_path)
         json.dump(dict(input=a.input, args=vars(a), best=best, history=hist),
                   open(os.path.join(a.out, f"history_{a.input}.json"), "w"), indent=1)
+    if a.frames == "local":
+        shutil.rmtree(a.stage_dir, ignore_errors=True)
     if best:
         log(f"best epoch {best['epoch']}: vox1 EER {best['eer']:.4f} rank1 {best['rank1']:.3f} | "
             f"last epoch {hist[-1]['epoch']}: {hist[-1]['eer']:.4f}")

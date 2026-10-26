@@ -64,3 +64,39 @@ training notebook; smoke runs before any full launch.
   (1st half, per shard). This version holds only the ceiling features; the B2 fingerprints are in
   the previous version. Local copies deleted (summaries kept in `outputs/summaries/`, ignored).
 - Next: GPU training notebook (mount the dataset, heartbeat, resume across sessions), smoke first.
+
+## 2026-10-26 — RESULT: the encoding keeps the identity; the loss is in the STDP / fingerprint step
+
+Training notebook: `build_train_notebook.py` (an account's existing GPU notebook as a new version, T4,
+heartbeat, all 38 shards asserted, `--stop-at` 11.5 h, `--resume-from` for continuation sessions).
+- Smoke v68 (qphulong): stopped by the user after 15 min. Random 2 s crops read straight from the
+  dataset mount were >5 s per step (no step reached the timing log). Fix in `ceiling.py`:
+  `--frames local` copies the frame arrays to the session's disk once (zca 16.8 GB in 3.5 min, mel
+  26.4 GB in 5.5 min; /tmp has ~1.1 TB), memmaps them there, deletes them at the end (falls back to
+  RAM when the disk is short); the log now splits each step into data wait and the rest, at steps
+  1-10 and 11-110.
+- Smoke v69 (qphulong, 0.44 h): batch 256 uses 4.2 GB of the T4; after the first (cold) epoch no data
+  wait; ~300 ms/step -> zca80 ~32 min / epoch (6,101 steps), mel80 ~14 min with eval; eval 2.3-3 min.
+- Full runs, 40 epochs planned, pushed together: mel80 qphulong v70, zca80 phlongquan v4. Both stopped
+  by the user at 5.4 h (mel80 after 22 epochs, zca80 after 9): the question was answered. Outputs
+  were not saved (stopped sessions); every epoch is in the saved logs `results/log_*.txt`, parsed into
+  `results/ceiling_runs.json`.
+
+vox1 EER (all 116,855 vox1 dev clips, lab_02 ann_backend protocol, same-session pairs excluded):
+
+| | epochs | EER first epoch | EER last | Rank-1 last |
+|---|---|---|---|---|
+| SNN L1 fingerprint + attention backend (lab_01 v64) | | | 0.163 | |
+| ECAPA on zca80 (the SNN's own input drive) | 9 | 0.0722 | 0.0356 | 0.947 |
+| ECAPA on mel80 (control, k = 2 picks) | 22 | 0.1346 | 0.0289 | 0.970 |
+
+At equal training rows seen (~12.2-12.5 M): zca80 0.0368 (epoch 8), mel80 0.0289 (epoch 22), so the
+SNN's 80-channel input costs about a quarter more EER than log-mel, a small loss. Both curves were still
+falling slowly when stopped (zca80 -0.001 / epoch).
+
+Reading (rule fixed in `DESIGN.md` before any run): zca80 at 0.036 and falling is far below the
+"change the encoding" line (>= ~0.10) and close to the "STDP step loses information" line (<= ~0.03).
+The user's call: the encoding keeps the speaker information well enough; the fingerprint (per-clip
+STDP weights) is where 0.163 vs ~0.03 is lost. The mel control did not reach the low single digits
+of a full-recipe ECAPA (2 s crops, C = 512, 2 clips per session, this protocol) but is the same recipe
+on both inputs, so the comparison stands.
