@@ -5,7 +5,7 @@ no "limit="); for a shard pushed more than once the latest push wins. A session 
 when its output has summary.json; finished folders are not re-downloaded.
 -> <out>/<corpus>__<shard dir>/ (the folder features.py wrote) + <out>/summaries/<corpus>_<NN>.json
 
-  python fetch_outputs.py [--out outputs] [--list] [--only vox1]
+  python fetch_outputs.py [--out outputs] [--list] [--only vox1] [--shards 1-19]
 """
 import argparse
 import os
@@ -72,11 +72,14 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "outputs"))
     ap.add_argument("--only", choices=("vox1", "vox2"))
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--shards", help="shard range, e.g. 1-19 (with --only)")
     a = ap.parse_args()
     done, pending = 0, []
     os.makedirs(os.path.join(a.out, "summaries"), exist_ok=True)
     for (corpus, shard), (acc, v) in sorted(sessions().items()):
         if a.only and corpus != a.only:
+            continue
+        if a.shards and not int(a.shards.split("-")[0]) <= shard <= int(a.shards.split("-")[-1]):
             continue
         name = f"{acc} v{v} {corpus} {shard:02d}"
         summ = os.path.join(a.out, "summaries", f"{corpus}_{shard:02d}.json")

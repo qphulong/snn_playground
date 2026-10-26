@@ -143,18 +143,19 @@ class AAMSoftmax(nn.Module):                    # = lab_02 ann_backend.AAMSoftma
 # ═══════════════════════════════ data ═══════════════════════════════
 
 class Bank:
-    """Rows of several feature folders: memmapped frames + offsets, one global row index."""
-    def __init__(self, dirs, key, need):
+    """Rows of several shards: memmapped frames + offsets, one global row index.
+    A shard is a file prefix: "<folder>/" (features.py layout) or "<dir>/vox2_s01__" (flattened upload)."""
+    def __init__(self, prefixes, key, need):
         self.arrs, self.src, self.start, self.len, pid, ses = [], [], [], [], [], []
-        for k, d in enumerate(sorted(dirs)):
-            a = np.load(os.path.join(d, f"{key}.npy"), mmap_mode="r")
-            off = np.load(os.path.join(d, f"{key}_off.npy"))
+        for k, d in enumerate(sorted(prefixes)):
+            a = np.load(f"{d}{key}.npy", mmap_mode="r")
+            off = np.load(f"{d}{key}_off.npy")
             n = np.diff(off)
             keep = np.flatnonzero(n >= need) if key == "mel" else np.arange(len(n))
             keep = keep[n[keep] > 0]
             self.arrs.append(a)
             self.src.append(np.full(len(keep), k, np.int32)); self.start.append(off[:-1][keep]); self.len.append(n[keep])
-            p, s = np.load(os.path.join(d, "person.npy")), np.load(os.path.join(d, "session.npy"))
+            p, s = np.load(f"{d}person.npy"), np.load(f"{d}session.npy")
             pid.append(p[keep]); ses.append(np.char.add(np.char.add(p[keep], "/"), s[keep]))
         self.src, self.start, self.len = (np.concatenate(x) for x in (self.src, self.start, self.len))
         self.pid, self.ses = np.concatenate(pid), np.concatenate(ses)
@@ -304,8 +305,8 @@ def codes(x):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", choices=("zca80", "mel80"), required=True)
-    ap.add_argument("--train", required=True, help="glob of training feature folders")
-    ap.add_argument("--eval", required=True, help="glob of eval feature folders")
+    ap.add_argument("--train", required=True, help="glob of the training shards' meta.json files")
+    ap.add_argument("--eval", required=True, help="glob of the eval shards' meta.json files")
     ap.add_argument("--out", required=True)
     ap.add_argument("--resume", default=None, help="folder holding ckpt_<input>.pt of an earlier session")
     ap.add_argument("--epochs", type=int, default=40)
@@ -323,8 +324,8 @@ def main():
     torch.manual_seed(a.seed)
     key = "zca" if a.input == "zca80" else "mel"
     t0 = time.time()
-    tr = Bank(glob.glob(a.train), key, need=1)
-    te = Bank(glob.glob(a.eval), key, need=1)
+    tr = Bank([m[:-len("meta.json")] for m in glob.glob(a.train)], key, need=1)
+    te = Bank([m[:-len("meta.json")] for m in glob.glob(a.eval)], key, need=1)
     assert not set(tr.pid) & set(te.pid), "train/eval speaker overlap"
     y, spk_names = codes(tr.pid)
     te_spk, _ = codes(te.pid)

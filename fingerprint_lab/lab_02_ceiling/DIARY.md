@@ -40,3 +40,27 @@ training notebook; smoke runs before any full launch.
   CPU-tested on tiny local sets (both inputs train + eval) and resume from a checkpoint (epoch and
   lr schedule continue).
 - `launch.py`, `fetch_outputs.py`, `make_schedule.py` (lab_02's account/shard mapping, checked).
+
+## 2026-10-25/26 — features extracted for all 38 shards, verified, uploaded
+
+- Launch (user "go"): 38 Kaggle CPU sessions pushed 19:34-19:43 (8 accounts, lab_02's B2 mapping;
+  `kernels/schedule_features.json`, every push in `kernels/PUSH_LOG.md`).
+- 6 sessions sat RUNNING with an empty log (never started): qphulong v82 (s05), phulongquan02 v71
+  (s15), jexinselena v60 (s26), jselena v47 (s31), jselena v50 (vox1 dev_03), longquanph v37 (vox1
+  dev_06). Stopped by the user, re-pushed ~20:18 (`schedule_rerun1.json`); jselena v52 (s31) stuck the
+  same way again, stopped, re-pushed as v54. No session failed once it had started; 0 undecodable
+  files anywhere.
+- Downloaded in two halves (local disk / upload size), `fetch_outputs.py --only vox2 --shards 1-19`
+  then the rest. `verify_features.py` on every shard: OK (each job a row, offsets consistent, zca in
+  range, mel exactly on rank < mel_k rows with zca's frame count, clean/augmented copies pair up, no
+  label in two shards, no vox1/vox2 speaker overlap). Totals over both halves = the SNN full scale:
+  vox2 31 shards, 1,562,018 rows (781,009 clean), 6,112 speakers; vox1 7 shards, 116,855 rows,
+  1,251 speakers.
+- Flattened for upload (rename only): `<corpus>_sNN__<file>` (vox1 dev_NN -> vox1_sNN), 10 files per
+  shard. `ceiling.py` and `verify_features.py` now take shard prefixes found via `meta.json` (the
+  folder layout still works): `--train ".../vox2_s*__meta.json" --eval ".../vox1_s*__meta.json"`.
+- Uploaded by the user as the latest version of `qphulong/vox1and2-fingerprints-tripletstdp`: 380
+  files, 43.6 GB, checked against the local files (2nd half byte-exact) and the sessions' summaries
+  (1st half, per shard). This version holds only the ceiling features; the B2 fingerprints are in
+  the previous version. Local copies deleted (summaries kept in `outputs/summaries/`, ignored).
+- Next: GPU training notebook (mount the dataset, heartbeat, resume across sessions), smoke first.

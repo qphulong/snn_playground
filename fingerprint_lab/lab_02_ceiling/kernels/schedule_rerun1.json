@@ -1,0 +1,44 @@
+[
+ {
+  "n": 1,
+  "time": "20:18:12",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 5
+ },
+ {
+  "n": 2,
+  "time": "20:18:27",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 15
+ },
+ {
+  "n": 3,
+  "time": "20:18:42",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 26
+ },
+ {
+  "n": 4,
+  "time": "20:18:57",
+  "account": "jselena",
+  "corpus": "vox2",
+  "shard": 31
+ },
+ {
+  "n": 5,
+  "time": "20:19:12",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 3
+ },
+ {
+  "n": 6,
+  "time": "20:19:27",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 6
+ }
+]

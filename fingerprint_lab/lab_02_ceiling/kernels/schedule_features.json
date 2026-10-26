@@ -1,0 +1,268 @@
+[
+ {
+  "n": 1,
+  "time": "19:34:00",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 1
+ },
+ {
+  "n": 2,
+  "time": "19:34:15",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 2
+ },
+ {
+  "n": 3,
+  "time": "19:34:30",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 3
+ },
+ {
+  "n": 4,
+  "time": "19:34:45",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 4
+ },
+ {
+  "n": 5,
+  "time": "19:35:00",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 5
+ },
+ {
+  "n": 6,
+  "time": "19:35:15",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 6
+ },
+ {
+  "n": 7,
+  "time": "19:35:30",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 7
+ },
+ {
+  "n": 8,
+  "time": "19:35:45",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 8
+ },
+ {
+  "n": 9,
+  "time": "19:36:00",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 9
+ },
+ {
+  "n": 10,
+  "time": "19:36:15",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 10
+ },
+ {
+  "n": 11,
+  "time": "19:36:30",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 11
+ },
+ {
+  "n": 12,
+  "time": "19:36:45",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 12
+ },
+ {
+  "n": 13,
+  "time": "19:37:00",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 13
+ },
+ {
+  "n": 14,
+  "time": "19:37:15",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 14
+ },
+ {
+  "n": 15,
+  "time": "19:37:30",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 15
+ },
+ {
+  "n": 16,
+  "time": "19:37:45",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 16
+ },
+ {
+  "n": 17,
+  "time": "19:38:00",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 17
+ },
+ {
+  "n": 18,
+  "time": "19:38:15",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 18
+ },
+ {
+  "n": 19,
+  "time": "19:38:30",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 19
+ },
+ {
+  "n": 20,
+  "time": "19:38:45",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 20
+ },
+ {
+  "n": 21,
+  "time": "19:39:00",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 21
+ },
+ {
+  "n": 22,
+  "time": "19:39:15",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 22
+ },
+ {
+  "n": 23,
+  "time": "19:39:30",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 23
+ },
+ {
+  "n": 24,
+  "time": "19:39:45",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 24
+ },
+ {
+  "n": 25,
+  "time": "19:40:00",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 25
+ },
+ {
+  "n": 26,
+  "time": "19:40:15",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 26
+ },
+ {
+  "n": 27,
+  "time": "19:40:30",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 27
+ },
+ {
+  "n": 28,
+  "time": "19:40:45",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 28
+ },
+ {
+  "n": 29,
+  "time": "19:41:00",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 29
+ },
+ {
+  "n": 30,
+  "time": "19:41:15",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 30
+ },
+ {
+  "n": 31,
+  "time": "19:41:30",
+  "account": "jselena",
+  "corpus": "vox2",
+  "shard": 31
+ },
+ {
+  "n": 32,
+  "time": "19:41:45",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 1
+ },
+ {
+  "n": 33,
+  "time": "19:42:00",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 2
+ },
+ {
+  "n": 34,
+  "time": "19:42:15",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 3
+ },
+ {
+  "n": 35,
+  "time": "19:42:30",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 4
+ },
+ {
+  "n": 36,
+  "time": "19:42:45",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 5
+ },
+ {
+  "n": 37,
+  "time": "19:43:00",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 6
+ },
+ {
+  "n": 38,
+  "time": "19:43:15",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 7
+ }
+]
