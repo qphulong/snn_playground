@@ -1,0 +1,86 @@
+[
+ {
+  "n": 1,
+  "time": "13:05:25",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 1
+ },
+ {
+  "n": 2,
+  "time": "13:05:40",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 2
+ },
+ {
+  "n": 3,
+  "time": "13:05:55",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 3
+ },
+ {
+  "n": 4,
+  "time": "13:06:10",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 4
+ },
+ {
+  "n": 5,
+  "time": "13:06:25",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 5
+ },
+ {
+  "n": 6,
+  "time": "13:06:40",
+  "account": "jexinselena",
+  "corpus": "vox1",
+  "shard": 1
+ },
+ {
+  "n": 7,
+  "time": "13:06:55",
+  "account": "jexinselena",
+  "corpus": "vox1",
+  "shard": 2
+ },
+ {
+  "n": 8,
+  "time": "13:07:10",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 3
+ },
+ {
+  "n": 9,
+  "time": "13:07:25",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 4
+ },
+ {
+  "n": 10,
+  "time": "13:07:40",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 5
+ },
+ {
+  "n": 11,
+  "time": "13:07:55",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 6
+ },
+ {
+  "n": 12,
+  "time": "13:08:10",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 7
+ }
+]

@@ -1,0 +1,129 @@
+qphulong/ann-backend-triplet-fingerprints@v73: COMPLETE | up 94 min | silent 21 min | no progress 21 min | 142 lines | complete
+    0.00s - Debugger warning: It seems that frozen modules are being used, which may
+    0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+    0.00s - to python to disable frozen modules.
+    0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+    0.00s - Debugger warning: It seems that frozen modules are being used, which may
+    0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+    0.00s - to python to disable frozen modules.
+    0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+    session started 2026-10-28T01:53:48Z
+    session started 01:53:48 cpus: 4 | spike-enc ECAPA zca80 e10 code@7f4fab2+dirty 2026-10-28 08:48
+    name, memory.total [MiB]
+    Tesla T4, 15360 MiB
+    Tesla T4, 15360 MiB
+    total        used        free      shared  buff/cache   available
+    Mem:              31           0          25           0           4          30
+    Swap:              0           0           0
+    Filesystem      Size  Used Avail Use% Mounted on
+    overlay         8.0T  7.0T  1.1T  88% /
+    /dev/loop2       20G  176K   20G   1% /kaggle/working
+    zca80 -> /kaggle/input/vox1and2-fingerprints-tripletstdp (5, 7)
+    Writing ceiling.py
+    01:53:56 frames 2.5 GB, /tmp/ceiling_frames free 1126.1 GB
+    01:54:19   5 shards of zca frames ({'local'}) in 23s
+    01:54:19 frames 1.2 GB, /tmp/ceiling_frames free 1123.7 GB
+    01:54:28   7 shards of zca frames ({'local'}) in 9s
+    01:54:29 device cuda Tesla T4 | input zca80 | train 249086 rows 1000 speakers, mean 498 frames | eval 116855 rows 1251 speakers 22496 sessions | loaded in 32s
+    01:54:37 ECAPA-TDNN C=512: 6.98M params (+ AAM 0.19M) | epochs 0..9
+    01:54:43   steps 1-10: 282 ms/step (0 waiting for data) -> ~4.6 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:55:11   steps 11-110: 283 ms/step (0 waiting for data) -> ~4.6 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:55:35   ep 0 step 194/972 loss 11.243 acc 0.106
+    01:56:32   ep 0 step 388/972 loss 10.251 acc 0.191
+    01:57:30   ep 0 step 582/972 loss 9.515 acc 0.261
+    01:58:29   ep 0 step 776/972 loss 8.939 acc 0.316
+    01:59:28   ep 0 step 970/972 loss 8.478 acc 0.361
+    02:01:47 ep 0: loss 8.475 acc 0.362 | vox1 EER 0.1114 (leaky 0.1087) rank1 0.622  *best* | train 4.9 min, eval 2.3 min
+    02:01:50   steps 1-10: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:02:21   steps 11-110: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:02:46   ep 1 step 194/972 loss 6.015 acc 0.602
+    02:03:45   ep 1 step 388/972 loss 5.889 acc 0.613
+    02:04:44   ep 1 step 582/972 loss 5.775 acc 0.623
+    02:05:43   ep 1 step 776/972 loss 5.679 acc 0.632
+    02:06:42   ep 1 step 970/972 loss 5.594 acc 0.639
+    02:09:00 ep 1: loss 5.593 acc 0.639 | vox1 EER 0.1014 (leaky 0.0987) rank1 0.706  *best* | train 4.9 min, eval 2.3 min
+    02:09:03   steps 1-10: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:09:34   steps 11-110: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:09:59   ep 2 step 194/972 loss 4.850 acc 0.705
+    02:10:58   ep 2 step 388/972 loss 4.821 acc 0.709
+    02:11:57   ep 2 step 582/972 loss 4.810 acc 0.709
+    02:12:56   ep 2 step 776/972 loss 4.780 acc 0.712
+    02:13:55   ep 2 step 970/972 loss 4.752 acc 0.714
+    02:16:13 ep 2: loss 4.752 acc 0.714 | vox1 EER 0.0908 (leaky 0.0885) rank1 0.739  *best* | train 4.9 min, eval 2.3 min
+    02:16:17   steps 1-10: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:16:47   steps 11-110: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:17:12   ep 3 step 194/972 loss 4.279 acc 0.759
+    02:18:11   ep 3 step 388/972 loss 4.300 acc 0.756
+    02:19:10   ep 3 step 582/972 loss 4.294 acc 0.755
+    02:20:09   ep 3 step 776/972 loss 4.289 acc 0.755
+    02:21:09   ep 3 step 970/972 loss 4.282 acc 0.755
+    02:23:26 ep 3: loss 4.281 acc 0.755 | vox1 EER 0.0892 (leaky 0.0869) rank1 0.751  *best* | train 4.9 min, eval 2.3 min
+    02:23:30   steps 1-10: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:24:00   steps 11-110: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:24:26   ep 4 step 194/972 loss 3.907 acc 0.787
+    02:25:25   ep 4 step 388/972 loss 3.924 acc 0.785
+    02:26:24   ep 4 step 582/972 loss 3.936 acc 0.784
+    02:27:23   ep 4 step 776/972 loss 3.946 acc 0.783
+    02:28:22   ep 4 step 970/972 loss 3.946 acc 0.783
+    02:30:40 ep 4: loss 3.946 acc 0.783 | vox1 EER 0.0848 (leaky 0.0825) rank1 0.759  *best* | train 4.9 min, eval 2.3 min
+    02:30:43   steps 1-10: 305 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:31:14   steps 11-110: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:31:39   ep 5 step 194/972 loss 3.619 acc 0.811
+    02:32:38   ep 5 step 388/972 loss 3.658 acc 0.807
+    02:33:37   ep 5 step 582/972 loss 3.676 acc 0.806
+    02:34:36   ep 5 step 776/972 loss 3.676 acc 0.805
+    02:35:35   ep 5 step 970/972 loss 3.678 acc 0.804
+    02:37:53 ep 5: loss 3.678 acc 0.804 | vox1 EER 0.0820 (leaky 0.0798) rank1 0.768  *best* | train 4.9 min, eval 2.3 min
+    02:37:57   steps 1-10: 305 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:38:27   steps 11-110: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:38:52   ep 6 step 194/972 loss 3.417 acc 0.827
+    02:39:51   ep 6 step 388/972 loss 3.426 acc 0.826
+    02:40:50   ep 6 step 582/972 loss 3.443 acc 0.823
+    02:41:49   ep 6 step 776/972 loss 3.452 acc 0.822
+    02:42:48   ep 6 step 970/972 loss 3.460 acc 0.821
+    02:45:06 ep 6: loss 3.460 acc 0.821 | vox1 EER 0.0813 (leaky 0.0791) rank1 0.771  *best* | train 4.9 min, eval 2.3 min
+    02:45:10   steps 1-10: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:45:40   steps 11-110: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:46:05   ep 7 step 194/972 loss 3.203 acc 0.843
+    02:47:05   ep 7 step 388/972 loss 3.238 acc 0.839
+    02:48:04   ep 7 step 582/972 loss 3.251 acc 0.837
+    02:49:03   ep 7 step 776/972 loss 3.264 acc 0.836
+    02:50:02   ep 7 step 970/972 loss 3.275 acc 0.835
+    02:52:20 ep 7: loss 3.275 acc 0.835 | vox1 EER 0.0811 (leaky 0.0790) rank1 0.772  *best* | train 4.9 min, eval 2.3 min
+    02:52:23   steps 1-10: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:52:54   steps 11-110: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    02:53:19   ep 8 step 194/972 loss 3.048 acc 0.853
+    02:54:18   ep 8 step 388/972 loss 3.064 acc 0.852
+    02:55:17   ep 8 step 582/972 loss 3.078 acc 0.850
+    02:56:16   ep 8 step 776/972 loss 3.096 acc 0.848
+    02:57:15   ep 8 step 970/972 loss 3.112 acc 0.847
+    02:59:33 ep 8: loss 3.112 acc 0.847 | vox1 EER 0.0807 (leaky 0.0786) rank1 0.772  *best* | train 4.9 min, eval 2.3 min
+    02:59:37   steps 1-10: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    03:00:07   steps 11-110: 304 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    03:00:32   ep 9 step 194/972 loss 2.869 acc 0.866
+    03:01:31   ep 9 step 388/972 loss 2.909 acc 0.863
+    03:02:30   ep 9 step 582/972 loss 2.922 acc 0.862
+    03:03:29   ep 9 step 776/972 loss 2.946 acc 0.859
+    03:04:28   ep 9 step 970/972 loss 2.963 acc 0.858
+    03:06:46 ep 9: loss 2.963 acc 0.858 | vox1 EER 0.0809 (leaky 0.0788) rank1 0.774 | train 4.9 min, eval 2.3 min
+    03:06:46 best epoch 8: vox1 EER 0.0807 rank1 0.772 | last epoch 9: 0.0809
+    history_zca80.json best: {'epoch': 8, 'eer': 0.08072865713311086, 'eer_leaky': 0.07861452790103492, 'rank1': 0.7724016944075992}
+    ep  0 loss 8.475 acc 0.362 EER 0.1114 leaky 0.1087 rank1 0.622 train 4.9 min eval 2.3 min
+    ep  1 loss 5.593 acc 0.639 EER 0.1014 leaky 0.0987 rank1 0.706 train 4.9 min eval 2.3 min
+    ep  2 loss 4.752 acc 0.714 EER 0.0908 leaky 0.0885 rank1 0.739 train 4.9 min eval 2.3 min
+    ep  3 loss 4.281 acc 0.755 EER 0.0892 leaky 0.0869 rank1 0.751 train 4.9 min eval 2.3 min
+    ep  4 loss 3.946 acc 0.783 EER 0.0848 leaky 0.0825 rank1 0.759 train 4.9 min eval 2.3 min
+    ep  5 loss 3.678 acc 0.804 EER 0.0820 leaky 0.0798 rank1 0.768 train 4.9 min eval 2.3 min
+    ep  6 loss 3.460 acc 0.821 EER 0.0813 leaky 0.0791 rank1 0.771 train 4.9 min eval 2.3 min
+    ep  7 loss 3.275 acc 0.835 EER 0.0811 leaky 0.0790 rank1 0.772 train 4.9 min eval 2.3 min
+    ep  8 loss 3.112 acc 0.847 EER 0.0807 leaky 0.0786 rank1 0.772 train 4.9 min eval 2.3 min
+    ep  9 loss 2.963 acc 0.858 EER 0.0809 leaky 0.0788 rank1 0.774 train 4.9 min eval 2.3 min
+    session 1.22 h
+    /usr/local/lib/python3.12/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+    cells[i][c] = re.sub('\\\\\|', '|', cell)
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 50545 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 464555 bytes to __results__.html

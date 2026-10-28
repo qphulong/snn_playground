@@ -1,0 +1,8 @@
+qphulong/ann-backend-triplet-fingerprints@72 spk:zca20_4t
+qphulong/ann-backend-triplet-fingerprints@73 zca80
+phlongquan/ann-backend-triplet-fingerprints@5 spk:zca40_sust
+phlongquan/ann-backend-triplet-fingerprints@6 spk:zca40_on
+phulongquan02/ann-be-fingerprint@3 spk:gamma40
+phulongquan02/ann-be-fingerprint@4 spk:delta40
+quanphulong03/ann-be-fingerprint@4 spk:mel80_rate
+quanphulong03/ann-be-fingerprint@5 mel80

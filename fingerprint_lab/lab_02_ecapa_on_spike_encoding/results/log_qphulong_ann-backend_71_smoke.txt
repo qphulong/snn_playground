@@ -1,0 +1,111 @@
+qphulong/ann-backend-triplet-fingerprints@v71: COMPLETE | up 32 min | silent 1 min | no progress 1 min | 116 lines | complete
+    0.00s - Debugger warning: It seems that frozen modules are being used, which may
+    0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+    0.00s - to python to disable frozen modules.
+    0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+    0.00s - Debugger warning: It seems that frozen modules are being used, which may
+    0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+    0.00s - to python to disable frozen modules.
+    0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+    session started 2026-10-28T01:11:22Z
+    session started 01:11:22 cpus: 4 | spike-enc ECAPA spk:zca20_4t+mel80+zca80 smoke code@7f4fab2+dirty 2026-10-28 08:11
+    name, memory.total [MiB]
+    Tesla T4, 15360 MiB
+    Tesla T4, 15360 MiB
+    total        used        free      shared  buff/cache   available
+    Mem:              31           0          25           0           4          30
+    Swap:              0           0           0
+    Filesystem      Size  Used Avail Use% Mounted on
+    overlay         8.0T  7.0T  1.1T  88% /
+    /dev/loop2       20G  180K   20G   1% /kaggle/working
+    spk:zca20_4t -> /kaggle/input/spike-encodings-input-layer (5, 7)
+    mel80 -> /kaggle/input/spike-encodings-input-layer (5, 7)
+    zca80 -> /kaggle/input/vox1and2-fingerprints-tripletstdp (5, 7)
+    Writing ceiling.py
+    01:11:31 frames 5.0 GB, /tmp/ceiling_frames free 1126.1 GB
+    01:12:35   5 shards of zca20_4t frames ({'local'}) in 64s
+    01:12:35 frames 2.3 GB, /tmp/ceiling_frames free 1121.2 GB
+    01:13:12   7 shards of zca20_4t frames ({'local'}) in 37s
+    01:13:12 device cuda Tesla T4 | input spk:zca20_4t | train 249086 rows 1000 speakers, mean 498 frames | eval 116855 rows 1251 speakers 22496 sessions | loaded i
+    01:13:19 ECAPA-TDNN C=512: 6.98M params (+ AAM 0.19M) | epochs 0..1
+    01:13:27   steps 1-10: 287 ms/step (0 waiting for data) -> ~4.6 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:13:41   ep 0 step 60/300 loss 12.568 acc 0.032
+    01:13:55   steps 11-110: 285 ms/step (0 waiting for data) -> ~4.6 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:13:58   ep 0 step 120/300 loss 11.865 acc 0.065
+    01:14:15   ep 0 step 180/300 loss 11.387 acc 0.096
+    01:14:33   ep 0 step 240/300 loss 11.011 acc 0.125
+    01:14:51   ep 0 step 300/300 loss 10.699 acc 0.152
+    01:17:15 ep 0: loss 10.699 acc 0.152 | vox1 EER 0.1588 (leaky 0.1551) rank1 0.392  *best* | train 1.5 min, eval 2.4 min
+    01:17:19   steps 1-10: 325 ms/step (0 waiting for data) -> ~5.3 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:17:35   ep 1 step 60/300 loss 8.994 acc 0.307
+    01:17:51   steps 11-110: 323 ms/step (0 waiting for data) -> ~5.2 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:17:54   ep 1 step 120/300 loss 8.808 acc 0.323
+    01:18:13   ep 1 step 180/300 loss 8.635 acc 0.341
+    01:18:33   ep 1 step 240/300 loss 8.474 acc 0.358
+    01:18:52   ep 1 step 300/300 loss 8.331 acc 0.373
+    01:21:15 ep 1: loss 8.331 acc 0.373 | vox1 EER 0.1292 (leaky 0.1260) rank1 0.529  *best* | train 1.6 min, eval 2.4 min
+    01:21:15 best epoch 1: vox1 EER 0.1292 rank1 0.529 | last epoch 1: 0.1292
+    01:21:22 frames 9.9 GB, /tmp/ceiling_frames free 1126.1 GB
+    01:23:59   5 shards of mel frames ({'local'}) in 157s
+    01:23:59 frames 4.6 GB, /tmp/ceiling_frames free 1116.2 GB
+    01:25:05   7 shards of mel frames ({'local'}) in 66s
+    01:25:05 device cuda Tesla T4 | input mel80 | train 249086 rows 1000 speakers, mean 498 frames | eval 116855 rows 1251 speakers 22496 sessions | loaded in 223s
+    01:25:08 ECAPA-TDNN C=512: 6.98M params (+ AAM 0.19M) | epochs 0..1
+    01:25:21   steps 1-10: 290 ms/step (0 waiting for data) -> ~4.7 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:25:35   ep 0 step 60/300 loss 13.027 acc 0.009
+    01:25:50   steps 11-110: 291 ms/step (0 waiting for data) -> ~4.7 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:25:53   ep 0 step 120/300 loss 12.523 acc 0.020
+    01:26:11   ep 0 step 180/300 loss 12.123 acc 0.040
+    01:26:30   ep 0 step 240/300 loss 11.781 acc 0.062
+    01:26:49   ep 0 step 300/300 loss 11.478 acc 0.085
+    01:29:14 ep 0: loss 11.478 acc 0.085 | vox1 EER 0.1782 (leaky 0.1746) rank1 0.335  *best* | train 1.7 min, eval 2.4 min
+    01:29:18   steps 1-10: 320 ms/step (0 waiting for data) -> ~5.2 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:29:33   ep 1 step 60/300 loss 9.726 acc 0.232
+    01:29:50   steps 11-110: 321 ms/step (0 waiting for data) -> ~5.2 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:29:53   ep 1 step 120/300 loss 9.523 acc 0.250
+    01:30:12   ep 1 step 180/300 loss 9.319 acc 0.271
+    01:30:31   ep 1 step 240/300 loss 9.132 acc 0.291
+    01:30:51   ep 1 step 300/300 loss 8.955 acc 0.309
+    01:33:14 ep 1: loss 8.955 acc 0.309 | vox1 EER 0.1289 (leaky 0.1259) rank1 0.546  *best* | train 1.6 min, eval 2.4 min
+    01:33:14 best epoch 1: vox1 EER 0.1289 rank1 0.546 | last epoch 1: 0.1289
+    01:33:22 frames 2.5 GB, /tmp/ceiling_frames free 1126.1 GB
+    01:34:06   5 shards of zca frames ({'local'}) in 44s
+    01:34:06 frames 1.2 GB, /tmp/ceiling_frames free 1123.6 GB
+    01:34:38   7 shards of zca frames ({'local'}) in 32s
+    01:34:39 device cuda Tesla T4 | input zca80 | train 249086 rows 1000 speakers, mean 498 frames | eval 116855 rows 1251 speakers 22496 sessions | loaded in 77s
+    01:34:42 ECAPA-TDNN C=512: 6.98M params (+ AAM 0.19M) | epochs 0..1
+    01:34:46   steps 1-10: 293 ms/step (0 waiting for data) -> ~4.8 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:35:01   ep 0 step 60/300 loss 12.502 acc 0.035
+    01:35:16   steps 11-110: 303 ms/step (0 waiting for data) -> ~4.9 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:35:19   ep 0 step 120/300 loss 11.805 acc 0.067
+    01:35:39   ep 0 step 180/300 loss 11.337 acc 0.099
+    01:35:59   ep 0 step 240/300 loss 10.970 acc 0.128
+    01:36:19   ep 0 step 300/300 loss 10.660 acc 0.155
+    01:38:42 ep 0: loss 10.660 acc 0.155 | vox1 EER 0.1569 (leaky 0.1533) rank1 0.388  *best* | train 1.6 min, eval 2.4 min
+    01:38:46   steps 1-10: 324 ms/step (0 waiting for data) -> ~5.2 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:39:02   ep 1 step 60/300 loss 8.959 acc 0.309
+    01:39:18   steps 11-110: 324 ms/step (0 waiting for data) -> ~5.3 min per full epoch (972 steps) | GPU peak 4.1 GB
+    01:39:21   ep 1 step 120/300 loss 8.766 acc 0.326
+    01:39:41   ep 1 step 180/300 loss 8.586 acc 0.346
+    01:40:00   ep 1 step 240/300 loss 8.413 acc 0.363
+    01:40:20   ep 1 step 300/300 loss 8.263 acc 0.379
+    01:42:43 ep 1: loss 8.263 acc 0.379 | vox1 EER 0.1287 (leaky 0.1256) rank1 0.531  *best* | train 1.6 min, eval 2.4 min
+    01:42:44 best epoch 1: vox1 EER 0.1287 rank1 0.531 | last epoch 1: 0.1287
+    history_mel80.json best: {'epoch': 1, 'eer': 0.12894716723407082, 'eer_leaky': 0.12591128918728958, 'rank1': 0.5455222284027214}
+    ep  0 loss 11.478 acc 0.085 EER 0.1782 leaky 0.1746 rank1 0.335 train 1.7 min eval 2.4 min
+    ep  1 loss 8.955 acc 0.309 EER 0.1289 leaky 0.1259 rank1 0.546 train 1.6 min eval 2.4 min
+    history_spk_zca20_4t.json best: {'epoch': 1, 'eer': 0.12915643514625075, 'eer_leaky': 0.1259683527835559, 'rank1': 0.5290916092593385}
+    ep  0 loss 10.699 acc 0.152 EER 0.1588 leaky 0.1551 rank1 0.392 train 1.5 min eval 2.4 min
+    ep  1 loss 8.331 acc 0.373 EER 0.1292 leaky 0.1260 rank1 0.529 train 1.6 min eval 2.4 min
+    history_zca80.json best: {'epoch': 1, 'eer': 0.12867414968264612, 'eer_leaky': 0.1255501313532206, 'rank1': 0.530982841983655}
+    ep  0 loss 10.660 acc 0.155 EER 0.1569 leaky 0.1533 rank1 0.388 train 1.6 min eval 2.4 min
+    ep  1 loss 8.263 acc 0.379 EER 0.1287 leaky 0.1256 rank1 0.531 train 1.6 min eval 2.4 min
+    session 0.52 h
+    /usr/local/lib/python3.12/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+    cells[i][c] = re.sub('\\\\\|', '|', cell)
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 50571 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 467051 bytes to __results__.html

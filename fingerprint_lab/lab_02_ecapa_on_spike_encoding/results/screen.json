@@ -1,0 +1,1031 @@
+{
+ "note": "parsed from the session logs (all 8 COMPLETE 2026-10-28); train vox2 s01-05 k=8 + 1 aug copy (249,086 rows, 1,000 speakers); eval = full vox1 116,855 clips, lab_02 ann_backend.verify protocol (same-session pairs excluded); ECAPA C=512, 10 epochs",
+ "snn_reference_eer": 0.163,
+ "rule": "spike encoding within ~20% of the zca80 drive EER = spiking keeps identity",
+ "runs": {
+  "spk:zca20_4t": {
+   "run": "qphulong/ann-backend-triplet-fingerprints v72",
+   "log": "results/log_qphulong_ann-backend-triplet-fingerprints_72_spk_zca20_4t.txt",
+   "train_rows": 249086,
+   "epochs": 10,
+   "best": {
+    "epoch": 7,
+    "loss": 3.553,
+    "train_acc": 0.813,
+    "eer": 0.0821,
+    "eer_leaky": 0.08,
+    "rank1": 0.753,
+    "train_min": 5.4,
+    "eval_min": 2.5
+   },
+   "last": {
+    "epoch": 9,
+    "loss": 3.221,
+    "train_acc": 0.839,
+    "eer": 0.0832,
+    "eer_leaky": 0.081,
+    "rank1": 0.75,
+    "train_min": 5.4,
+    "eval_min": 2.4
+   },
+   "history": [
+    {
+     "epoch": 0,
+     "loss": 8.604,
+     "train_acc": 0.348,
+     "eer": 0.1129,
+     "eer_leaky": 0.1101,
+     "rank1": 0.606,
+     "train_min": 5.4,
+     "eval_min": 2.5
+    },
+    {
+     "epoch": 1,
+     "loss": 5.865,
+     "train_acc": 0.613,
+     "eer": 0.1011,
+     "eer_leaky": 0.0986,
+     "rank1": 0.689,
+     "train_min": 5.5,
+     "eval_min": 2.5
+    },
+    {
+     "epoch": 2,
+     "loss": 5.049,
+     "train_acc": 0.688,
+     "eer": 0.0956,
+     "eer_leaky": 0.0931,
+     "rank1": 0.718,
+     "train_min": 5.5,
+     "eval_min": 2.5
+    },
+    {
+     "epoch": 3,
+     "loss": 4.576,
+     "train_acc": 0.73,
+     "eer": 0.0879,
+     "eer_leaky": 0.0856,
+     "rank1": 0.737,
+     "train_min": 5.4,
+     "eval_min": 2.5
+    },
+    {
+     "epoch": 4,
+     "loss": 4.245,
+     "train_acc": 0.758,
+     "eer": 0.0872,
+     "eer_leaky": 0.0849,
+     "rank1": 0.741,
+     "train_min": 5.4,
+     "eval_min": 2.5
+    },
+    {
+     "epoch": 5,
+     "loss": 3.967,
+     "train_acc": 0.78,
+     "eer": 0.0858,
+     "eer_leaky": 0.0835,
+     "rank1": 0.748,
+     "train_min": 5.4,
+     "eval_min": 2.5
+    },
+    {
+     "epoch": 6,
+     "loss": 3.744,
+     "train_acc": 0.798,
+     "eer": 0.0834,
+     "eer_leaky": 0.0812,
+     "rank1": 0.748,
+     "train_min": 5.4,
+     "eval_min": 2.5
+    },
+    {
+     "epoch": 7,
+     "loss": 3.553,
+     "train_acc": 0.813,
+     "eer": 0.0821,
+     "eer_leaky": 0.08,
+     "rank1": 0.753,
+     "train_min": 5.4,
+     "eval_min": 2.5
+    },
+    {
+     "epoch": 8,
+     "loss": 3.381,
+     "train_acc": 0.826,
+     "eer": 0.0831,
+     "eer_leaky": 0.081,
+     "rank1": 0.751,
+     "train_min": 5.5,
+     "eval_min": 2.5
+    },
+    {
+     "epoch": 9,
+     "loss": 3.221,
+     "train_acc": 0.839,
+     "eer": 0.0832,
+     "eer_leaky": 0.081,
+     "rank1": 0.75,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    }
+   ]
+  },
+  "zca80": {
+   "run": "qphulong/ann-backend-triplet-fingerprints v73",
+   "log": "results/log_qphulong_ann-backend-triplet-fingerprints_73_zca80.txt",
+   "train_rows": 249086,
+   "epochs": 10,
+   "best": {
+    "epoch": 8,
+    "loss": 3.112,
+    "train_acc": 0.847,
+    "eer": 0.0807,
+    "eer_leaky": 0.0786,
+    "rank1": 0.772,
+    "train_min": 4.9,
+    "eval_min": 2.3
+   },
+   "last": {
+    "epoch": 9,
+    "loss": 2.963,
+    "train_acc": 0.858,
+    "eer": 0.0809,
+    "eer_leaky": 0.0788,
+    "rank1": 0.774,
+    "train_min": 4.9,
+    "eval_min": 2.3
+   },
+   "history": [
+    {
+     "epoch": 0,
+     "loss": 8.475,
+     "train_acc": 0.362,
+     "eer": 0.1114,
+     "eer_leaky": 0.1087,
+     "rank1": 0.622,
+     "train_min": 4.9,
+     "eval_min": 2.3
+    },
+    {
+     "epoch": 1,
+     "loss": 5.593,
+     "train_acc": 0.639,
+     "eer": 0.1014,
+     "eer_leaky": 0.0987,
+     "rank1": 0.706,
+     "train_min": 4.9,
+     "eval_min": 2.3
+    },
+    {
+     "epoch": 2,
+     "loss": 4.752,
+     "train_acc": 0.714,
+     "eer": 0.0908,
+     "eer_leaky": 0.0885,
+     "rank1": 0.739,
+     "train_min": 4.9,
+     "eval_min": 2.3
+    },
+    {
+     "epoch": 3,
+     "loss": 4.281,
+     "train_acc": 0.755,
+     "eer": 0.0892,
+     "eer_leaky": 0.0869,
+     "rank1": 0.751,
+     "train_min": 4.9,
+     "eval_min": 2.3
+    },
+    {
+     "epoch": 4,
+     "loss": 3.946,
+     "train_acc": 0.783,
+     "eer": 0.0848,
+     "eer_leaky": 0.0825,
+     "rank1": 0.759,
+     "train_min": 4.9,
+     "eval_min": 2.3
+    },
+    {
+     "epoch": 5,
+     "loss": 3.678,
+     "train_acc": 0.804,
+     "eer": 0.082,
+     "eer_leaky": 0.0798,
+     "rank1": 0.768,
+     "train_min": 4.9,
+     "eval_min": 2.3
+    },
+    {
+     "epoch": 6,
+     "loss": 3.46,
+     "train_acc": 0.821,
+     "eer": 0.0813,
+     "eer_leaky": 0.0791,
+     "rank1": 0.771,
+     "train_min": 4.9,
+     "eval_min": 2.3
+    },
+    {
+     "epoch": 7,
+     "loss": 3.275,
+     "train_acc": 0.835,
+     "eer": 0.0811,
+     "eer_leaky": 0.079,
+     "rank1": 0.772,
+     "train_min": 4.9,
+     "eval_min": 2.3
+    },
+    {
+     "epoch": 8,
+     "loss": 3.112,
+     "train_acc": 0.847,
+     "eer": 0.0807,
+     "eer_leaky": 0.0786,
+     "rank1": 0.772,
+     "train_min": 4.9,
+     "eval_min": 2.3
+    },
+    {
+     "epoch": 9,
+     "loss": 2.963,
+     "train_acc": 0.858,
+     "eer": 0.0809,
+     "eer_leaky": 0.0788,
+     "rank1": 0.774,
+     "train_min": 4.9,
+     "eval_min": 2.3
+    }
+   ]
+  },
+  "spk:zca40_sust": {
+   "run": "phlongquan/ann-backend-triplet-fingerprints v5",
+   "log": "results/log_phlongquan_ann-backend-triplet-fingerprints_5_spk_zca40_sust.txt",
+   "train_rows": 249086,
+   "epochs": 10,
+   "best": {
+    "epoch": 7,
+    "loss": 3.128,
+    "train_acc": 0.844,
+    "eer": 0.079,
+    "eer_leaky": 0.0769,
+    "rank1": 0.78,
+    "train_min": 5.3,
+    "eval_min": 2.4
+   },
+   "last": {
+    "epoch": 9,
+    "loss": 2.815,
+    "train_acc": 0.866,
+    "eer": 0.079,
+    "eer_leaky": 0.0769,
+    "rank1": 0.78,
+    "train_min": 5.3,
+    "eval_min": 2.4
+   },
+   "history": [
+    {
+     "epoch": 0,
+     "loss": 8.176,
+     "train_acc": 0.395,
+     "eer": 0.107,
+     "eer_leaky": 0.1043,
+     "rank1": 0.65,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 1,
+     "loss": 5.381,
+     "train_acc": 0.658,
+     "eer": 0.0955,
+     "eer_leaky": 0.093,
+     "rank1": 0.724,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 2,
+     "loss": 4.577,
+     "train_acc": 0.73,
+     "eer": 0.0874,
+     "eer_leaky": 0.0851,
+     "rank1": 0.751,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 3,
+     "loss": 4.11,
+     "train_acc": 0.768,
+     "eer": 0.0833,
+     "eer_leaky": 0.0811,
+     "rank1": 0.766,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 4,
+     "loss": 3.786,
+     "train_acc": 0.795,
+     "eer": 0.083,
+     "eer_leaky": 0.0809,
+     "rank1": 0.772,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 5,
+     "loss": 3.528,
+     "train_acc": 0.814,
+     "eer": 0.0807,
+     "eer_leaky": 0.0786,
+     "rank1": 0.777,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 6,
+     "loss": 3.314,
+     "train_acc": 0.83,
+     "eer": 0.0807,
+     "eer_leaky": 0.0785,
+     "rank1": 0.778,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 7,
+     "loss": 3.128,
+     "train_acc": 0.844,
+     "eer": 0.079,
+     "eer_leaky": 0.0769,
+     "rank1": 0.78,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 8,
+     "loss": 2.961,
+     "train_acc": 0.856,
+     "eer": 0.0792,
+     "eer_leaky": 0.0771,
+     "rank1": 0.78,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 9,
+     "loss": 2.815,
+     "train_acc": 0.866,
+     "eer": 0.079,
+     "eer_leaky": 0.0769,
+     "rank1": 0.78,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    }
+   ]
+  },
+  "spk:zca40_on": {
+   "run": "phlongquan/ann-backend-triplet-fingerprints v6",
+   "log": "results/log_phlongquan_ann-backend-triplet-fingerprints_6_spk_zca40_on.txt",
+   "train_rows": 249086,
+   "epochs": 10,
+   "best": {
+    "epoch": 8,
+    "loss": 3.474,
+    "train_acc": 0.822,
+    "eer": 0.0873,
+    "eer_leaky": 0.085,
+    "rank1": 0.732,
+    "train_min": 5.2,
+    "eval_min": 2.4
+   },
+   "last": {
+    "epoch": 9,
+    "loss": 3.313,
+    "train_acc": 0.834,
+    "eer": 0.0875,
+    "eer_leaky": 0.0852,
+    "rank1": 0.734,
+    "train_min": 5.2,
+    "eval_min": 2.4
+   },
+   "history": [
+    {
+     "epoch": 0,
+     "loss": 8.689,
+     "train_acc": 0.339,
+     "eer": 0.1232,
+     "eer_leaky": 0.1202,
+     "rank1": 0.575,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 1,
+     "loss": 6.067,
+     "train_acc": 0.594,
+     "eer": 0.1073,
+     "eer_leaky": 0.1046,
+     "rank1": 0.652,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 2,
+     "loss": 5.229,
+     "train_acc": 0.673,
+     "eer": 0.099,
+     "eer_leaky": 0.0965,
+     "rank1": 0.692,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 3,
+     "loss": 4.728,
+     "train_acc": 0.719,
+     "eer": 0.0933,
+     "eer_leaky": 0.0909,
+     "rank1": 0.711,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 4,
+     "loss": 4.379,
+     "train_acc": 0.749,
+     "eer": 0.0912,
+     "eer_leaky": 0.0888,
+     "rank1": 0.719,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 5,
+     "loss": 4.088,
+     "train_acc": 0.774,
+     "eer": 0.0898,
+     "eer_leaky": 0.0875,
+     "rank1": 0.725,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 6,
+     "loss": 3.856,
+     "train_acc": 0.791,
+     "eer": 0.088,
+     "eer_leaky": 0.0858,
+     "rank1": 0.73,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 7,
+     "loss": 3.656,
+     "train_acc": 0.807,
+     "eer": 0.0874,
+     "eer_leaky": 0.0852,
+     "rank1": 0.732,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 8,
+     "loss": 3.474,
+     "train_acc": 0.822,
+     "eer": 0.0873,
+     "eer_leaky": 0.085,
+     "rank1": 0.732,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 9,
+     "loss": 3.313,
+     "train_acc": 0.834,
+     "eer": 0.0875,
+     "eer_leaky": 0.0852,
+     "rank1": 0.734,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    }
+   ]
+  },
+  "spk:gamma40": {
+   "run": "phulongquan02/ann-be-fingerprint v3",
+   "log": "results/log_phulongquan02_ann-be-fingerprint_3_spk_gamma40.txt",
+   "train_rows": 249086,
+   "epochs": 10,
+   "best": {
+    "epoch": 9,
+    "loss": 3.399,
+    "train_acc": 0.836,
+    "eer": 0.0922,
+    "eer_leaky": 0.0898,
+    "rank1": 0.694,
+    "train_min": 5.4,
+    "eval_min": 2.4
+   },
+   "last": {
+    "epoch": 9,
+    "loss": 3.399,
+    "train_acc": 0.836,
+    "eer": 0.0922,
+    "eer_leaky": 0.0898,
+    "rank1": 0.694,
+    "train_min": 5.4,
+    "eval_min": 2.4
+   },
+   "history": [
+    {
+     "epoch": 0,
+     "loss": 9.394,
+     "train_acc": 0.264,
+     "eer": 0.1444,
+     "eer_leaky": 0.141,
+     "rank1": 0.461,
+     "train_min": 5.4,
+     "eval_min": 2.5
+    },
+    {
+     "epoch": 1,
+     "loss": 6.54,
+     "train_acc": 0.545,
+     "eer": 0.1249,
+     "eer_leaky": 0.1219,
+     "rank1": 0.565,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 2,
+     "loss": 5.513,
+     "train_acc": 0.647,
+     "eer": 0.1136,
+     "eer_leaky": 0.1107,
+     "rank1": 0.617,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 3,
+     "loss": 4.956,
+     "train_acc": 0.701,
+     "eer": 0.107,
+     "eer_leaky": 0.1043,
+     "rank1": 0.643,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 4,
+     "loss": 4.558,
+     "train_acc": 0.738,
+     "eer": 0.1011,
+     "eer_leaky": 0.0986,
+     "rank1": 0.661,
+     "train_min": 5.5,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 5,
+     "loss": 4.24,
+     "train_acc": 0.767,
+     "eer": 0.0993,
+     "eer_leaky": 0.0967,
+     "rank1": 0.672,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 6,
+     "loss": 3.978,
+     "train_acc": 0.789,
+     "eer": 0.0925,
+     "eer_leaky": 0.0901,
+     "rank1": 0.683,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 7,
+     "loss": 3.765,
+     "train_acc": 0.807,
+     "eer": 0.0941,
+     "eer_leaky": 0.0917,
+     "rank1": 0.687,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 8,
+     "loss": 3.568,
+     "train_acc": 0.823,
+     "eer": 0.0929,
+     "eer_leaky": 0.0906,
+     "rank1": 0.689,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 9,
+     "loss": 3.399,
+     "train_acc": 0.836,
+     "eer": 0.0922,
+     "eer_leaky": 0.0898,
+     "rank1": 0.694,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    }
+   ]
+  },
+  "spk:delta40": {
+   "run": "phulongquan02/ann-be-fingerprint v4",
+   "log": "results/log_phulongquan02_ann-be-fingerprint_4_spk_delta40.txt",
+   "train_rows": 249086,
+   "epochs": 10,
+   "best": {
+    "epoch": 9,
+    "loss": 5.448,
+    "train_acc": 0.658,
+    "eer": 0.1624,
+    "eer_leaky": 0.1585,
+    "rank1": 0.391,
+    "train_min": 5.3,
+    "eval_min": 2.4
+   },
+   "last": {
+    "epoch": 9,
+    "loss": 5.448,
+    "train_acc": 0.658,
+    "eer": 0.1624,
+    "eer_leaky": 0.1585,
+    "rank1": 0.391,
+    "train_min": 5.3,
+    "eval_min": 2.4
+   },
+   "history": [
+    {
+     "epoch": 0,
+     "loss": 10.792,
+     "train_acc": 0.122,
+     "eer": 0.2158,
+     "eer_leaky": 0.2109,
+     "rank1": 0.204,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 1,
+     "loss": 8.884,
+     "train_acc": 0.295,
+     "eer": 0.1918,
+     "eer_leaky": 0.1874,
+     "rank1": 0.279,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 2,
+     "loss": 7.79,
+     "train_acc": 0.406,
+     "eer": 0.1811,
+     "eer_leaky": 0.1769,
+     "rank1": 0.318,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 3,
+     "loss": 7.139,
+     "train_acc": 0.474,
+     "eer": 0.182,
+     "eer_leaky": 0.1778,
+     "rank1": 0.341,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 4,
+     "loss": 6.714,
+     "train_acc": 0.521,
+     "eer": 0.1734,
+     "eer_leaky": 0.1694,
+     "rank1": 0.358,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 5,
+     "loss": 6.384,
+     "train_acc": 0.557,
+     "eer": 0.1819,
+     "eer_leaky": 0.1779,
+     "rank1": 0.373,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 6,
+     "loss": 6.1,
+     "train_acc": 0.588,
+     "eer": 0.1716,
+     "eer_leaky": 0.1676,
+     "rank1": 0.379,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 7,
+     "loss": 5.864,
+     "train_acc": 0.615,
+     "eer": 0.1693,
+     "eer_leaky": 0.1654,
+     "rank1": 0.383,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 8,
+     "loss": 5.641,
+     "train_acc": 0.637,
+     "eer": 0.1629,
+     "eer_leaky": 0.159,
+     "rank1": 0.389,
+     "train_min": 5.4,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 9,
+     "loss": 5.448,
+     "train_acc": 0.658,
+     "eer": 0.1624,
+     "eer_leaky": 0.1585,
+     "rank1": 0.391,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    }
+   ]
+  },
+  "spk:mel80_rate": {
+   "run": "quanphulong03/ann-be-fingerprint v4",
+   "log": "results/log_quanphulong03_ann-be-fingerprint_4_spk_mel80_rate.txt",
+   "train_rows": 249086,
+   "epochs": 10,
+   "best": {
+    "epoch": 9,
+    "loss": 3.455,
+    "train_acc": 0.823,
+    "eer": 0.0795,
+    "eer_leaky": 0.0774,
+    "rank1": 0.766,
+    "train_min": 5.3,
+    "eval_min": 2.4
+   },
+   "last": {
+    "epoch": 9,
+    "loss": 3.455,
+    "train_acc": 0.823,
+    "eer": 0.0795,
+    "eer_leaky": 0.0774,
+    "rank1": 0.766,
+    "train_min": 5.3,
+    "eval_min": 2.4
+   },
+   "history": [
+    {
+     "epoch": 0,
+     "loss": 9.765,
+     "train_acc": 0.233,
+     "eer": 0.135,
+     "eer_leaky": 0.1318,
+     "rank1": 0.523,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 1,
+     "loss": 6.736,
+     "train_acc": 0.525,
+     "eer": 0.1122,
+     "eer_leaky": 0.1094,
+     "rank1": 0.645,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 2,
+     "loss": 5.625,
+     "train_acc": 0.633,
+     "eer": 0.0986,
+     "eer_leaky": 0.0961,
+     "rank1": 0.694,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 3,
+     "loss": 5.028,
+     "train_acc": 0.69,
+     "eer": 0.0917,
+     "eer_leaky": 0.0893,
+     "rank1": 0.724,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 4,
+     "loss": 4.622,
+     "train_acc": 0.725,
+     "eer": 0.087,
+     "eer_leaky": 0.0848,
+     "rank1": 0.739,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 5,
+     "loss": 4.292,
+     "train_acc": 0.754,
+     "eer": 0.0837,
+     "eer_leaky": 0.0815,
+     "rank1": 0.752,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 6,
+     "loss": 4.036,
+     "train_acc": 0.776,
+     "eer": 0.083,
+     "eer_leaky": 0.0808,
+     "rank1": 0.755,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 7,
+     "loss": 3.814,
+     "train_acc": 0.794,
+     "eer": 0.0809,
+     "eer_leaky": 0.0788,
+     "rank1": 0.763,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 8,
+     "loss": 3.629,
+     "train_acc": 0.809,
+     "eer": 0.0799,
+     "eer_leaky": 0.0779,
+     "rank1": 0.766,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 9,
+     "loss": 3.455,
+     "train_acc": 0.823,
+     "eer": 0.0795,
+     "eer_leaky": 0.0774,
+     "rank1": 0.766,
+     "train_min": 5.3,
+     "eval_min": 2.4
+    }
+   ]
+  },
+  "mel80": {
+   "run": "quanphulong03/ann-be-fingerprint v5",
+   "log": "results/log_quanphulong03_ann-be-fingerprint_5_mel80.txt",
+   "train_rows": 249086,
+   "epochs": 10,
+   "best": {
+    "epoch": 9,
+    "loss": 3.018,
+    "train_acc": 0.856,
+    "eer": 0.0591,
+    "eer_leaky": 0.0576,
+    "rank1": 0.876,
+    "train_min": 5.2,
+    "eval_min": 2.4
+   },
+   "last": {
+    "epoch": 9,
+    "loss": 3.018,
+    "train_acc": 0.856,
+    "eer": 0.0591,
+    "eer_leaky": 0.0576,
+    "rank1": 0.876,
+    "train_min": 5.2,
+    "eval_min": 2.4
+   },
+   "history": [
+    {
+     "epoch": 0,
+     "loss": 9.141,
+     "train_acc": 0.301,
+     "eer": 0.1149,
+     "eer_leaky": 0.1121,
+     "rank1": 0.659,
+     "train_min": 5.2,
+     "eval_min": 2.7
+    },
+    {
+     "epoch": 1,
+     "loss": 5.841,
+     "train_acc": 0.622,
+     "eer": 0.09,
+     "eer_leaky": 0.0878,
+     "rank1": 0.767,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 2,
+     "loss": 4.88,
+     "train_acc": 0.709,
+     "eer": 0.0771,
+     "eer_leaky": 0.0751,
+     "rank1": 0.809,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 3,
+     "loss": 4.361,
+     "train_acc": 0.753,
+     "eer": 0.0742,
+     "eer_leaky": 0.0723,
+     "rank1": 0.832,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 4,
+     "loss": 4.011,
+     "train_acc": 0.783,
+     "eer": 0.0678,
+     "eer_leaky": 0.066,
+     "rank1": 0.846,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 5,
+     "loss": 3.726,
+     "train_acc": 0.805,
+     "eer": 0.0638,
+     "eer_leaky": 0.0621,
+     "rank1": 0.857,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 6,
+     "loss": 3.502,
+     "train_acc": 0.822,
+     "eer": 0.064,
+     "eer_leaky": 0.0623,
+     "rank1": 0.863,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 7,
+     "loss": 3.326,
+     "train_acc": 0.835,
+     "eer": 0.0628,
+     "eer_leaky": 0.0612,
+     "rank1": 0.868,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 8,
+     "loss": 3.156,
+     "train_acc": 0.848,
+     "eer": 0.0608,
+     "eer_leaky": 0.0592,
+     "rank1": 0.873,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    },
+    {
+     "epoch": 9,
+     "loss": 3.018,
+     "train_acc": 0.856,
+     "eer": 0.0591,
+     "eer_leaky": 0.0576,
+     "rank1": 0.876,
+     "train_min": 5.2,
+     "eval_min": 2.4
+    }
+   ]
+  }
+ }
+}
