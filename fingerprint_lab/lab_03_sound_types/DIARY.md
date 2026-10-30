@@ -45,3 +45,42 @@ Reading:
   average with these readers.
 - Not a clean "no" for specialisation: the split cost (noise, size) is mixed with the content.
   Not tested (would be new runs, user's call): fewer types (K = 2-4), types + C0 together.
+
+## 2026-10-30 — Experiment 2: what do the converged weights record? (`content_vs_speaker.py`)
+
+User's go: "run step 1 first, then step 2". B_hz20_in20 exactly as the screen (in_gain / exc_scale
+of lab_02 eval_B_hz20_in20.json, converge + snapmean). Fingerprint = snapmean synapse weights w, no
+reader: mean Euclidean distance per pair level, / different-speaker distance (also centred cosine).
+Levels: noise = same clip, other noise seed; sess = same session, other clip; spk = same speaker,
+OTHER session (= the evaluation's genuine pair); diff = different speakers.
+
+Step 1 — 1600 clean screen test clips (200 speakers x 4 sessions x 2) + 800 noise reruns, 102 s.
+`results/content_vs_speaker_step1.json`.
+
+| features | noise | sess | spk | diff |
+|---|---|---|---|---|
+| STDP weights | 0.082 | 0.518 | 0.851 | 1.000 |
+| input rates (no STDP) | – | 0.486 | 0.845 | 1.000 |
+| input C0 (10 ms co-activation) | – | 0.841 | 0.928 | 1.000 |
+
+(init_test reproduced: noise 0.079, sess 0.511 there.)
+- The biggest step is changing the SESSION (0.52 -> 0.85), not the content within a session.
+  The speaker margin across sessions is thin: same speaker other session = 85% of a stranger.
+- The weights have the same structure as the plain input rates (0.52/0.85 vs 0.49/0.85).
+
+Step 2 — local vox1, 100 screen test speakers x 2 sessions with >= 8 utterances; per session two
+disjoint halves A/B of k utterances (each <= 8 s), joined into ONE input and trained as usual;
++ second noise seed for A. 1800 runs, 581 s. `results/content_vs_speaker_step2.json`.
+
+| k (clips joined) | noise | sess | spk | diff | margin diff - spk |
+|---|---|---|---|---|---|
+| 1 | 0.085 | 0.539 | 0.825 | 1.000 | 0.175 |
+| 2 | 0.065 | 0.396 | 0.786 | 1.000 | 0.214 |
+| 4 | 0.049 | 0.296 | 0.768 | 1.000 | 0.232 |
+
+- More speech averages the content out: same-session distance 0.54 -> 0.30 with 4x speech.
+- The cross-session distance barely moves (0.83 -> 0.77): the session effect stays.
+  The speaker margin grows only modestly (0.175 -> 0.232).
+- Conclusion: content is a real but secondary part; the dominant non-speaker factor in the weights is
+  the recording session (channel / room / mic), and STDP passes it through from the input rates.
+  More speech per fingerprint does not fix it. Diagnostic only (k > 1 = more audio than baselines).
