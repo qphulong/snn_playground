@@ -197,7 +197,7 @@ def build_geometry(P):
 def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast, out_ptr, out_ids,
              delays,
              v_in, a_in, last_in, v_h, vth, tr, buf_ids, buf_n,
-             X, R2, Y, O2, Xh, Yh, w, w_inh,
+             X, R2, Y, O2, Xh, Yh, w, w_inh, wf,
              pre_ptr, pre_ids, post_ptr, post_ids, syn_pre, syn_post, topo,
              hpre_ptr, hpre_ids, hpost_ptr, hpost_ids, ih_pre, ih_post, jac,
              cin, chid, fin, fhid, frame_ms, rec,
@@ -277,7 +277,7 @@ def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast,
             for p in range(pre_ptr[i], pre_ptr[i + 1]):
                 s = pre_ids[p]
                 j = syn_post[s]
-                v_h[j] += w[s] * (1.0 - tr[j])
+                v_h[j] += (w[s] + wf[s]) * (1.0 - tr[j])      # wf: fixed part (0 unless set)
                 if plastic:
                     nw = w[s] + topo[s] * (apost * Y[j] + a3post * Y[j] * R2[i]) * (w[s] - wmin)
                     hi = wmax * topo[s]
@@ -411,6 +411,8 @@ class Network:
         cin = np.zeros(N, np.int64); chid = np.zeros(H, np.int64)
         fin = np.zeros((N, nb), np.int32); fhid = np.zeros((H, nb), np.int32)
         snap_sum = np.zeros_like(w); snap_n = np.zeros(1, np.int64)
+        wf = getattr(g, "w_fixed", None)         # lab_03: optional non-plastic synapse per pair
+        wf = np.zeros_like(w) if wf is None else np.ascontiguousarray(wf, np.float64)
 
         NV, L = P.n_pre, max(P.delays) + 1
         delays = np.array(P.delays, np.int64)
@@ -441,7 +443,7 @@ class Network:
             last = e == n_epochs - 1
             snap_on = plastic and P.readout == "snapmean" and e >= P.snap_from
             _segment(I, T, g0, snap_on, raster is not None, rp, ri, plastic, record and last, op, oi,
-                     delays, *state, w, w_inh, *syn,
+                     delays, *state, w, w_inh, wf, *syn,
                      cin, chid, fin, fhid, frame_ms, last, snap_sum, snap_n, *consts)
 
         w_out = snap_sum / snap_n[0] if (P.readout == "snapmean" and snap_n[0] > 0) else w
