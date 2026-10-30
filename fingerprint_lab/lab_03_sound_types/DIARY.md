@@ -84,3 +84,23 @@ disjoint halves A/B of k utterances (each <= 8 s), joined into ONE input and tra
 - Conclusion: content is a real but secondary part; the dominant non-speaker factor in the weights is
   the recording session (channel / room / mic), and STDP passes it through from the input rates.
   More speech per fingerprint does not fix it. Diagnostic only (k > 1 = more audio than baselines).
+
+## 2026-10-30 — Experiment 3: per-clip band-mean normalisation (CMN) of the input — NEGATIVE
+
+User's go: "run the distance test". `cmn_distance.py`: coch20_dbn subtracts each band's mean over the
+clip, then the usual global mean + ZCA; ZCA + gains re-calibrated on the same 64 training clips,
+in_gain -> input 20.11 Hz (3.134), exc_scale 2.723 -> hidden 19.97 Hz. Same 1600 clean test clips +
+800 noise reruns, same levels as experiment 2 step 1. 332 s. `results/cmn_distance.json`.
+
+| features | noise | sess | spk | diff | margin diff - spk |
+|---|---|---|---|---|---|
+| weights, no CMN (exp 2) | 0.082 | 0.518 | 0.851 | 1.000 | 0.149 |
+| weights, CMN | 0.210 | 0.772 | 0.907 | 1.000 | 0.093 |
+| input rates, no CMN | – | 0.486 | 0.845 | 1.000 | 0.155 |
+| input rates, CMN | – | 0.677 | 0.874 | 1.000 | 0.126 |
+
+- CMN makes every level relatively closer to "different speakers": the speaker margin shrinks
+  (0.149 -> 0.093) and the noise floor grows relative to the spread (0.08 -> 0.21).
+- Reading: the per-band clip mean (spectral envelope) carried session AND speaker, and more speaker
+  than session in what the weights can separate. Removing it leaves the time dynamics, which the
+  converged weights record mostly as content + noise. CMN is not the lever for the STDP fingerprint.
