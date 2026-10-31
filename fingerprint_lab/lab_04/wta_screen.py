@@ -1,0 +1,166 @@
+"""wta_screen.py — lab_03 experiment 4: the fully connected soft-WTA layer (snnfp/fullwta.py) on the
+screen (6000 clips, same split / cache / input layer / readers as lab_02's screen).
+
+Config from the design probe (wta_probe.py): n_hidden, inh, hidden-rate target, extra network
+params, shared start. Start "pre<N>": the same network's STDP over N training clips played back to
+back (one pass), used as the start of every clip. Per clip: the real schedule (converge + snapmean).
+
+Readout. With full connectivity and all-to-all inhibition the hidden neurons are interchangeable,
+so the fingerprint is a SET of 80-input weight vectors. It is put in a fixed order by matching each
+clip's neurons one-to-one to the shared start (Hungarian on cosine); hidden counts get the same order.
+
+Feature sets (lab_02 screen names): weights = W (matched), weights_raw = W unmatched,
+input = input rates, rates = input + hidden rates, full = W + input + hidden rates.
+Yardstick (agreed 2026-10-30): weights must beat input by a clear margin (>= 0.01 mlp EER).
+B_hz20_in20 screen (lab_02 results/eval_B_hz20_in20.json): mlp weights 0.2343, input 0.2366,
+full 0.2342; lda weights 0.3316, input 0.2952. Also the distance table on clean test clips
+(experiment 2: weights sess 0.518 / spk 0.851).
+
+  python wta_screen.py NAME H INH TARGET [param=value ...] [init=preN] [alpha=a] [lr=x]
+      alpha: share of the excitatory budget in fixed synapses = the start (fullwta.py);
+      init: preN (STDP over N training clips) | rand | randfix | sparse | bump (data-free starts);
+      lr: scales every excitatory STDP amplitude
+      -> runs/wta_<NAME>.npz, results/wta_screen_<NAME>.json
+"""
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import json
+import multiprocessing as mp
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from snnfp import extract as X, variants as V   # noqa: E402
+from step0_lags import IN_GAIN, VERSION   # noqa: E402
+import wta_probe as WP   # noqa: E402
+from content_vs_speaker import levels, show   # noqa: E402
+
+CACHE = os.path.join(HERE, "cache", "zca20")
+_W = {}
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def _init(H, inh, exc, over, w0, cal, alpha=0.0):
+    _W["net"] = WP.FullWTANetwork(WP.make_full_params(n_hidden=H, inh=inh, exc_scale=exc, **over), w0=w0,
+                                  fixed=w0 if alpha > 0 else None, alpha=alpha)
+    _W["ex"] = X.Extractor(dict(V.get(VERSION), in_gain=IN_GAIN), cal)
+
+
+def _one(e):
+    path = os.path.join(CACHE, f"{e['idx']:06d}.npy")
+    if not os.path.exists(path):
+        return e["idx"], None
+    s = X.label_seed(e["label"])
+    r = _W["net"].run(_W["ex"].current(np.load(path), s), s)
+    return e["idx"], (r["w"].astype(np.float32), r["in_counts"].astype(np.float32),
+                      r["hid_counts"].astype(np.float32), r["T"])
+
+
+def main():
+    import evaluate as EV
+    from screen import split, zca_cal
+    from scipy.optimize import linear_sum_assignment
+    name, H, inh, target = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
+    over = {k: (v if k == "init" else float(v)) for k, v in (a.split("=") for a in sys.argv[5:])}
+    init = over.pop("init", "rand")
+    alpha = over.pop("alpha", 0.0)
+    lr = over.pop("lr", 1.0)
+    from snnfp.network import DEFAULTS
+    for k in ("apre", "apost", "a3pre", "a3post"):
+        over[k] = DEFAULTS[k] * lr
+    for k in ("n_epochs", "snap_from"):
+        if k in over:
+            over[k] = int(over[k])
+    entries = split()
+    cal = zca_cal(entries)
+    ex = X.Extractor(dict(V.get(VERSION), in_gain=IN_GAIN), cal)
+    _, cal_ents = WP.probe_sets(entries)
+    cal_cur = WP.currents(ex, cal_ents)
+    t0 = time.time()
+    w0 = None
+    if init.startswith("sparse"):     # sparse<seed>: 8 random strong inputs per neuron (seed 0 = "sparse")
+        w0 = WP.sparse_start(H, seed=int(init[6:] or 0))
+    elif init == "randfix":           # data-free: the uniform random start (seed 0), also the fixed part
+        w0 = np.random.RandomState(0).uniform(0.0, 1.0, 80 * H)
+    elif init == "bump":              # data-free: neuron k prefers a band region (Gaussian, 2 bands wide)
+        band = np.arange(80) // 4
+        ctr = (np.arange(H) + 0.5) * 20 / H - 0.5
+        w0 = (0.05 + np.exp(-0.5 * ((band[:, None] - ctr[None, :]) / 2.0) ** 2)).ravel()
+    elif init.startswith("pre"):
+        n = int(init[3:])
+        tr = [e for e in entries if e["split"] == "train" and not e["aug"]]
+        tr = [tr[k] for k in np.random.default_rng(5).choice(len(tr), n, replace=False)]
+        exc0, _ = WP.calibrate(H, inh, cal_cur, target, **over)
+        w0 = WP.pretrained_start(H, inh, exc0, WP.currents(ex, tr), over)
+        log(f"[{name}] start: STDP over {n} training clips")
+    WP._W0["x"] = w0
+    WP._W0["fixed"] = w0
+    exc, hz = WP.calibrate(H, inh, cal_cur, target, **over, init="x", alpha=alpha)
+    log(f"[{name}] exc_scale {exc:.3f} -> hidden {hz:.2f} Hz (target {target})")
+    _init(H, inh, exc, over, w0, cal, alpha)
+    _one(entries[0])                                  # JIT before forking
+    res, t1 = {}, time.time()
+    with mp.get_context("fork").Pool(os.cpu_count() or 2, _init, (H, inh, exc, over, w0, cal, alpha)) as pool:
+        for n, (i, r) in enumerate(pool.imap_unordered(_one, entries, 8), 1):
+            if r is not None:
+                res[i] = r
+            if n % 500 == 0 or n == len(entries):
+                log(f"[{name}] {n}/{len(entries)} clips {time.time() - t1:.0f}s")
+    keep = sorted(res)
+    ent = [entries[i] for i in keep]
+    net = _W["net"]
+    W0 = net.dense(net.g.w_init)
+    Wraw = np.stack([net.dense(res[i][0]) for i in keep])               # (n, 80, H)
+    perm = np.stack([linear_sum_assignment(-WP.cos_cols(W0, w))[1] for w in Wraw])
+    Wm = np.stack([w[:, p] for w, p in zip(Wraw, perm)])
+    hc = np.stack([res[i][2] for i in keep])
+    hcm = np.stack([h[p] for h, p in zip(hc, perm)])
+    ic = np.stack([res[i][1] for i in keep])
+    T = np.array([res[i][3] for i in keep], np.float64)
+    hz_n = hc * 1000.0 / T[:, None]
+    np.savez(os.path.join(HERE, "runs", f"wta_{name}.npz"), Wraw=Wraw.astype(np.float16), perm=perm,
+             in_counts=ic, hid_counts=hc, T=T, W0=W0, idx=np.array(keep),
+             person_ids=np.array([e["person_id"] for e in ent]),
+             session_ids=np.array([e["session_id"] for e in ent]),
+             split=np.array([e["split"] for e in ent]), aug=np.array([bool(e["aug"]) for e in ent]))
+    health = dict(hz_mean=float(hz_n.mean()), hz_min=float(hz_n.min(1).mean()),
+                  hz_max=float(hz_n.max(1).mean()), silent=float((hz_n < 0.5).mean()))
+    log(f"[{name}] health " + " ".join(f"{k} {v:.3f}" for k, v in health.items()))
+
+    d = dict(W=Wm.reshape(len(keep), -1), Wraw=Wraw.reshape(len(keep), -1),
+             IA=EV._norm_act(ic), HA=EV._norm_act(hcm),
+             pid=np.array([e["person_id"] for e in ent]).astype(str),
+             sid=np.array([e["session_id"] for e in ent]).astype(str),
+             split=np.array([e["split"] for e in ent]).astype(str), aug=np.array([bool(e["aug"]) for e in ent]))
+    EV.PCA_DIMS.update(Wraw=200)
+    sets = dict(weights=("W",), weights_raw=("Wraw",), input=("IA",), rates=("IA", "HA"), full=("W", "IA", "HA"))
+    tr = (d["split"] == "train") & ~d["aug"]
+    te = (d["split"] == "test") & ~d["aug"]
+    out = dict(name=name, H=H, inh=inh, target=target, over=over, init=init, alpha=alpha, lr=lr, exc_scale=exc, cal_hz=hz,
+               health=health, lda={}, mlp={}, sec=time.time() - t0)
+    for sname, blk in sets.items():
+        E = EV.LDAReader().fit(d, blk, tr).embed(d, te)
+        e, sd = EV.eer_with_floor(E, d["pid"][te], d["sid"][te])
+        out["lda"][sname] = dict(eer=e, sd=sd)
+        v = [EV.mlp_eer(d, blk, s) for s in (1, 2, 3)]
+        out["mlp"][sname] = dict(eer=float(np.mean(v)), sd=float(np.std(v, ddof=1)), seeds=v)
+        log(f"[{name}] {sname:11s} lda {e:.4f} (±{sd:.4f})  mlp {np.mean(v):.4f} ± {np.std(v, ddof=1):.4f}")
+    out["gap_weights_vs_input_mlp"] = out["mlp"]["input"]["eer"] - out["mlp"]["weights"]["eer"]
+    out["distances"] = levels(d["W"][te], d["pid"][te], d["sid"][te], None, np.random.default_rng(0))
+    show(f"{name} distances (matched W, clean test)", out["distances"])
+    json.dump(out, open(os.path.join(HERE, "results", f"wta_screen_{name}.json"), "w"), indent=1)
+    log(f"[{name}] weights vs input (mlp): {out['gap_weights_vs_input_mlp']:+.4f}  "
+        f"(B_hz20_in20: +0.0023; yardstick >= +0.01)")
+
+
+if __name__ == "__main__":
+    main()

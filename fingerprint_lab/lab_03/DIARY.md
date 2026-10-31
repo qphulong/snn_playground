@@ -95,3 +95,11 @@ cross-shard impostors easy. Data: the 7 vox1 files from the dataset (`leak_data/
   Same-shard costs +0.001 in both arms (ordinary shard difficulty, not a leak). Per shard v75:
   0.110 / 0.112 / 0.106 / 0.121 / 0.107 / 0.105 / 0.110 (dev_04 hardest in both arms).
 - Verdict: the 0.109 is voice, not machine. Result stands.
+
+## 2026-10-31 — lab CLOSED (user's decision)
+
+User: "close lab 3 ... lab 3 was a huge success". Result: F_sparse24 vox1 EER 0.109 (lab_01 0.163),
+shuffled weights 0.191, weight gap 0.02 -> 0.08, leak check clean (commit 4b0ca62). Only one point
+of the new architecture was tried (k 8, weak 0.05, alpha 0.75, H 24, lr x0.25, 20 Hz, routing seed 0).
+Continued in `lab_04`: search for the best configuration of this architecture (screen first, then
+full scale for a clear winner).

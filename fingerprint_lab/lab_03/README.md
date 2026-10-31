@@ -41,3 +41,8 @@ Local checks (2026-10-30): extraction smoke (vox1 dev_07, 40 utterances + aug) v
 sessions about 2-5.5 h; backend smoke (10 speakers, 2 epochs) runs real and shuffled.
 
 Nothing is pushed without the user's go. `cache` -> `../lab_01/cache`.
+
+## Status: CLOSED 2026-10-31
+
+Result: vox1 EER **0.109** (rank-1 0.61) vs lab_01's 0.163; shuffled-weights control 0.191; leak
+check (`leak_check.py`) clean. Details in `DIARY.md`. Continued in `../lab_04` (configuration search).
