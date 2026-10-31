@@ -1,0 +1,63 @@
+{
+ "corpus": "vox1",
+ "root": "/kaggle/input/datasets/qphulong/vox1-voices/dev_06",
+ "per_session": 8,
+ "aug_copies": 0,
+ "session_h": 1.154557395113839,
+ "files": {
+  "fp_F_sparse24__vox1__dev_06.npz": {
+   "N": 19022,
+   "clean": 19022,
+   "n_jobs": 19022,
+   "speakers": 200,
+   "sessions": 3669,
+   "aug_kind": {
+    "": 19022
+   },
+   "hid_hz": 20.106581622931124,
+   "silent_pct": 0.0004380892300143693,
+   "in_hz": 20.45758546011393,
+   "sec_per_fp_worker": 0.851473102734024,
+   "MB": 80.82603,
+   "exc_scale": 21.669572316239066,
+   "shapes": {
+    "weights": [
+     19022,
+     4,
+     20,
+     24
+    ],
+    "in_counts": [
+     19022,
+     80
+    ],
+    "hid_counts": [
+     19022,
+     24
+    ],
+    "T_ms": [
+     19022
+    ],
+    "person_ids": [
+     19022
+    ],
+    "session_ids": [
+     19022
+    ],
+    "labels": [
+     19022
+    ],
+    "aug_kind": [
+     19022
+    ],
+    "in_idx": [
+     4,
+     20,
+     24
+    ],
+    "meta_json": []
+   }
+  }
+ },
+ "unfinished_parts": []
+}

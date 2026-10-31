@@ -1,0 +1,18 @@
+{
+ "id": "phlongquan/prepare-fingerprint-triplet-stdp",
+ "title": "Prepare_fingerprint_triplet_STDP",
+ "code_file": "prepare-fingerprint-triplet-stdp.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "qphulong/vox2-voices-200person-shard01",
+  "qphulong/vox2-voices-200person-shard10"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

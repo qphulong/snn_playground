@@ -49,7 +49,7 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER):
                      f"**Version label:** `{label}`\n\n"
                      f"Data: `{DATA_OWNER}/{DATASET}` (fingerprints {', '.join(versions)}; vox2 train, vox1 eval).\n"
                      f"Code: `ann_backend.py` in "
-                     f"`fingerprint_lab/lab_02/` (written out below).\n\n"
+                     f"`fingerprint_lab/lab_03/` (written out below).\n\n"
                      f"```\n{doc}\n```\n"),
         ("code", HEARTBEAT),
         ("code", "import os, time, subprocess\n"
@@ -105,7 +105,7 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--family", choices=("A", "B"), required=True)
+    ap.add_argument("--family", choices=("A", "B", "F"), required=True)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--owner", default=OWNER, help="account that owns the notebook (token in ~/.kaggle/accounts)")
     ap.add_argument("--epochs", type=int, default=30)

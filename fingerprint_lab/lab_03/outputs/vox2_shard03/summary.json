@@ -1,0 +1,67 @@
+{
+ "corpus": "vox2",
+ "root": "/kaggle/input/datasets/qphulong/vox2-voices-200person-shard03",
+ "per_session": 8,
+ "aug_copies": 1,
+ "session_h": 3.7263394243187373,
+ "files": {
+  "fp_F_sparse24__vox2__vox2-voices-200person-shard03.npz": {
+   "N": 49692,
+   "clean": 24846,
+   "n_jobs": 49692,
+   "speakers": 200,
+   "sessions": 4866,
+   "aug_kind": {
+    "": 24846,
+    "babble": 6143,
+    "noise": 6239,
+    "reverb": 6228,
+    "reverb+noise": 6236
+   },
+   "hid_hz": 20.57917563235518,
+   "silent_pct": 0.0,
+   "in_hz": 20.981454500629923,
+   "sec_per_fp_worker": 1.0421595437931839,
+   "MB": 214.292574,
+   "exc_scale": 21.669572316239066,
+   "shapes": {
+    "weights": [
+     49692,
+     4,
+     20,
+     24
+    ],
+    "in_counts": [
+     49692,
+     80
+    ],
+    "hid_counts": [
+     49692,
+     24
+    ],
+    "T_ms": [
+     49692
+    ],
+    "person_ids": [
+     49692
+    ],
+    "session_ids": [
+     49692
+    ],
+    "labels": [
+     49692
+    ],
+    "aug_kind": [
+     49692
+    ],
+    "in_idx": [
+     4,
+     20,
+     24
+    ],
+    "meta_json": []
+   }
+  }
+ },
+ "unfinished_parts": []
+}

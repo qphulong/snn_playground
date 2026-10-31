@@ -64,7 +64,15 @@ RERUN_B2 = {("vox2", 11): ("phulongquan02", 66), ("vox2", 26): ("jexinselena", 5
             ("vox2", 30): ("jexinselena", 59)}
 SESSIONS_B2 = [(acc, c, s, v) if (c, s) not in RERUN_B2 else (RERUN_B2[c, s][0], c, s, RERUN_B2[c, s][1])
                for acc, c, s, v in SESSIONS_B2]
-SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20, "B2": SESSIONS_B2}
+# lab_03: F_sparse24, k=8, launch of 2026-10-30: #1-17 kernels/launch_F.log, #18-38 kernels/launch_F_rest.log
+FIRST_F = {"qphulong": 93, "phlongquan": 74, "phulongquan02": 73, "quanphulong03": 66,
+           "selenajexin": 64, "jexinselena": 68}
+SESSIONS_F = [(acc, "vox2", s, FIRST_F[acc] + i) for j, acc in enumerate(FIRST_F)
+              for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
+SESSIONS_F += [("jselena", "vox2", 31, 58)] + [("jselena", "vox1", d, 58 + d) for d in (1, 2, 3, 4)]
+SESSIONS_F += [("longquanph", "vox1", d, 39 + d) for d in (5, 6, 7)]
+SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20, "B2": SESSIONS_B2,
+        "F": SESSIONS_F}
 
 
 def shard_tag(corpus, shard):
