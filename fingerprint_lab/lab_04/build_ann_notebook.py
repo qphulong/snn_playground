@@ -43,13 +43,14 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER):
     doc = src.split('"""')[1].strip()
     base = f"--family {family} " + ("--smoke" if smoke else f"--epochs {epochs}")
     flags = [base + (f" {x}" if x else "") for x in runs]
-    versions = sorted({(re.findall(r"--version (\S+)", f) or [f"{family}_final"])[-1] for f in flags})
+    versions = sorted({(re.findall(r"--version (\S+)", f) or [f"{family}_final"])[-1] for f in flags}
+                      | {v for f in flags for x in re.findall(r"--join (\S+)", f) for v in x.split(",")})
     cells = [
         ("markdown", f"# ANN backend — attention between hidden neurons, family {family}\n\n"
                      f"**Version label:** `{label}`\n\n"
                      f"Data: `{DATA_OWNER}/{DATASET}` (fingerprints {', '.join(versions)}; vox2 train, vox1 eval).\n"
                      f"Code: `ann_backend.py` in "
-                     f"`fingerprint_lab/lab_03/` (written out below).\n\n"
+                     f"`fingerprint_lab/lab_04/` (written out below).\n\n"
                      f"```\n{doc}\n```\n"),
         ("code", HEARTBEAT),
         ("code", "import os, time, subprocess\n"

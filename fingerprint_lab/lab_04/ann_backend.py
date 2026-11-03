@@ -47,6 +47,11 @@ one sequence (StackAttnNet: per-layer projection + band/slot embeddings + a laye
 shared transformer, so L1 and L2 tokens attend to each other). --shuffle-weights shuffles every
 layer's weights with the same permutation; rates are kept.
 
+Joined networks --join (lab_04, F_sparse24x3): more versions whose fingerprints are appended to --version's,
+e.g. --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2: independent networks on the same clips. Rows must match
+by label. One token per hidden neuron of every network (72), each with its own identity. Rates of the inputs come from
+--version; every file's are checked against it. --shuffle-weights takes all networks' weights from the same other row.
+
   python ann_backend.py --family A --data <dir with fp_*.npz> --out <dir> [--smoke]
 """
 import argparse
@@ -81,7 +86,7 @@ def shard_files(data, version, corpus):
     return fs
 
 
-def load(files, heads=()):
+def load(files, heads=(), extra_h=0):
     """Eager, preallocated: W f16 (N,T,11,H), IR/HR f16 log1p rates, ids. Only the small members
     and `weights` are read; the frame arrays are never touched. heads: L2 heads to load as well
     (W_<h>, HR_<h>, in_idx_<h>, geometry from the file's meta)."""
@@ -98,8 +103,8 @@ def load(files, heads=()):
                 hgeom = {x["name"]: dict(n_bands=x["net"]["n_bands"], hpb=x["net"]["hpb"])
                          for x in spec.get("l2", []) if x["name"] in heads}
     N = sum(ns)
-    d = dict(W=np.empty((N, *wshape), np.float16), IR=np.empty((N, n_in), np.float16),
-             HR=np.empty((N, H), np.float16), PID=np.empty(N, object), SID=np.empty(N, object),
+    d = dict(W=np.empty((N, *wshape[:-1], H + extra_h), np.float16), IR=np.empty((N, n_in), np.float16),
+             HR=np.empty((N, H + extra_h), np.float16), PID=np.empty(N, object), SID=np.empty(N, object),
              AUG=np.empty(N, object))
     for h in heads:
         d[f"W_{h}"] = np.empty((N, *hshape[h]), np.float16)
@@ -110,9 +115,9 @@ def load(files, heads=()):
             assert np.array_equal(z["in_idx"], in_idx), f"{f}: in_idx differs"
             sl = slice(0, n)
             T_s = z["T_ms"][sl].astype(np.float32)[:, None] / 1000.0
-            d["W"][o:o + n] = z["weights"][sl]
+            d["W"][o:o + n, ..., :H] = z["weights"][sl]
             d["IR"][o:o + n] = np.log1p(z["in_counts"][sl] / T_s)
-            d["HR"][o:o + n] = np.log1p(z["hid_counts"][sl] / T_s)
+            d["HR"][o:o + n, :H] = np.log1p(z["hid_counts"][sl] / T_s)
             for h in heads:
                 assert np.array_equal(z[f"in_idx_{h}"], hidx[h]), f"{f}: in_idx_{h} differs"
                 d[f"W_{h}"][o:o + n] = z[f"weights_{h}"][sl]
@@ -124,9 +129,37 @@ def load(files, heads=()):
         o += n
         log(f"  {os.path.basename(f)}: {n} rows")
     d["in_idx"] = in_idx
+    d["FILES"], d["H0"] = list(files), H
     for h in heads:
         d[f"in_idx_{h}"], d[f"geom_{h}"] = hidx[h], hgeom[h]
     return d
+
+
+def append_networks(d, file_lists):
+    """Fill the space load() kept (extra_h) with the weights and hidden rates of other versions: same shard
+    order, same rows (checked by label), same input rates (checked)."""
+    ref = [str(x) for f in d["FILES"] for x in np.load(f)["labels"]]
+    N, at = d["W"].shape[0], d["H0"]
+    for files in file_lists:
+        assert len(files) == len(d["FILES"]), f"{len(files)} vs {len(d['FILES'])} shard files"
+        o = 0
+        for f in files:
+            with np.load(f) as z:
+                n, h = len(z["labels"]), z["hid_counts"].shape[1]
+                assert [str(x) for x in z["labels"]] == ref[o:o + n], f"{f}: rows differ from the first version"
+                T_s = z["T_ms"].astype(np.float32)[:, None] / 1000.0
+                ir = np.log1p(z["in_counts"] / T_s).astype(np.float32)
+                diff = float(np.abs(ir - d["IR"][o:o + n].astype(np.float32)).mean())
+                assert diff < 0.01, f"{f}: input rates differ from the first version ({diff:.4f})"
+                d["W"][o:o + n, ..., at:at + h] = z["weights"]
+                d["HR"][o:o + n, at:at + h] = np.log1p(z["hid_counts"] / T_s)
+                log(f"  {os.path.basename(f)}: {n} rows, rows match, input rate diff {diff:.5f}")
+                o += n
+        assert o == N
+        at += h
+    assert at == d["W"].shape[-1], (at, d["W"].shape)
+    d["in_idx"] = np.ascontiguousarray(np.broadcast_to(d["in_idx"][..., :1], (*d["in_idx"].shape[:-1], at)))
+    del d["H0"]
 
 
 def set_stack(d, stack):
@@ -157,7 +190,7 @@ def rows(d, idx):
 
 def ROW_KEYS(d):
     """Per-row arrays of a loaded split (sliced together when rows are dropped)."""
-    return [n for n in d if not n.startswith(("in_idx", "geom_")) and n != "groups"]
+    return [n for n in d if not n.startswith(("in_idx", "geom_")) and n not in ("groups", "FILES", "H0")]
 
 
 def codes(x):
@@ -483,6 +516,8 @@ def main():
                     help="scaling: train on this nested random fraction of the vox2 speakers")
     ap.add_argument("--model", choices=("attn", "graph"), default="attn",
                     help="attn: tokens = hidden neurons (AttnNet); graph: input + hidden neurons as nodes, synapses as edges")
+    ap.add_argument("--join", default="",
+                    help="comma list of versions to append as independent networks (lab_04)")
     ap.add_argument("--stack", default="l1",
                     help="token layers: l1 (default), an L2 head (l2x4, l2x2) or l1+<head>")
     ap.add_argument("--cpu", action="store_true", help="force CPU (local tests)")
@@ -490,6 +525,8 @@ def main():
     stack = a.stack.split("+")
     heads = [g for g in stack if g != "l1"]
     plain = stack == ["l1"]
+    join = [v for v in a.join.split(",") if v]
+    assert not join or (plain and a.model == "attn"), "--join: plain attention reader only"
     assert plain or (a.model == "attn" and not (a.w_noise or a.neuron_drop)), \
         "--stack beyond l1: attention reader only, no --w-noise / --neuron-drop"
     assert not (a.shuffle_weights and a.features == "rates"), "--shuffle-weights is moot with --features rates"
@@ -504,7 +541,7 @@ def main():
            + ("" if a.features == "all" else f"_{a.features}only")
            + (f"_spk{a.speaker_frac:g}" if a.speaker_frac < 1 else "")
            + (f"_wn{a.w_noise:g}" if a.w_noise else "") + (f"_nd{a.neuron_drop:g}" if a.neuron_drop else "")
-           + ("" if plain else "_" + a.stack.replace("+", "-")))
+           + ("" if plain else "_" + a.stack.replace("+", "-")) + (f"_join{len(join) + 1}" if join else ""))
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     dev = torch.device("cpu" if a.cpu or not torch.cuda.is_available() else "cuda")
@@ -513,9 +550,17 @@ def main():
     t0 = time.time()
     tr_files, te_files = shard_files(a.data, a.version, "vox2"), shard_files(a.data, a.version, "vox1")
     log(f"loading train ({len(tr_files)} files)")
-    tr = load(tr_files, heads)
+    extra_h = 0
+    for v in join:
+        with np.load(shard_files(a.data, v, "vox2")[0]) as z:
+            extra_h += z["hid_counts"].shape[1]
+    tr = load(tr_files, heads, extra_h)
     log(f"loading eval ({len(te_files)} files)")
-    te = load(te_files, heads)
+    te = load(te_files, heads, extra_h)
+    if join:
+        log(f"joining {join}")
+        append_networks(tr, [shard_files(a.data, v, "vox2") for v in join])
+        append_networks(te, [shard_files(a.data, v, "vox1") for v in join])
     if a.no_aug:
         k = np.flatnonzero(tr["AUG"] == "")
         log(f"control: clean rows only, {len(k)} of {len(tr['AUG'])} train rows kept")
@@ -558,6 +603,8 @@ def main():
         f"RAM W {tr['W'].nbytes / 1e9:.1f} GB")
 
     g = GEOM[a.family]
+    if join:
+        g = dict(n_bands=tr["W"].shape[-1], hpb=1)             # every neuron of every network has its own identity
     if plain:
         net = {"attn": AttnNet, "graph": GraphNet}[a.model](tr["in_idx"], tr["IR"].shape[1], g["n_bands"], g["hpb"], a.d, a.layers, a.heads,
                       features=a.features).to(dev)

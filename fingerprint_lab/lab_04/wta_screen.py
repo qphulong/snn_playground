@@ -18,7 +18,7 @@ full 0.2342; lda weights 0.3316, input 0.2952. Also the distance table on clean 
 
   python wta_screen.py NAME H INH TARGET [param=value ...] [init=preN] [alpha=a] [lr=x]
       alpha: share of the excitatory budget in fixed synapses = the start (fullwta.py);
-      init: preN (STDP over N training clips) | rand | randfix | sparse | bump | diag<sigma> (data-free starts);
+      init: preN (STDP over N training clips) | rand | randfix | sparse | bump | diag<sigma> | pdiag<sigma> | mix<k1>_<k2> (data-free starts);
       lr: scales every excitatory STDP amplitude;
       k, weak: with init=sparse, strong inputs per neuron (8) and weak level (0.05)
       -> runs/wta_<NAME>.npz, results/wta_screen_<NAME>.json
@@ -92,9 +92,17 @@ def main():
     w0 = None
     if init.startswith("sparse"):     # sparse<seed>: k random strong inputs per neuron (seed 0 = "sparse")
         w0 = sparse_start(H, k=n_strong, weak=weak, seed=int(init[6:] or 0))
+    elif init.startswith("mix"):      # mix<k1>_<k2>: half the neurons k1 strong inputs (seed 0), half k2 (seed 1), all inhibit all
+        k1, k2 = (int(v) for v in init[3:].split("_"))
+        w0 = np.hstack([sparse_start(H // 2, k=k1, weak=weak, seed=0).reshape(80, -1),
+                        sparse_start(H - H // 2, k=k2, weak=weak, seed=1).reshape(80, -1)]).ravel()
     elif init.startswith("diag"):     # diag<sigma>: input a -> hidden b falls with index distance (Gaussian, no floor, no wrap)
         idx = np.arange(80)
         w0 = np.exp(-0.5 * ((idx[:, None] - np.arange(H)[None, :]) / float(init[4:])) ** 2).ravel()
+    elif init.startswith("pdiag"):    # pdiag<sigma>: the same pattern with the input order shuffled (same overlaps, inputs scattered)
+        idx = np.arange(80)
+        w0 = np.exp(-0.5 * ((idx[:, None] - np.arange(H)[None, :]) / float(init[5:])) ** 2)
+        w0 = w0[np.random.RandomState(0).permutation(80), :].ravel()
     elif init == "randfix":           # data-free: the uniform random start (seed 0), also the fixed part
         w0 = np.random.RandomState(0).uniform(0.0, 1.0, 80 * H)
     elif init == "bump":              # data-free: neuron k prefers a band region (Gaussian, 2 bands wide)

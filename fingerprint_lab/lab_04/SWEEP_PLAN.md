@@ -216,4 +216,7 @@ The screen and step 2 reuse the same test clips, so vox1 at full scale is the fi
 | 2026-11-02 | Group B | No win; inh and neuron-count trends noted | User: complete all steps, machine on overnight |
 | 2026-11-03 | Groups C, E, D | No win in 10 more runs; 22 of 22 done | Step 2 skipped by its rule, step 3 not needed |
 | 2026-11-03 | After step 1 | Sweep around F_sparse24 gave no winner | User's idea: 80 hidden, fixed part by index distance |
-| 2026-11-03 | `s4_diag` (outside the sweep) | No win: width 1 fails health, widths 4 and 12 worse. See `DIARY.md` | Waiting for the user's decision |
+| 2026-11-03 | `s4_diag` (outside the sweep) | No win: width 1 fails health, widths 4 and 12 worse. See `DIARY.md` | User's idea: a second kernel, version A chosen |
+| 2026-11-03 | Two heads (outside the sweep) | Lean: 0.2018, LDA 0.2471 | User: try 4 heads |
+| 2026-11-03 | 3 and 4 heads | Lean: 3 heads 0.1988, 4 heads 0.1996, LDA 0.2429 both. Levels off at 3 | User: test 3 heads at full scale, fresh |
+| 2026-11-03 | Full-scale preparation | Local work done, see `F3_FULLSCALE.md` | Waiting for the user's go on the Kaggle smoke |

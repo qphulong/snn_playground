@@ -120,3 +120,65 @@ co-activation's 0.2137. Silence is per clip: no neuron has a mean rate under 1 H
 but edge neurons alone do not explain it. Not checked further.
 Confound: inhibition strength stayed 1, so total inhibition per neuron is 79 x 20 = 1,580/s vs 460/s at H 24. Same-total test: inh about 0.3
 (proposed, needs a go). 6,400 numbers on 3,600 training clips may also hold the MLP back.
+
+## 2026-11-03 — User's idea: a second kernel. Version A, two heads: lean, best so far, not a win
+
+User: "what if we add another kernal, that makes total of 48 hidden". As stated (all inhibit all, same k) that is H 48, already bracketed
+by H 40 and 64. Version A chosen: two groups of 24, inhibition only inside each group = two separate networks. `two_heads.py` joins the
+stored lab_03 screen weights of routing seeds 0 and 1 (48 neurons, 3,840 numbers). No new simulation. Both runs have identical input spikes.
+
+| set | weights mlp (reader seeds) | lda |
+|---|---|---|
+| seed 0 alone, this code | 0.2101 (0.2104, 0.2085, 0.2115) | 0.2631 |
+| seed 1 alone, this code | 0.2098 (0.2066, 0.2102, 0.2127) | 0.2635 |
+| **two heads** | **0.2018** (0.2023, 0.2035, 0.1996) | **0.2471** |
+| two heads + input and hidden rates | 0.2049 | 0.2369 |
+
+Check: LDA reproduces exactly, MLP does not: stored `v_sparse` is 0.2071. Stored weights are float16, the original run read full precision.
+Same float16 data and seed repeat exactly (0.2104 twice), so it is not random; a tiny change in the input moves this MLP's result by 0.002-0.003.
+So MLP differences under about 0.003 mean nothing. This applies to comparisons across the sweep too.
+
+Verdict by the plan's rule: lean (0.197 to 0.203), the only lean result so far. Gain 0.005 against stored 0.2071, 0.008 against the same-code
+single heads. LDA gain 0.016. H 40 / H 64 got LDA 0.2496 / 0.2435 and MLP 0.206, so two heads match them on LDA and may beat them on MLP, by about
+the noise floor. Reading: a second independent view adds a little. Not shown: that removing competition between the groups is what helps.
+Next: the user decides.
+
+## 2026-11-03 — 3 and 4 heads: gain levels off at 3, still lean
+
+User: "try 4 head". Seed 3 was not stored, so `s5_seed3` simulated it (F_sparse24, init=sparse3; healthy, screen 0.2093 / 0.2652). `heads.py`
+joins seeds 0-3 on float16 weights, same code as `two_heads.py`. Logs `results/logs/s5_seed3.log`, `results/logs/heads.log`.
+
+| heads | numbers | weights mlp (reader seeds) | lda | sess / spk |
+|---|---|---|---|---|
+| 1 (seeds 0, 1, 3) | 1,920 | 0.2101, 0.2098, 0.2087 | 0.2631, 0.2635, 0.2652 | 0.640 / 0.877 |
+| 2 | 3,840 | 0.2018 (0.2023, 0.2035, 0.1996) | 0.2471 | 0.640 / 0.877 |
+| 3 | 5,760 | **0.1988** (0.2033, 0.1962, 0.1969) | **0.2429** | 0.640 / 0.877 |
+| 4 | 7,680 | 0.1996 (0.2018, 0.1979, 0.1992) | 0.2429 | 0.639 / 0.876 |
+
+Verdict by the plan's rule: 3 heads is lean (needs <= 0.197). Not bending the line: the line was fixed against the stored 0.2071; against same-code
+single heads (mean 0.2095) the gain is 0.0107. Both readers level off at 3. But LDA reads only 200 PCA components and the MLP has 3,600 training
+clips, so this flattening can come from the readers and not the fingerprint. Raw distances do not change with heads, so the session problem is
+not reduced. H 64 with competition: 0.2061 / 0.2435 (full-precision scoring, so comparison with heads is only good to about 0.003).
+Next: the user decides.
+
+## 2026-11-03 — Exploration after the heads; F_sparse24x3 prepared for full scale (nothing pushed)
+
+User: "try B and C, you are freely to explore". All scored on the screen, weights only. B and C via `wta_screen.py` (full-precision scoring), joins via
+`join_heads.py` (float16). Logs `results/logs/s6_*`, `s7_*`, `join.log`.
+
+| run | weights mlp | lda | verdict |
+|---|---|---|---|
+| B: `s6_mix4_16` 24 k4 + 24 k16, all inhibit | 0.2051 | 0.2479 | tie |
+| C: `s6_h48` 48 k8, all inhibit (reader spread 0.0073) | 0.2116 | 0.2457 | worse, within its noise |
+| `j3_kmix` s0_ref + k4 + k16, all routing seed 0 | 0.2041 | 0.2500 | tie |
+| `j3_dyn` inh 0.5 + jump 0.1 + 30 Hz, same routing | 0.2056 | 0.2629 | tie: no LDA gain, so heads need different routing |
+| `s7_best` one network, those three settings | 0.2108 | 0.2762 | tie: settings do not add up |
+| `j3_inh05` three heads inh 0.5, seeds 0, 1, 2 | 0.1973 | 0.2494 | lean, not clearly better than inh 1 |
+| Other trios at inh 1: s123, s013, s023 | 0.2001, 0.2008, 0.2025 | 0.2458, 0.2446, 0.2481 | lean or just above: s012 (0.1988 / 0.2429) is a little lucky |
+
+User: "ok prepare everything local and stop before the smoke launch", then "no, i want re-extract all, fresh". Plan and details: `F3_FULLSCALE.md`.
+Code: `F_sparse24_s1/s2`, `ann_backend.py --join`, several shipped calibrations in the builders, `fix_exc.py`, verify knows the new versions.
+Local checks (vox1 dev_06 / dev_07 standing in, scratchpad): extraction of 3 seeds 120 + 120 rows verify ALL OK, 0% silent; labels and input counts identical across
+seeds; join gives W (4, 20, 72), each block exactly its network's weights, wrong rows refused; shuffle takes all 3 networks from the same other row and keeps rates; plain 24-token
+path unchanged. Backend runs with --join, --join --shuffle-weights and plain. Those EER values mean nothing (tiny data, 2 speakers). Input-rate diff 0.0005 is float16 rounding.
+Notebooks built, not pushed: smoke `kernels/qphulong__snnfp-vox2-s31-k8-f3smoke`, schedule dry-run OK. Seed 0 confirmed still on the dataset (38 files) but not used.

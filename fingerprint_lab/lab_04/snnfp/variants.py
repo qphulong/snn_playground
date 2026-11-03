@@ -152,3 +152,10 @@ VERSIONS["F_sparse24"] = dict(
     net=dict(tau_vth=2000.0, vth_jump=0.05, n_epochs=16, snap_from=8,
              **{k: _D[k] * 0.25 for k in ("apre", "apost", "a3pre", "a3post")}),
     full=dict(H=24, inh=1.0, alpha=0.75, fixed="sparse", k=8, weak=0.05, seed=0))
+
+# ── lab_04: three independent F_sparse24 networks (F_sparse24x3 = F_sparse24 + the two below, inhibition only inside each) ──
+# Each is F_sparse24 with another random routing draw; the fingerprints are joined in ann_backend.py --join.
+# Seed 0 is the existing F_sparse24 run. Same input, same labels, own exc_scale.
+for _s in (1, 2):
+    VERSIONS[f"F_sparse24_s{_s}"] = dict(VERSIONS["F_sparse24"],
+                                         full=dict(VERSIONS["F_sparse24"]["full"], seed=_s))
