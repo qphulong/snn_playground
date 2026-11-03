@@ -1,6 +1,6 @@
 # F_sparse24x3 at full scale: launch plan
 
-Status 2026-11-03: **first Kaggle smoke passed; code then changed to one wave.** Next step is a second short smoke, on the user's go.
+Status 2026-11-03: **both Kaggle smokes passed.** Next step is the one extraction wave, on the user's go.
 Every push, launch and download needs the user's go. Protocol as `FULLSCALE_PROTOCOL.md`.
 
 ## What it is
@@ -25,7 +25,7 @@ Screen: weights mlp 0.1988, lda 0.2429 (lean, not a win; the user chose to test 
 | 1 | Local smoke: extraction, verify, backend join and shuffled | Local | | Done |
 | 2 | Kaggle extraction smoke, `kernels/qphulong__snnfp-vox2-s31-k8-f3smoke` (vox2 s31, 200 utterances, 3 seeds) | qphulong, CPU | About 10 min | Done: qphulong v1, 15 min, verify ALL OK |
 | 3 | `verify_outputs.py` on it; `fix_exc.py <dir> F_sparse24_s1 F_sparse24_s2` writes the exc_scale values to ship | Local | Small download | Done: seed 1 21.368870661442717, seed 2 21.669572316239066 |
-| 3b | Second smoke `kernels/qphulong__snnfp-vox2-s31-k8-f3tog` (same 200 utterances, networks together); must equal the first smoke exactly | qphulong, CPU | About 7 min | **Built, not pushed** |
+| 3b | Second smoke `kernels/qphulong__snnfp-vox2-s31-k8-f3tog` (same 200 utterances, networks together); must equal the first smoke exactly | qphulong, CPU | Done: qphulong v1, 5 min, 182 s per 400 fp | See `DIARY.md` |
 | 4 | **One extraction wave**: 38 sessions on 8 accounts, all 3 networks together in each | Kaggle CPU | Largest shard about 7.3 h, about 204 session-hours | |
 | 5 | Download, verify (one exc_scale per seed everywhere; rows equal across seeds) | Local | 21.7 GB | |
 | 6 | Upload all 114 files as one dataset (user) | User | | |

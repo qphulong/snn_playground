@@ -198,3 +198,12 @@ one npz per version. No kernel change. Builders: `--together`. Checks: all array
 parts; single-version run identical too; verify ALL OK. Built, not pushed: `kernels/qphulong__snnfp-vox2-s31-k8-f3tog`.
 
 Screen, last local batch: `s8_pdiag4` (shuffled width 4) weights mlp 0.2223 lda 0.2925, against width 4 0.2337 / 0.3067: partway, so mixing across bands helps and near-duplicates still cost.
+
+## 2026-11-03 — Second Kaggle smoke identical to the first; width 1 with fair inhibition ties 3 heads
+
+qphulong `snnfp-vox2-s31-k8-f3tog` v1 (705591e, networks together, same 200 utterances x 2, shipped exc_scale): COMPLETE in 5 min, 182 s per 400 fp (first smoke 100-117 s per seed, factor 1.6-1.8, largest
+shard about 7-8 h). All arrays identical to the first smoke for all 3 seeds; verify ALL OK. Download in `outputs_smoke_f3tog/`.
+
+`s8_diag1_inh03` (user's distance idea, H 80, sigma 1, inh 0.29 = same total inhibition as F_sparse24): exc_scale 20.78, weights mlp 0.2037, lda 0.2408, full mlp 0.2048, full lda 0.2354; hidden 3.0-39.9 Hz, silent 0.4%,
+passes health. Width 1 at inh 1 was 0.2105 / 0.2473 with 1.63% silent. A tie by the rule, about level with 3 heads (typical 0.2005 / 0.245) and the best LDA of any STDP design so far, still behind co-activation's 0.2137. One run only.
+So "narrower is much better" in the s4_diag entry was partly the extra inhibition.
