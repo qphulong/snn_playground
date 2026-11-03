@@ -18,8 +18,9 @@ full 0.2342; lda weights 0.3316, input 0.2952. Also the distance table on clean 
 
   python wta_screen.py NAME H INH TARGET [param=value ...] [init=preN] [alpha=a] [lr=x]
       alpha: share of the excitatory budget in fixed synapses = the start (fullwta.py);
-      init: preN (STDP over N training clips) | rand | randfix | sparse | bump (data-free starts);
-      lr: scales every excitatory STDP amplitude
+      init: preN (STDP over N training clips) | rand | randfix | sparse | bump | diag<sigma> (data-free starts);
+      lr: scales every excitatory STDP amplitude;
+      k, weak: with init=sparse, strong inputs per neuron (8) and weak level (0.05)
       -> runs/wta_<NAME>.npz, results/wta_screen_<NAME>.json
 """
 import os
@@ -37,6 +38,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from snnfp import extract as X, variants as V   # noqa: E402
+from snnfp.fullwta import sparse_start   # noqa: E402
 from step0_lags import IN_GAIN, VERSION   # noqa: E402
 import wta_probe as WP   # noqa: E402
 from content_vs_speaker import levels, show   # noqa: E402
@@ -74,6 +76,7 @@ def main():
     init = over.pop("init", "rand")
     alpha = over.pop("alpha", 0.0)
     lr = over.pop("lr", 1.0)
+    n_strong, weak = int(over.pop("k", 8)), over.pop("weak", 0.05)
     from snnfp.network import DEFAULTS
     for k in ("apre", "apost", "a3pre", "a3post"):
         over[k] = DEFAULTS[k] * lr
@@ -87,8 +90,11 @@ def main():
     cal_cur = WP.currents(ex, cal_ents)
     t0 = time.time()
     w0 = None
-    if init.startswith("sparse"):     # sparse<seed>: 8 random strong inputs per neuron (seed 0 = "sparse")
-        w0 = WP.sparse_start(H, seed=int(init[6:] or 0))
+    if init.startswith("sparse"):     # sparse<seed>: k random strong inputs per neuron (seed 0 = "sparse")
+        w0 = sparse_start(H, k=n_strong, weak=weak, seed=int(init[6:] or 0))
+    elif init.startswith("diag"):     # diag<sigma>: input a -> hidden b falls with index distance (Gaussian, no floor, no wrap)
+        idx = np.arange(80)
+        w0 = np.exp(-0.5 * ((idx[:, None] - np.arange(H)[None, :]) / float(init[4:])) ** 2).ravel()
     elif init == "randfix":           # data-free: the uniform random start (seed 0), also the fixed part
         w0 = np.random.RandomState(0).uniform(0.0, 1.0, 80 * H)
     elif init == "bump":              # data-free: neuron k prefers a band region (Gaussian, 2 bands wide)
@@ -145,7 +151,7 @@ def main():
     sets = dict(weights=("W",), weights_raw=("Wraw",), input=("IA",), rates=("IA", "HA"), full=("W", "IA", "HA"))
     tr = (d["split"] == "train") & ~d["aug"]
     te = (d["split"] == "test") & ~d["aug"]
-    out = dict(name=name, H=H, inh=inh, target=target, over=over, init=init, alpha=alpha, lr=lr, exc_scale=exc, cal_hz=hz,
+    out = dict(name=name, H=H, inh=inh, target=target, over=over, init=init, alpha=alpha, lr=lr, k=n_strong, weak=weak, exc_scale=exc, cal_hz=hz,
                health=health, lda={}, mlp={}, sec=time.time() - t0)
     for sname, blk in sets.items():
         E = EV.LDAReader().fit(d, blk, tr).embed(d, te)
