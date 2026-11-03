@@ -104,11 +104,15 @@ S_PER_FP = {s_per_fp!r}
 ents = F.enumerate_shard(ROOT, PER_SESSION)
 if LIMIT: ents = ents[:LIMIT]
 n_fp = len(ents) * (1 + AUG_COPIES)
-est_h = sum(n_fp * S_PER_FP[(v, CORPUS)] for v in VERSIONS) / 3600 * os.cpu_count() / 4
+est_h = {est_expr} / 3600 * os.cpu_count() / 4
 print(f"{{len(ents)}} utterances x {{1 + AUG_COPIES}} = {{n_fp}} fingerprints per version; "
       f"estimated {{est_h:.2f}} h for {{VERSIONS}} (budget {{STOP_H}} h)")
 if est_h > STOP_H:
     print("WARNING: estimate exceeds the budget; finished chunks are kept, rerun to finish")"""
+
+RUN_TOGETHER = """# ── Run: all networks together on one input; one npz per version, resumable chunk by chunk ──
+V = ",".join(VERSIONS)
+!python -u fullscale.py --version {V} --corpus {CORPUS} --roots "{ROOT}" --cal-root "{CAL_ROOT}" --out {OUT} --aug-copies {AUG_COPIES} --per-session {PER_SESSION} --max-ms {MAX_MS} --chunk {CHUNK} --limit {LIMIT} --stop-at {STOP_AT}"""
 
 RUN = """# ── Run: A then B; each npz is resumable chunk by chunk ──
 for V in VERSIONS:
@@ -183,7 +187,7 @@ def log_push(kernel_dir, version, account, note=""):
 
 
 def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=None,
-          versions=("A_final", "B_final"), out_dir=None, tag="", kernel=None, calibration=None):
+          versions=("A_final", "B_final"), out_dir=None, tag="", kernel=None, calibration=None, together=False):
     """kernel=(slug, title): push as a new version of an existing notebook instead of a new one
     (the title must stay exactly the notebook's current title, or Kaggle renames the slug).
     calibration=<calibration_<version>.json>: shipped inside the notebook (fullscale.py loads it
@@ -222,7 +226,9 @@ def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=No
     for f in FILES:
         src = open(os.path.join(HERE, f)).read() or "# (empty module)\n"   # empty %%writefile = UsageError
         cells.append(code(f"%%writefile {f}\n{src}"))
-    cells += [code(ESTIMATE.format(s_per_fp=S_PER_FP)), code(RUN), code(SUMMARY)]
+    est = (f"n_fp * S_PER_FP[(VERSIONS[0], CORPUS)] * (0.65 + 0.35 * {len(versions)})" if together   # measured: network = 35% of a fingerprint
+           else "sum(n_fp * S_PER_FP[(v, CORPUS)] for v in VERSIONS)")
+    cells += [code(ESTIMATE.format(s_per_fp=S_PER_FP, est_expr=est)), code(RUN_TOGETHER if together else RUN), code(SUMMARY)]
     for i, c in enumerate(cells):
         c["id"] = f"cell-{i:02d}"
     nb = dict(cells=cells, metadata=dict(kernelspec=dict(display_name="Python 3", language="python",
@@ -255,10 +261,11 @@ def main():
                     help="existing notebook to push a new version of, e.g. "
                          "prepare-fingerprint-triplet-stdp Prepare_fingerprint_triplet_STDP")
     ap.add_argument("--calibration", nargs="+", default=None, help="calibration json(s) to ship, one per version (no shard01 mount if complete)")
+    ap.add_argument("--together", action="store_true", help="run the versions together on one input (fullscale.py --version a,b,c)")
     a = ap.parse_args()
     print("wrote", build(a.corpus, a.shard, a.per_session, a.account, a.aug_copies, a.limit,
                          a.resume_from, versions=tuple(a.versions), tag=a.tag, kernel=a.kernel,
-                         calibration=a.calibration))
+                         calibration=a.calibration, together=a.together))
 
 
 if __name__ == "__main__":

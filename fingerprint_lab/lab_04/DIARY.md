@@ -182,3 +182,19 @@ Local checks (vox1 dev_06 / dev_07 standing in, scratchpad): extraction of 3 see
 seeds; join gives W (4, 20, 72), each block exactly its network's weights, wrong rows refused; shuffle takes all 3 networks from the same other row and keeps rates; plain 24-token
 path unchanged. Backend runs with --join, --join --shuffle-weights and plain. Those EER values mean nothing (tiny data, 2 speakers). Input-rate diff 0.0005 is float16 rounding.
 Notebooks built, not pushed: smoke `kernels/qphulong__snnfp-vox2-s31-k8-f3smoke`, schedule dry-run OK. Seed 0 confirmed still on the dataset (38 files) but not used.
+
+## 2026-11-03 — F_sparse24x3 Kaggle smoke passed
+
+User: "commit on main and launch smoke" (86f61af). qphulong `snnfp-vox2-s31-k8-f3smoke` v1, vox2 s31, 200 utterances x 2, 3 seeds: COMPLETE in 15 min; download (user's go) in `outputs_smoke_f3/`.
+verify ALL OK, 0 failed, 0% silent. Hidden 19.37 / 19.23 / 19.51 Hz, input 19.73 Hz. Labels and input counts identical across seeds; in_gain identical. exc_scale: seed 0 shipped 21.669572316239066,
+seed 1 21.368870661442717, seed 2 21.669572316239066 (computed on Kaggle), written to `calibration/exc_fixed/` by `fix_exc.py`. Wall about 100-117 s per 400 fp, as lab_03.
+Wave notebooks dry-run with shipped values: no shard01 mount. Next: user's go on wave 1.
+
+## 2026-11-03 — One extraction wave: networks run together on one input
+
+User: "can we merge into 1 launch wave only ... they only need input from input group". Timed locally: load + augment 0.16 s, features + current 0.44 s, network 0.32 s per fingerprint
+(another job running, clips mean 4.9 s), so 3 networks cost about 1.7 x one. `fullscale.py --version a,b,c`: clip encoded once, then each network's `fingerprint` runs on the same currents,
+one npz per version. No kernel change. Builders: `--together`. Checks: all arrays identical to the separate runs, 3 seeds on dev_06 (with aug) and dev_07, also after stopping and resuming from
+parts; single-version run identical too; verify ALL OK. Built, not pushed: `kernels/qphulong__snnfp-vox2-s31-k8-f3tog`.
+
+Screen, last local batch: `s8_pdiag4` (shuffled width 4) weights mlp 0.2223 lda 0.2925, against width 4 0.2337 / 0.3067: partway, so mixing across bands helps and near-duplicates still cost.

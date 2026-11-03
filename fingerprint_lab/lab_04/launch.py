@@ -42,6 +42,7 @@ def main():
     ap.add_argument("--versions", nargs="+", default=["A_final", "B_final"])
     ap.add_argument("--aug-copies", type=int, default=None, help="default: vox2 1, vox1 0")
     ap.add_argument("--calibration", nargs="+", default=None, help="calibration json(s) shipped in every notebook")
+    ap.add_argument("--together", action="store_true", help="the versions run together in one session")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     rows = json.load(open(a.schedule))
@@ -54,7 +55,8 @@ def main():
                         "--shard", str(r["shard"]), "--per-session", str(r.get("per_session", a.per_session)),
                         "--account", r["account"], "--kernel", slug, title, "--versions", *a.versions]
                        + (["--aug-copies", str(a.aug_copies)] if a.aug_copies is not None else [])
-                       + (["--calibration", *a.calibration] if a.calibration else []),
+                       + (["--calibration", *a.calibration] if a.calibration else [])
+                       + (["--together"] if a.together else []),
                        check=True, capture_output=True)
         meta = json.load(open(os.path.join(kd, "kernel-metadata.json")))
         target = dt.datetime.combine(today, dt.time.fromisoformat(r["time"]))

@@ -1,6 +1,6 @@
 # F_sparse24x3 at full scale: launch plan
 
-Status 2026-11-03: **local preparation done, nothing pushed.** Next step is the Kaggle smoke, on the user's go.
+Status 2026-11-03: **first Kaggle smoke passed; code then changed to one wave.** Next step is a second short smoke, on the user's go.
 Every push, launch and download needs the user's go. Protocol as `FULLSCALE_PROTOCOL.md`.
 
 ## What it is
@@ -23,27 +23,28 @@ Screen: weights mlp 0.1988, lda 0.2429 (lean, not a win; the user chose to test 
 | # | Step | Where | Cost | Status |
 |---|---|---|---|---|
 | 1 | Local smoke: extraction, verify, backend join and shuffled | Local | | Done |
-| 2 | Kaggle extraction smoke, `kernels/qphulong__snnfp-vox2-s31-k8-f3smoke` (vox2 s31, 200 utterances, 3 seeds) | qphulong, CPU | About 10 min | **Built, not pushed** |
-| 3 | `verify_outputs.py` on it; `fix_exc.py <dir> F_sparse24_s1 F_sparse24_s2` writes the exc_scale values to ship | Local | Download needs a go | |
-| 4 | Three extraction waves, one per seed: 38 sessions each on 8 accounts | Kaggle CPU | Each wave about 4.5 h, 121 session-hours | |
+| 2 | Kaggle extraction smoke, `kernels/qphulong__snnfp-vox2-s31-k8-f3smoke` (vox2 s31, 200 utterances, 3 seeds) | qphulong, CPU | About 10 min | Done: qphulong v1, 15 min, verify ALL OK |
+| 3 | `verify_outputs.py` on it; `fix_exc.py <dir> F_sparse24_s1 F_sparse24_s2` writes the exc_scale values to ship | Local | Small download | Done: seed 1 21.368870661442717, seed 2 21.669572316239066 |
+| 3b | Second smoke `kernels/qphulong__snnfp-vox2-s31-k8-f3tog` (same 200 utterances, networks together); must equal the first smoke exactly | qphulong, CPU | About 7 min | **Built, not pushed** |
+| 4 | **One extraction wave**: 38 sessions on 8 accounts, all 3 networks together in each | Kaggle CPU | Largest shard about 7.3 h, about 204 session-hours | |
 | 5 | Download, verify (one exc_scale per seed everywhere; rows equal across seeds) | Local | 21.7 GB | |
 | 6 | Upload all 114 files as one dataset (user) | User | | |
 | 7 | Backend smoke `--version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --smoke`: RAM and ms/step | qphulong, T4 | About 30 min | |
 | 8 | Backend real and `--shuffle-weights`, 40 epochs, settings as v75 / v76 | T4 | Unknown until step 7; v75 took 1.4 h, 72 tokens cost more | |
-| 9 | `leak_check.py`, extended to the joined fingerprint | Local | Download needs a go | |
+| 9 | `leak_check.py`, extended to the joined fingerprint | Local | Small download | Done: seed 1 21.368870661442717, seed 2 21.669572316239066 |
 
-Wave launch, one seed per wave (`kernels/schedule_F3_draft.json`; the times are placeholders):
+Launch, one wave (`kernels/schedule_F3_draft.json`; the times are placeholders):
 
 ```
-python launch.py --schedule kernels/schedule_F3_draft.json --versions F_sparse24 --calibration calibration/exc_fixed/calibration_F_sparse24.json
-python launch.py --schedule kernels/schedule_F3_draft.json --versions F_sparse24_s1 --calibration calibration/exc_fixed/calibration_F_sparse24_s1.json
-python launch.py --schedule kernels/schedule_F3_draft.json --versions F_sparse24_s2 --calibration calibration/exc_fixed/calibration_F_sparse24_s2.json
+python launch.py --together --schedule kernels/schedule_F3_draft.json --versions F_sparse24 F_sparse24_s1 F_sparse24_s2 \
+    --calibration calibration/exc_fixed/calibration_F_sparse24.json calibration/exc_fixed/calibration_F_sparse24_s1.json calibration/exc_fixed/calibration_F_sparse24_s2.json
 ```
 
 ## Decisions made while preparing
 
-- **Three waves, not one session per shard.** The largest vox2 shard takes about 4.3 h per seed, so three seeds would be 13 h,
-  past the session limit of 11.3 h.
+- **One wave (user's idea).** The networks only share the input. Each clip is loaded and encoded once, then the three existing networks run on the same
+  currents, and one file per seed is written. Timed: encoding 65% of a fingerprint, network 35%, so 3 networks cost about 1.7 times one: about 7.3 h on the largest shard, under the 11.3 h limit.
+  Checked locally: every array identical to separate runs, on 240 rows and all 3 seeds, including a resume from saved parts.
 - **Seed 0 keeps exc_scale 21.669572316239066.** Otherwise a flip in the calibration's last step (seen in lab_03: 21.67 vs 21.97)
   would change the baseline network and mix that into the comparison. Fresh extraction, same constant.
 - **Seeds 1 and 2 get their exc_scale once, from the Kaggle smoke, then ship it** in every session, the lab_03 fix.

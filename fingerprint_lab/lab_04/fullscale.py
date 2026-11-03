@@ -34,6 +34,10 @@ npz per shard:
 lab_03: a shipped calibration json with "exc_scale": null (F_sparse24: B_hz20_in20's zca + in_gain)
 keeps its encoder / input constants and gets the fully connected layer's exc_scale from --cal-root.
 
+lab_04: --version a,b,c runs independent networks of the same input together: one clip is loaded, augmented and encoded
+once, then each network runs on those same input currents, and one npz per version is written. The result equals separate
+runs of each version (checked exact). Each version keeps its own calibration; their input constants must match.
+
 A shipped calibration json without l2_scales (e.g. B_hz20_in20's, renamed) keeps its L1 constants
 and gets the heads' scales computed from --cal-root: L1 then stays identical to that version's run.
 """
@@ -162,8 +166,8 @@ def l2_calibration(spec, c, cal_root, max_ms, n_cal, n_drive):
 _W = {}
 
 
-def _init(version, zca, exc_scale, max_ms, babble_paths):
-    _W["ex"] = X.Extractor(V.get(version), zca, exc_scale)
+def _init(versions, zca, exc_scales, max_ms, babble_paths):
+    _W["ex"] = [X.Extractor(V.get(v), zca, k) for v, k in zip(versions, exc_scales)]
     _W["max_ms"] = max_ms
     pool = [s for s in (audio.load(p, max_ms) for p in babble_paths) if s is not None]
     _W["aug"] = audio.Augmenter(babble_pool=pool)
@@ -182,7 +186,10 @@ def _one(job):
         # except by chance; drop it to noise if the shard is tiny.
         sig, kind = _W["aug"](sig, rng)
         label = f"{label}#aug{copy}"
-    return e, copy, _W["ex"](sig, label), kind
+    feat = _W["ex"][0].features(sig)                # the input is the same for every network
+    s = X.label_seed(label)
+    I = _W["ex"][0].current(feat, s)
+    return e, copy, [ex.fingerprint(I, s) for ex in _W["ex"]], kind
 
 
 def _save_pickle(obj, path):
@@ -192,15 +199,17 @@ def _save_pickle(obj, path):
     os.replace(tmp, path)
 
 
-def run_shard(args, root, zca, exc_scale):
+def run_shard(args, root, zca, exc_scales):
     """Returns True when the shard's npz is complete, False when stopped by --stop-at.
 
     Work is done in chunks of --chunk fingerprints, each saved to <out>.parts/ as soon as it is
     done; a rerun (same args, earlier parts copied back into --out) skips finished chunks, and
     the parts are merged into the single npz at the end."""
     name = Path(root).name
-    out = os.path.join(args.out, f"fp_{args.version}__{args.corpus}__{name}.npz")
-    if os.path.exists(out):
+    versions = args.version.split(",")
+    outs = [os.path.join(args.out, f"fp_{v}__{args.corpus}__{name}.npz") for v in versions]
+    out = outs[0]
+    if all(os.path.exists(o) for o in outs):
         log(f"[{name}] exists, skip")
         return True
     ents = enumerate_shard(root, args.per_session)
@@ -219,7 +228,7 @@ def run_shard(args, root, zca, exc_scale):
         f"{len(chunks)} chunks, {len(chunks) - len(todo)} already done")
     t_work, n_work, last = 0.0, 0, 0.0
     with mp.get_context("fork").Pool(args.workers, _init,
-                                     (args.version, zca, exc_scale, args.max_ms, babble)) as pool:
+                                     (versions, zca, exc_scales, args.max_ms, babble)) as pool:
         for c in todo:
             if args.stop_at and time.time() + 1.2 * last > args.stop_at:
                 log(f"[{name}] [stop-at] {len(chunks) - todo.index(c)} chunks left, parts kept "
@@ -240,54 +249,55 @@ def run_shard(args, root, zca, exc_scale):
         with open(p, "rb") as f:
             rows += pickle.load(f)
     rows.sort(key=lambda r: (r[0]["label"], r[1]))
-    nf = max(r[2]["in_frames"].shape[1] for r in rows) if args.frames else 0
+    for i, (version, exc_scale, out_v) in enumerate(zip(versions, exc_scales, outs)):
+        fp = [r[2][i] for r in rows]
+        nf = max(f["in_frames"].shape[1] for f in fp) if args.frames else 0
 
-    def pad(key):
-        o = np.zeros((len(rows),) + rows[0][2][key].shape[:1] + (nf,), np.uint8)
-        for k, r in enumerate(rows):
-            f = r[2][key]
-            o[k, :, :f.shape[1]] = f
-        return o
+        def pad(key):
+            o = np.zeros((len(fp),) + fp[0][key].shape[:1] + (nf,), np.uint8)
+            for k, f in enumerate(fp):
+                o[k, :, :f[key].shape[1]] = f[key]
+            return o
 
-    ex = X.Extractor(V.get(args.version), zca, exc_scale)
-    heads = list(ex.heads)
-    extra = {}
-    for h in heads:
-        extra[f"weights_{h}"] = np.stack([r[2][f"weights_{h}"] for r in rows])
-        extra[f"hid_counts_{h}"] = np.stack([r[2][f"hid_counts_{h}"] for r in rows])
-        extra[f"in_idx_{h}"] = ex.heads[h].g.in_idx
-    if heads:
-        extra["l1rec_counts"] = np.stack([r[2]["l1rec_counts"] for r in rows])
-    meta = dict(version=args.version, spec=V.get(args.version), exc_scale=exc_scale,
-                heads=heads, l2_scales=(zca or {}).get("l2_scales"),
-                corpus=args.corpus, shard=name, per_session=args.per_session,
-                aug_copies=args.aug_copies, max_ms=args.max_ms, frame_ms=X.FRAME_MS,
-                limit=args.limit, frames=args.frames, in_gain=(zca or {}).get("in_gain"),
-                n_in=ex.P.n_in, n_hidden=ex.P.n_hidden, n_jobs=len(jobs),
-                sec_per_fp_worker=t_work * args.workers / max(n_work, 1))
-    tmp = out + ".tmp.npz"
-    np.savez(tmp,
-             weights=np.stack([r[2]["weights"] for r in rows]),
-             in_counts=np.stack([r[2]["in_counts"] for r in rows]),
-             hid_counts=np.stack([r[2]["hid_counts"] for r in rows]),
-             **(dict(in_frames=pad("in_frames"), hid_frames=pad("hid_frames"),
-                     n_frames=np.array([r[2]["in_frames"].shape[1] for r in rows]))
-                if args.frames else {}),
-             T_ms=np.array([r[2]["T"] for r in rows]),
-             person_ids=np.array([r[0]["person_id"] for r in rows]),
-             session_ids=np.array([r[0]["session_id"] for r in rows]),
-             labels=np.array([r[0]["label"] + (f"#aug{r[1]}" if r[1] else "") for r in rows]),
-             aug_kind=np.array([r[3] for r in rows]),
-             in_idx=ex.in_idx, meta_json=np.array(json.dumps(meta)), **extra)
-    os.replace(tmp, out)
+        ex = X.Extractor(V.get(version), zca, exc_scale)
+        heads = list(ex.heads)
+        extra = {}
+        for h in heads:
+            extra[f"weights_{h}"] = np.stack([f[f"weights_{h}"] for f in fp])
+            extra[f"hid_counts_{h}"] = np.stack([f[f"hid_counts_{h}"] for f in fp])
+            extra[f"in_idx_{h}"] = ex.heads[h].g.in_idx
+        if heads:
+            extra["l1rec_counts"] = np.stack([f["l1rec_counts"] for f in fp])
+        meta = dict(version=version, spec=V.get(version), exc_scale=exc_scale,
+                    heads=heads, l2_scales=(zca or {}).get("l2_scales"),
+                    corpus=args.corpus, shard=name, per_session=args.per_session,
+                    aug_copies=args.aug_copies, max_ms=args.max_ms, frame_ms=X.FRAME_MS,
+                    limit=args.limit, frames=args.frames, in_gain=(zca or {}).get("in_gain"),
+                    n_in=ex.P.n_in, n_hidden=ex.P.n_hidden, n_jobs=len(jobs),
+                    sec_per_fp_worker=t_work * args.workers / max(n_work, 1))
+        tmp = out_v + ".tmp.npz"
+        np.savez(tmp,
+                 weights=np.stack([f["weights"] for f in fp]),
+                 in_counts=np.stack([f["in_counts"] for f in fp]),
+                 hid_counts=np.stack([f["hid_counts"] for f in fp]),
+                 **(dict(in_frames=pad("in_frames"), hid_frames=pad("hid_frames"),
+                         n_frames=np.array([f["in_frames"].shape[1] for f in fp]))
+                    if args.frames else {}),
+                 T_ms=np.array([f["T"] for f in fp]),
+                 person_ids=np.array([r[0]["person_id"] for r in rows]),
+                 session_ids=np.array([r[0]["session_id"] for r in rows]),
+                 labels=np.array([r[0]["label"] + (f"#aug{r[1]}" if r[1] else "") for r in rows]),
+                 aug_kind=np.array([r[3] for r in rows]),
+                 in_idx=ex.in_idx, meta_json=np.array(json.dumps(meta)), **extra)
+        os.replace(tmp, out_v)
+        log(f"[{name}] {len(rows)} fingerprints -> {out_v} ({os.path.getsize(out_v) / 1e6:.0f} MB)")
     shutil.rmtree(parts)
-    log(f"[{name}] {len(rows)} fingerprints -> {out} ({os.path.getsize(out) / 1e6:.0f} MB)")
     return True
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--version", required=True)
+    ap.add_argument("--version", required=True, help="one version, or a,b,c: networks run together on one input")
     ap.add_argument("--corpus", required=True, help="tag used in file names, e.g. vox2 / vox1")
     ap.add_argument("--roots", required=True, help="glob of shard directories")
     ap.add_argument("--cal-root", required=True, help="a TRAINING-corpus shard for calibration")
@@ -312,7 +322,12 @@ def main():
     i, n = (int(x) for x in args.part.split("/"))
     roots = roots[i - 1::n]
     log(f"part {args.part}: {len(roots)} shards {[Path(r).name for r in roots]}")
-    zca, k = calibration(args.version, args.cal_root, args.out, args.max_ms)
+    versions = args.version.split(",")
+    cals = [calibration(v, args.cal_root, args.out, args.max_ms) for v in versions]
+    zca, k = cals[0][0], [c[1] for c in cals]
+    for c in cals[1:]:                    # the networks share one input: its constants must be the same
+        assert np.array_equal(c[0]["mu"], zca["mu"]) and np.array_equal(c[0]["W"], zca["W"]) \
+            and c[0]["gains"] == zca["gains"] and c[0]["in_gain"] == zca["in_gain"], "input constants differ"
     durations = []
     for r in roots:
         el = (time.time() - t_start) / 3600
