@@ -207,3 +207,21 @@ shard about 7-8 h). All arrays identical to the first smoke for all 3 seeds; ver
 `s8_diag1_inh03` (user's distance idea, H 80, sigma 1, inh 0.29 = same total inhibition as F_sparse24): exc_scale 20.78, weights mlp 0.2037, lda 0.2408, full mlp 0.2048, full lda 0.2354; hidden 3.0-39.9 Hz, silent 0.4%,
 passes health. Width 1 at inh 1 was 0.2105 / 0.2473 with 1.63% silent. A tie by the rule, about level with 3 heads (typical 0.2005 / 0.245) and the best LDA of any STDP design so far, still behind co-activation's 0.2137. One run only.
 So "narrower is much better" in the s4_diag entry was partly the extra inhibition.
+
+## 2026-11-05 — F_sparse24x3 at full scale: beats F_sparse24 on all three numbers; leak check still open
+
+Extraction: 38 sessions, 114 files, verify ALL OK. Backend qphulong v78 (real), v79 (shuffled), settings = v75/v76, code@1de21c6.
+Peak RAM 21.2 GB, about 2.9 h each.
+
+| run | best (epoch) | mean ep10-39 | final | rank-1 best |
+|---|---|---|---|---|
+| **v78 real, 3 networks joined** | **0.0971** (32) | **0.0995** | **0.0977** | 0.671 |
+| v79 shuffled, 3 networks | 0.1909 (5) | 0.2526 | 0.2169 | 0.334 |
+| v75 real, 1 network | 0.1088 (32) | 0.1115 | 0.1098 | 0.608 |
+| v76 shuffled, 1 network | 0.1906 (5) | 0.1983 | 0.2032 | 0.334 |
+
+- Weight gap on best: 0.0938 (rule: at least 0.082).
+- v79 collapsed at epoch 8 (train acc 0.39 to 0.02, EER 0.197 to 0.326) and only part recovered; v76 did not. Cause unknown.
+  Its mean and final are therefore not a fair control: use the best gap only. Its best equals v76's, at the same epoch.
+- One backend seed per arm; backend seed noise at full scale is not measured.
+- Not yet a full win: `leak_check.py` must be extended to the joined fingerprint and run.

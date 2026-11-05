@@ -1,6 +1,6 @@
 # F_sparse24x3 at full scale: launch plan
 
-Status 2026-11-05: **extraction done, 114 files downloaded and verified ALL OK.** Next step is the user's dataset upload.
+Status 2026-11-05: **v78 real 0.0971 / 0.0995 / 0.0977, v79 shuffled best 0.1909: beats F_sparse24, gap 0.0938.** Leak check (step 9) still open. See `DIARY.md`.
 Every push, launch and download needs the user's go. Protocol as `FULLSCALE_PROTOCOL.md`.
 
 ## What it is
