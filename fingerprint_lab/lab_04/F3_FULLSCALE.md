@@ -28,7 +28,7 @@ Screen: weights mlp 0.1988, lda 0.2429 (lean, not a win; the user chose to test 
 | 3b | Second smoke `kernels/qphulong__snnfp-vox2-s31-k8-f3tog` (same 200 utterances, networks together); must equal the first smoke exactly | qphulong, CPU | Done: qphulong v1, 5 min, 182 s per 400 fp | See `DIARY.md` |
 | 4 | **One extraction wave**: 38 sessions on 8 accounts, all 3 networks together in each | Kaggle CPU | Largest shard about 7.3 h, about 204 session-hours | Done: pushed 2026-11-03, all 38 COMPLETE, versions in `fetch_outputs.py --set F3` |
 | 5 | Download, verify (one exc_scale per seed everywhere; rows equal across seeds) | Local | 21.7 GB | Done: `outputs_f3/`, verify ALL OK |
-| 6 | Upload all 114 files as one dataset (user) | User | | |
+| 6 | Upload all 114 files as one dataset (user) | User | | Done: `qphulong/vox1and2-fingerprints-tripletstdp`, 114 files, sizes equal, 3 files byte-identical; local copies deleted |
 | 7 | Backend smoke `--version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --smoke`: RAM and ms/step | qphulong, T4 | About 30 min | |
 | 8 | Backend real and `--shuffle-weights`, 40 epochs, settings as v75 / v76 | T4 | Unknown until step 7; v75 took 1.4 h, 72 tokens cost more | |
 | 9 | `leak_check.py`, extended to the joined fingerprint | Local | Small download | |
