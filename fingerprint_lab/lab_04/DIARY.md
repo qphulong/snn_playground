@@ -225,3 +225,25 @@ Peak RAM 21.2 GB, about 2.9 h each.
   Its mean and final are therefore not a fair control: use the best gap only. Its best equals v76's, at the same epoch.
 - One backend seed per arm; backend seed noise at full scale is not measured.
 - Not yet a full win: `leak_check.py` must be extended to the joined fingerprint and run.
+
+## 2026-11-05 — F_sparse24x3 leak check clean: full-scale win
+
+`leak_check.py --join` (local, CPU; reproduces Kaggle: 0.0971 / 0.1909). Data: the 21 vox1 files in `leak_data/` and v78/v79 best checkpoints.
+- A. Shard decoding on held-out speakers (majority chance 0.163): input rates 0.169, hidden rates 0.168, **weights 0.165**, input+hidden 0.164,
+  v78 embedding 0.165, v79 embedding 0.172.
+- B. Re-scoring:
+
+| impostors | v78 real | v79 shuffled |
+|---|---|---|
+| all | 0.0971 | 0.1909 |
+| same shard only | 0.0982 | 0.1932 |
+| cross shard only | 0.0969 | 0.1905 |
+
+  Same-shard costs +0.001 in real and +0.002 in shuffled, about as in lab 3. Per shard v78: 0.100 / 0.100 / 0.094 / 0.108 / 0.095 / 0.093 / 0.096 (dev_04 hardest in both arms).
+- Verdict: the 0.0971 is voice, not machine. All full-scale win conditions met. One backend seed per arm, so seed noise stays unmeasured.
+
+## 2026-11-05 — lab CLOSED (user's decision)
+
+Result: F_sparse24x3 vox1 EER 0.0971 / 0.0995 / 0.0977, rank-1 0.671 (F_sparse24 0.1088 / 0.1115 / 0.1098, 0.608), shuffled best 0.1909, gap 0.094,
+leak check clean. Screen sweep of 22 settings: no win. Not tried at full scale: distance routing (width 1, inh 0.29), which tied on the screen.
+ARCHITECTURE.html section 17 corrected (all-80-rate column, per-neuron and memory-length readings). `runs/` and `leak_data/` deleted, user's go.

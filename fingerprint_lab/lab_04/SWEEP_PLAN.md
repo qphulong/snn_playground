@@ -1,6 +1,7 @@
 # lab_04 sweep plan: find a better F_sparse24 configuration
 
-Status: step 1 finished 2026-11-03 with **no win**, so steps 2 and 3 did not run. See the progress log.
+Status: CLOSED 2026-11-05. Step 1 finished 2026-11-03 with **no win**, so steps 2 and 3 did not run. See the progress log.
+The lab ended with F_sparse24x3 (three routing seeds joined), which won at full scale: `F3_FULLSCALE.md`.
 Results go in the status tables here and in `DIARY.md`, so the work can stop and resume between groups.
 
 ## Goal

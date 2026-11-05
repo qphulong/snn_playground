@@ -1,6 +1,6 @@
 # F_sparse24x3 at full scale: launch plan
 
-Status 2026-11-05: **v78 real 0.0971 / 0.0995 / 0.0977, v79 shuffled best 0.1909: beats F_sparse24, gap 0.0938.** Leak check (step 9) still open. See `DIARY.md`.
+Status 2026-11-05: **full-scale win.** v78 real 0.0971 / 0.0995 / 0.0977, v79 shuffled best 0.1909, gap 0.0938, leak check clean. See `DIARY.md`.
 Every push, launch and download needs the user's go. Protocol as `FULLSCALE_PROTOCOL.md`.
 
 ## What it is
@@ -29,9 +29,9 @@ Screen: weights mlp 0.1988, lda 0.2429 (lean, not a win; the user chose to test 
 | 4 | **One extraction wave**: 38 sessions on 8 accounts, all 3 networks together in each | Kaggle CPU | Largest shard about 7.3 h, about 204 session-hours | Done: pushed 2026-11-03, all 38 COMPLETE, versions in `fetch_outputs.py --set F3` |
 | 5 | Download, verify (one exc_scale per seed everywhere; rows equal across seeds) | Local | 21.7 GB | Done: `outputs_f3/`, verify ALL OK |
 | 6 | Upload all 114 files as one dataset (user) | User | | Done: `qphulong/vox1and2-fingerprints-tripletstdp`, 114 files, sizes equal, 3 files byte-identical; local copies deleted |
-| 7 | Backend smoke `--version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --smoke`: RAM and ms/step | qphulong, T4 | About 30 min | |
-| 8 | Backend real and `--shuffle-weights`, 40 epochs, settings as v75 / v76 | T4 | Unknown until step 7; v75 took 1.4 h, 72 tokens cost more | |
-| 9 | `leak_check.py`, extended to the joined fingerprint | Local | Small download | |
+| 7 | Backend smoke `--version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --smoke`: RAM and ms/step | qphulong, T4 | About 30 min | Done: v77, peak 20.6 GB, 37 ms/step |
+| 8 | Backend real and `--shuffle-weights`, 40 epochs, settings as v75 / v76 | T4 | Unknown until step 7; v75 took 1.4 h, 72 tokens cost more | Done: v78, v79, about 2.9 h each |
+| 9 | `leak_check.py`, extended to the joined fingerprint | Local | Small download | Done: clean, `results/leak_check_join3.json` |
 
 Launch, one wave (`kernels/schedule_F3_draft.json`; the times are placeholders):
 
@@ -54,6 +54,5 @@ python launch.py --together --schedule kernels/schedule_F3_draft.json --versions
 - **RAM:** weights are 18.0 GB train + 1.3 GB eval, about 3 times F_sparse24. A T4 session has about 30 GB. Only step 7 can show if it fits.
 - **Backend time:** 72 tokens instead of 24; attention cost grows faster than the token count.
 - **Before pushing:** commit the code, otherwise labels read `code@...+dirty`.
-- `leak_check.py` reads one version for now.
 - Local smoke data is unfit for `--shuffle-weights` when one speaker holds over half of the rows: no valid permutation exists and it loops forever.
   Tested on data with sessions relabelled as speakers. Full scale is fine (v76 ran).

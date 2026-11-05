@@ -1,0 +1,18 @@
+{
+ "id": "qphulong/snnfp-vox2-s31-k8-f3smoke",
+ "title": "snnfp-vox2-s31-k8-f3smoke",
+ "code_file": "snnfp-vox2-s31-k8-f3smoke.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "qphulong/vox2-voices-200person-shard01",
+  "qphulong/vox2-voices-200person-shard31"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

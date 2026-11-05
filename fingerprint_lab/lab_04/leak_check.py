@@ -15,6 +15,10 @@ B. Re-score the backend embeddings (v75 real, v76 shuffled-weights control) with
    cross-shard pairs were not easier -> no leak.
 
   python leak_check.py [--data leak_data] [--ckpt leak_data/backend]   # -> results/leak_check.json
+
+lab_04, networks joined (F_sparse24x3): the fingerprint is the three networks side by side, all from one session per shard.
+  python leak_check.py --join F_sparse24_s1,F_sparse24_s2 --real v78_best_F_sparse24_join3.pt \\
+      --shuffled v79_best_F_sparse24_shufW_join3.pt --names v78_real,v79_shuffled --out leak_check_join3.json
 """
 import argparse
 import json
@@ -84,8 +88,8 @@ def per_shard_eer(E, spk, ses, shard):
 
 
 def embed(ckpt, d, shuffle):
-    st = torch.load(ckpt, map_location="cpu", weights_only=False)
-    g = AB.GEOM["F"]
+    st = torch.load(ckpt, map_location="cpu", weights_only=True)
+    g = dict(n_bands=d["W"].shape[-1], hpb=1) if st["args"].get("join") else AB.GEOM["F"]   # as ann_backend
     net = AB.AttnNet(d["in_idx"], d["IR"].shape[1], g["n_bands"], g["hpb"], st["args"]["d"],
                      st["args"]["layers"], st["args"]["heads"])
     net.load_state_dict(st["net"])
@@ -101,9 +105,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=os.path.join(HERE, "leak_data"))
     ap.add_argument("--ckpt", default=os.path.join(HERE, "leak_data", "backend"))
+    ap.add_argument("--join", default="", help="other versions to join, as ann_backend --join")
+    ap.add_argument("--real", default="v75_best_F_sparse24.pt")
+    ap.add_argument("--shuffled", default="v76_best_F_sparse24_shufW.pt")
+    ap.add_argument("--names", default="v75_real,v76_shuffled")
+    ap.add_argument("--out", default="leak_check.json")
     a = ap.parse_args()
     files = AB.shard_files(a.data, "F_sparse24", "vox1")
-    d = AB.load(files)
+    join = [v for v in a.join.split(",") if v]
+    extra_h = 0
+    for v in join:
+        with np.load(AB.shard_files(a.data, v, "vox1")[0]) as z:
+            extra_h += z["hid_counts"].shape[1]
+    d = AB.load(files, extra_h=extra_h)
+    if join:
+        AB.append_networks(d, [AB.shard_files(a.data, v, "vox1") for v in join])
     ns = [len(np.load(f)["person_ids"]) for f in files]
     shard = np.repeat(np.arange(1, len(files) + 1), ns)
     spk, _ = AB.codes(d["PID"])
@@ -124,8 +140,8 @@ def main():
         log(f"  {name:14s} acc {m:.3f}  (chance {chance:.3f})")
 
     log("B. backend re-scoring")
-    for tag, f, shuf in (("v75_real", "v75_best_F_sparse24.pt", False),
-                         ("v76_shuffled", "v76_best_F_sparse24_shufW.pt", True)):
+    real, shuffled = a.names.split(",")
+    for tag, f, shuf in ((real, a.real, False), (shuffled, a.shuffled, True)):
         E, row = embed(os.path.join(a.ckpt, f), d, shuf)
         r = eer_by_shard_mode(E, spk, ses, shard)
         r["per_shard"] = per_shard_eer(E, spk, ses, shard)
@@ -137,8 +153,8 @@ def main():
             f"cross-shard {r['cross_shard']:.4f} | per shard " +
             " ".join(f"{k}:{v:.3f}" for k, v in r["per_shard"].items()) + f" | embedding->shard acc {m:.3f}")
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
-    json.dump(out, open(os.path.join(HERE, "results", "leak_check.json"), "w"), indent=1)
-    log("-> results/leak_check.json")
+    json.dump(out, open(os.path.join(HERE, "results", a.out), "w"), indent=1)
+    log(f"-> results/{a.out}")
 
 
 if __name__ == "__main__":
