@@ -1,6 +1,6 @@
 # F_sparse24x3 at full scale: launch plan
 
-Status 2026-11-03: **both Kaggle smokes passed.** Next step is the one extraction wave, on the user's go.
+Status 2026-11-05: **extraction done, 114 files downloaded and verified ALL OK.** Next step is the user's dataset upload.
 Every push, launch and download needs the user's go. Protocol as `FULLSCALE_PROTOCOL.md`.
 
 ## What it is
@@ -26,12 +26,12 @@ Screen: weights mlp 0.1988, lda 0.2429 (lean, not a win; the user chose to test 
 | 2 | Kaggle extraction smoke, `kernels/qphulong__snnfp-vox2-s31-k8-f3smoke` (vox2 s31, 200 utterances, 3 seeds) | qphulong, CPU | About 10 min | Done: qphulong v1, 15 min, verify ALL OK |
 | 3 | `verify_outputs.py` on it; `fix_exc.py <dir> F_sparse24_s1 F_sparse24_s2` writes the exc_scale values to ship | Local | Small download | Done: seed 1 21.368870661442717, seed 2 21.669572316239066 |
 | 3b | Second smoke `kernels/qphulong__snnfp-vox2-s31-k8-f3tog` (same 200 utterances, networks together); must equal the first smoke exactly | qphulong, CPU | Done: qphulong v1, 5 min, 182 s per 400 fp | See `DIARY.md` |
-| 4 | **One extraction wave**: 38 sessions on 8 accounts, all 3 networks together in each | Kaggle CPU | Largest shard about 7.3 h, about 204 session-hours | |
-| 5 | Download, verify (one exc_scale per seed everywhere; rows equal across seeds) | Local | 21.7 GB | |
+| 4 | **One extraction wave**: 38 sessions on 8 accounts, all 3 networks together in each | Kaggle CPU | Largest shard about 7.3 h, about 204 session-hours | Done: pushed 2026-11-03, all 38 COMPLETE, versions in `fetch_outputs.py --set F3` |
+| 5 | Download, verify (one exc_scale per seed everywhere; rows equal across seeds) | Local | 21.7 GB | Done: `outputs_f3/`, verify ALL OK |
 | 6 | Upload all 114 files as one dataset (user) | User | | |
 | 7 | Backend smoke `--version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --smoke`: RAM and ms/step | qphulong, T4 | About 30 min | |
 | 8 | Backend real and `--shuffle-weights`, 40 epochs, settings as v75 / v76 | T4 | Unknown until step 7; v75 took 1.4 h, 72 tokens cost more | |
-| 9 | `leak_check.py`, extended to the joined fingerprint | Local | Small download | Done: seed 1 21.368870661442717, seed 2 21.669572316239066 |
+| 9 | `leak_check.py`, extended to the joined fingerprint | Local | Small download | |
 
 Launch, one wave (`kernels/schedule_F3_draft.json`; the times are placeholders):
 
@@ -54,7 +54,6 @@ python launch.py --together --schedule kernels/schedule_F3_draft.json --versions
 - **RAM:** weights are 18.0 GB train + 1.3 GB eval, about 3 times F_sparse24. A T4 session has about 30 GB. Only step 7 can show if it fits.
 - **Backend time:** 72 tokens instead of 24; attention cost grows faster than the token count.
 - **Before pushing:** commit the code, otherwise labels read `code@...+dirty`.
-- `fetch_outputs.py` needs a `--set F3` table once the pushed version numbers are known.
 - `leak_check.py` reads one version for now.
 - Local smoke data is unfit for `--shuffle-weights` when one speaker holds over half of the rows: no valid permutation exists and it loops forever.
   Tested on data with sessions relabelled as speakers. Full scale is fine (v76 ran).

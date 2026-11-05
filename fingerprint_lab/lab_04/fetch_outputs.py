@@ -9,6 +9,7 @@ Sessions without summary.json (not finished) are skipped; finished folders are n
 import argparse
 import os
 import sys
+import time
 
 import requests
 
@@ -71,8 +72,15 @@ SESSIONS_F = [(acc, "vox2", s, FIRST_F[acc] + i) for j, acc in enumerate(FIRST_F
               for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
 SESSIONS_F += [("jselena", "vox2", 31, 58)] + [("jselena", "vox1", d, 58 + d) for d in (1, 2, 3, 4)]
 SESSIONS_F += [("longquanph", "vox1", d, 39 + d) for d in (5, 6, 7)]
+# lab_04: F_sparse24x3 (3 routing seeds in one session), k=8, launch of 2026-11-03: kernels/launch_F3.log, no reruns
+FIRST_F3 = {"qphulong": 98, "phlongquan": 79, "phulongquan02": 78, "quanphulong03": 71,
+            "selenajexin": 69, "jexinselena": 73}
+SESSIONS_F3 = [(acc, "vox2", s, FIRST_F3[acc] + i) for j, acc in enumerate(FIRST_F3)
+               for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
+SESSIONS_F3 += [("jselena", "vox2", 31, 63)] + [("jselena", "vox1", d, 63 + d) for d in (1, 2, 3, 4)]
+SESSIONS_F3 += [("longquanph", "vox1", d, 42 + d) for d in (5, 6, 7)]
 SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20, "B2": SESSIONS_B2,
-        "F": SESSIONS_F}
+        "F": SESSIONS_F, "F3": SESSIONS_F3}
 
 
 def shard_tag(corpus, shard):
@@ -100,13 +108,27 @@ def list_files(acc, version):
                 return files
 
 
-def download(url, path):
+def download(url, path, tries=8):
+    """Resumes from <path>.part after a dropped connection; a server that ignores Range restarts the file."""
     tmp = path + ".part"
-    with requests.get(url, stream=True, timeout=60) as r:
-        r.raise_for_status()
-        with open(tmp, "wb") as f:
-            for chunk in r.iter_content(1 << 22):
-                f.write(chunk)
+    for attempt in range(1, tries + 1):
+        have = os.path.getsize(tmp) if os.path.exists(tmp) else 0
+        try:
+            with requests.get(url, stream=True, timeout=(30, 120),
+                              headers={"Range": f"bytes={have}-"} if have else {}) as r:
+                if r.status_code == 416:       # the .part already holds the whole file
+                    break
+                r.raise_for_status()
+                with open(tmp, "ab" if r.status_code == 206 else "wb") as f:
+                    for chunk in r.iter_content(1 << 22):
+                        f.write(chunk)
+            break
+        except requests.exceptions.RequestException as e:
+            print(f"    {os.path.basename(path)}: try {attempt}/{tries} dropped at "
+                  f"{os.path.getsize(tmp) if os.path.exists(tmp) else 0} bytes ({type(e).__name__})", flush=True)
+            if attempt == tries:
+                raise
+            time.sleep(10 * attempt)
     os.replace(tmp, path)
 
 
@@ -150,8 +172,13 @@ def main():
             continue
         os.makedirs(dst, exist_ok=True)
         # summary.json last: its presence marks a complete folder
-        for f in sorted(files, key=lambda f: f.file_name == "summary.json"):
-            download(f.url, os.path.join(dst, f.file_name))
+        try:
+            for f in sorted(files, key=lambda f: f.file_name == "summary.json"):
+                download(f.url, os.path.join(dst, f.file_name))
+        except requests.exceptions.RequestException as e:   # keep going; the next run picks this folder up again
+            print(f"{name}: DOWNLOAD FAILED {type(e).__name__}", flush=True)
+            pending.append(name)
+            continue
         print(f"    -> {dst}", flush=True)
         done += 1
     print(f"\n{done} complete, {len(pending)} pending/problem: {pending}")
