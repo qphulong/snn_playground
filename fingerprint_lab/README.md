@@ -11,4 +11,6 @@ previous lab's code with a fresh diary. Older labs are not edited afterwards.
 | [lab_02](lab_02/) | 2026-10-24 | `lab_01` @ 39d20ef | other SNN architectures (first: layer-wise tonotopic pyramid) | 0.163 (start) |
 | [lab_02_ceiling](lab_02_ceiling/) | 2026-10-25 | `lab_02` @ 051f321 (encoder only) | side lab: how much identity is in the SNN's zca20 input (ECAPA on the input, no SNN) | – |
 | [lab_03_sound_types](lab_03_sound_types/) | 2026-10-30 | `lab_02` @ 56aa80d | what the weights record; per-sound-type co-activation (no pass), session dominance, CMN (negative); exp 4: fully connected soft-WTA + data-free sparse fixed routing (pass) | screen weights 0.207 (v_sparse) |
-| [lab_03](lab_03/) | 2026-10-30 | `lab_03_sound_types` exp 4 (v_sparse) + `lab_02` full-scale tools | fully connected soft-WTA, data-free sparse fixed routing (F_sparse24) at full scale | screen 0.207 (weights, mlp); full scale pending |
+| [lab_03](lab_03/) | 2026-10-30 | `lab_03_sound_types` exp 4 (v_sparse) + `lab_02` full-scale tools | fully connected soft-WTA, data-free sparse fixed routing (F_sparse24) at full scale | 0.109 (F_sparse24) |
+| [lab_04](lab_04/) | 2026-10-31 | `lab_03` + `lab_03_sound_types` screen tools | configuration search for F_sparse24; joining independent routings | 0.097 (F_sparse24x3) |
+| [lab_05](lab_05/) | 2026-11-06 | `lab_04` @ 513a941 | three kernels with different STDP time scales and rates (20/10/5 Hz), joined | screen no pass (0.2022 vs 0.1988) |

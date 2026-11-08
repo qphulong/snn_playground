@@ -1,0 +1,229 @@
+# lab_05 diary
+
+## 2026-11-06 — lab opened, plan drafted
+
+User: "please prepare lab 5". Copied lab_04 code @ 513a941 and the screen baselines.
+User on tau (verbatim): "when i say tau to detect within range 10-25ms, i dont mean that tau to be in
+that range, i mean the tau have to be some value that able to efficiently learn from 10-25ms range, it
+could be 60 or 70 ms aslong as it efficienly work in 10-25 ms".
+Draft in `KERNELS_PLAN.md`: tau per kernel chosen as the value that puts the largest share of the STDP
+window inside the kernel's range (k1 20 ms, k2 40 ms, k3 100 ms). By this measure 60-70 ms would put only
+17-19% of k1's learning in 10-25 ms, against 32% at 20 ms. Waiting for the user to confirm the architecture.
+Nothing run.
+
+## 2026-11-06 — step 0: real input->hidden gaps in k1 (`step0_gaps.py`, log `results/logs/step0_gaps.log`)
+
+User: "i agree with your plan, you have permission to go all step" (taus 20/40/100, slow traces scaled,
+rate-only controls kept, step 0 included). k1 = s0_ref on 200 training clips, last pass at 1 ms
+(input 20.2 Hz, hidden 20.6 Hz). Observed / chance, each hidden neuron's 8 strong inputs, input first:
+1 ms 6.40, 3-5 ms 1.97, 10 ms 1.67, 20 ms 1.43, 25 ms 1.35, 40 ms 1.22, 60 ms 1.11, 100 ms 1.01, 150 ms 0.98.
+Hidden first: 5 ms 1.84, 10 ms 1.38, 25 ms 1.12, 50 ms 1.03. All 80x24 pairs: near 1 beyond 25 ms.
+Share of the real learning signal (excess x exp(-d/tau), d 1-200) in 10-25 / 25-60 / 60-150 ms:
+tau 20: 0.217 / 0.072 / 0.003; tau 40: 0.254 / 0.138 / 0.010; tau 60: 0.263 / 0.170 / 0.014;
+tau 100: 0.271 / 0.201 / 0.016 (rest from 1-10 ms).
+Reading: (1) the flat-gap table in KERNELS_PLAN.md was wrong for this network: with the real gaps a larger
+tau gives the 10-25 ms range MORE share (user's point holds: 60-70 ms > 20 ms). (2) There is almost no
+input->hidden timing beyond about 100 ms, so no tau makes a kernel learn mainly from 60-150 ms; k3 at
+100 ms mostly learns 1-60 ms timing with a longer memory. Measured in k1 only (20 Hz); k2/k3 gaps may differ.
+Step 1 runs as planned (not changed by this).
+
+User: "approve, you are free to do what ever you want with the 3 different tau kernel structure".
+Added k1t60 (routing 0, tau 60, slow traces 300/375, 20 Hz) after the 7 runs (`run_step1b.sh`).
+b0 reproduces s0_ref exactly (weights mlp 0.2071 / lda 0.2631, input 0.2364, silent 0.000); about 11 min per run.
+
+## 2026-11-06 — step 1 + step 2: screen runs and joins (logs `results/logs/`)
+
+Single kernels (weights only; mlp mean of 3 seeds / lda; gap = weights vs input mlp):
+
+| run | routing | tau (slow) | rate | mlp | lda | gap | silent |
+|---|---|---|---|---|---|---|---|
+| b0 (= k1, = s0_ref exactly) | 0 | 20 (100/125) | 20 | 0.2071 | 0.2631 | +0.029 | 0.000 |
+| b1 | 1 | 20 | 20 | 0.2085 | 0.2633 | +0.028 | 0.000 |
+| b2 | 2 | 20 | 20 | 0.2074 | 0.2648 | +0.029 | 0.000 |
+| k2 | 1 | 40 (200/250) | 10 | 0.2109 | 0.2673 | +0.026 | 0.000 |
+| k3 | 2 | 100 (500/625) | 5 | 0.2249 | 0.2850 | +0.012 | 0.005 |
+| r2 | 1 | 20 | 10 | 0.2168 ± 0.0066 | 0.2646 | +0.020 | 0.000 |
+| r3 | 2 | 20 | 5 | 0.2185 | 0.2710 | +0.018 | 0.004 |
+| k1t60 | 0 | 60 (300/375) | 20 | 0.2083 | 0.2763 | +0.028 | 0.000 |
+
+Joins (`join_heads.py`, weights only, 5760 dims):
+
+| join | runs | mlp | lda |
+|---|---|---|---|
+| base | b0+b1+b2 | **0.1988** ± 0.0039 | 0.2429 |
+| multi (plan) | b0+k2+k3 | 0.2022 ± 0.0016 | 0.2427 |
+| rateonly | b0+r2+r3 | 0.2049 ± 0.0052 | 0.2388 |
+| t60_40_100 | k1t60+k2+k3 | 0.2066 ± 0.0017 | 0.2475 |
+| t60_40_20 | k1t60+k2+b2 | 0.1999 ± 0.0015 | 0.2456 |
+
+base reproduces lab_04 heads.json exactly (0.1988 / 0.2429).
+**Result: NO PASS.** Pass was multi mlp <= 0.196 and lda clearly below 0.2429; multi is 0.2022 / 0.2427,
+inside the spread of other same-tau trios (0.2001-0.2025). No join beats base.
+Reading: (1) every slower kernel is weaker alone than a 20 ms / 20 Hz kernel, and the join does not get
+back more than it loses; (2) at 10 Hz, tau 40 beats tau 20 (0.2109 vs 0.2168, control seed sd 0.0066);
+at 5 Hz, tau 100 is worse than tau 20 (0.2249 vs 0.2185), as step 0 predicted (almost no timing beyond
+about 100 ms); (3) tau 60 at 20 Hz ties tau 20 on mlp (0.2083 vs 0.2071) but is worse on lda (0.2763 vs
+0.2631), and it does not make the join better. Different time scales do not add identity that three
+routings of the same 20 ms / 20 Hz network do not already give. No full scale.
+
+## 2026-11-06 night — five ideas (user: "approve all 5, now are now freely explore the 5 ideas")
+
+Queues (one run at a time; heartbeat `results/logs/night_heartbeat.log`):
+- A (`run_night_a.sh`): idea 1 t40r20 / t100r20 / t30r20 (taus 40 / 100 / 30 at 20 Hz, routings 1 / 2 / 1, slow
+  traces x5 / x6.25); idea 2 k2p32 / k3p32 / b0p32 (32 passes, snapmean from 16); idea 4 diag (lab_04
+  s8_diag1_inh03: H 80, diag1, inh 0.29); then joins.
+- B (`run_night_b.sh`): idea 3 sp_b0 / sp_b1 / sp_b2 with `wta_screen_spread.py`, then `join_spread.py`.
+Idea 3 code: `snnfp/network.py` also sums the squares of the snapmean snapshots and returns
+w_std = per-synapse std over the snapshots (same ticks as the mean). Checked before install on 3 test
+clips (scratchpad copy vs the old kernel): w and hidden counts byte-identical. Spread is about 10-14% of
+the weight (median std / w 0.10-0.14). `wta_screen_spread.py` = wta_screen.py + Sraw saved and sets
+spread / mean_spread; `join_spread.py` scores mean, spread, mean+spread of joined runs.
+Idea 2 check: `conv_check.py` (16 -> 32 pass change of each clip's matched weights vs the distance to another clip).
+
+### Queue A results (22:39-00:48, all exit 0)
+
+Single networks (weights only, mlp / lda; gap vs input mlp):
+
+| run | routing | tau | rate | passes | mlp | lda | gap |
+|---|---|---|---|---|---|---|---|
+| t30r20 | 1 | 30 | 20 | 16 | 0.2068 | 0.2620 | +0.030 |
+| t40r20 | 1 | 40 | 20 | 16 | 0.2067 ± 0.0069 | 0.2657 | +0.030 |
+| t100r20 | 2 | 100 | 20 | 16 | 0.2108 | 0.2917 | +0.026 |
+| b0p32 | 0 | 20 | 20 | 32 | 0.2060 | 0.2652 | +0.031 |
+| k2p32 | 1 | 40 | 10 | 32 | 0.2123 | 0.2638 | +0.024 |
+| k3p32 | 2 | 100 | 5 | 32 | 0.2187 | 0.2844 | +0.018 |
+| diag | distance, H 80 | 20 | 20 | 16 | 0.2037 | 0.2408 | +0.033 (= lab_04 s8 exactly) |
+
+Joins (weights only):
+
+| join | mlp | lda |
+|---|---|---|
+| base b0+b1+b2 (earlier) | 0.1988 | 0.2429 |
+| tau_20_40_100r20 b0+t40r20+t100r20 | 0.1991 ± 0.0008 | 0.2512 |
+| tau_20_30_100r20 b0+t30r20+t100r20 | 0.2004 ± 0.0048 | 0.2498 |
+| tau_20_40r20_b2 b0+t40r20+b2 | 0.1985 ± 0.0029 | 0.2454 |
+| multi_p32 b0+k2p32+k3p32 | 0.2037 ± 0.0026 | 0.2435 |
+| b0b1_diag b0+b1+diag | **0.1983 ± 0.0006** | **0.2375** |
+| b0_diag b0+diag | 0.2003 ± 0.0034 | 0.2402 |
+
+Idea 2, convergence (`conv_check.py`, median per clean clip, 16 -> 32 passes change / distance to another clip):
+b0 0.045, k2 0.064, k3 0.103. The slow kernels' clips also lie much closer together (other-clip distance
+2.04 / 0.95 / 0.41): their weights differ less between clips.
+
+Reading:
+- Idea 1 (taus 30-100 at 20 Hz): every tau ties on mlp alone (0.2067-0.2108) and the join ties base
+  (0.1985-0.2004); lda gets WORSE with tau 100 (0.2917 alone, 0.2512 joined). Tau diversity adds nothing.
+- Idea 2: 16 passes are near converged for 20 Hz and 10 Hz; k3 (5 Hz) was a little under-trained
+  (0.2249 -> 0.2187 with 32 passes) but its join is no better (0.2037). Not converging is not why lab_05 failed.
+- Idea 4: distance routing joined with two random routings is the best so far, 0.1983 / 0.2375, lda 0.005
+  below base (about one sd), mlp the same. No pass (mlp > 0.196).
+
+### Queue B results (idea 3, mean + spread of the snapshots; 00:48-01:23, all exit 0)
+
+Mean weights reproduce b0/b1/b2 exactly (0.2071 / 0.2085 / 0.2074 mlp). Weights only, mlp / lda:
+
+| | mean | spread alone | mean + spread |
+|---|---|---|---|
+| sp_b0 | 0.2071 / 0.2631 | 0.2585 / 0.3235 | 0.2140 / 0.2577 |
+| sp_b1 | 0.2085 / 0.2633 | 0.2613 / 0.3209 | 0.2159 / 0.2571 |
+| sp_b2 | 0.2074 / 0.2648 | 0.2604 / 0.3260 | 0.2142 / 0.2632 |
+| trio join | 0.1988 / 0.2429 | 0.2441 / 0.3006 | 0.2057 / 0.2375 |
+
+Reading: the spread alone carries speaker identity, but less than the input rates (0.26 vs 0.236 mlp).
+Adding it helps the linear reader a little (trio lda 0.2429 -> 0.2375) and hurts the mlp (0.1988 -> 0.2057,
+same in every single run). No pass. The spread is mostly a noisier copy of what the mean already says.
+
+### Queue C results (idea 4 last joins + idea 5 seed swaps; 01:23-01:45, all exit 0)
+
+t40r20s2 (tau 40, 20 Hz, routing 2): mlp 0.2069, lda 0.2702, gap +0.030.
+
+| join | mlp | lda |
+|---|---|---|
+| b0_t40_diag b0+t40r20+diag | 0.1983 ± 0.0027 | 0.2382 |
+| b0_t40_b2_diag (4 networks) | 0.2002 ± 0.0025 | 0.2362 |
+| b0b2_diag | 0.1998 ± 0.0016 | 0.2394 |
+| b1b2_diag | 0.1972 ± 0.0021 | 0.2360 |
+| b0b1_t40s2 | 0.1975 ± 0.0005 | 0.2446 |
+
+Idea 5, is the distance gain luck? Two random routings + distance, three seed pairs: mlp 0.1983 / 0.1998 /
+0.1972 (mean 0.1984), lda 0.2375 / 0.2394 / 0.2360 (mean 0.2376). Three random F_sparse24 routings, four
+trios (heads.json + lab_04 join_j3_s013/s023/s123): mlp 0.1988 / 0.2008 / 0.2025 / 0.2001 (mean 0.2006),
+lda 0.2429 / 0.2446 / 0.2481 / 0.2458 (mean 0.2454). Every distance trio beats every random trio on lda
+(by 0.004-0.012); mlp mean 0.002 better. A small gain that holds over seeds, but no pass (mlp > 0.196).
+Tau 40 trios (0.1985, 0.1975) vs random: mlp about 0.002 better, lda no better. Small, not a pass.
+
+### Queue D results (idea 4, a third kind: pdiag = distance routing with the input order shuffled; 01:45-02:22)
+
+pdiag (H 80, init=pdiag1 = width 1, shuffle seed 0, inh 0.29, 20 Hz): exc_scale 20.49, hidden 19.99 Hz
+(min 6.4, max 39.1), silent 0.2%. Weights mlp **0.2003** ± 0.0022, lda **0.2325**, gap vs input +0.036:
+the best single network on the screen so far (F_sparse24 0.2071 / 0.2631, diag 0.2037 / 0.2408). New:
+lab_04 tried the shuffle only at width 4 (s8_pdiag4 0.2223 / 0.2925).
+
+| join | mlp | lda |
+|---|---|---|
+| b0b1_pdiag b0+b1+pdiag | 0.1974 ± 0.0049 [0.1954, 0.1938, 0.2029] | 0.2290 |
+| b0_diag_pdiag | 0.1994 ± 0.0007 | 0.2310 |
+| b0b1_diag_pdiag (4 networks) | 0.1967 ± 0.0021 | 0.2300 |
+
+No pass on mlp (best 0.1967 > 0.196), but lda is now 0.013 below base. Queue E: idea 5 on pdiag, shuffle
+seeds 1 and 2 (`wta_screen.py` init=pdiag<sigma>s<seed>; default seed 0 unchanged).
+
+### Queue E results (idea 5 on pdiag: shuffle seeds 1, 2; 02:23-03:31, all exit 0)
+
+| single (H 80, inh 0.29) | mlp | lda | gap |
+|---|---|---|---|
+| pdiag (shuffle 0) | 0.2003 | 0.2325 | +0.036 |
+| pdiag_s1 | 0.2046 ± 0.0038 | 0.2400 | +0.032 |
+| pdiag_s2 | 0.2001 | 0.2405 | +0.036 |
+
+| join | mlp | lda |
+|---|---|---|
+| pdiag3 pdiag+s1+s2 | 0.1977 ± 0.0025 | 0.2296 |
+| b0b1_pdiags1 | 0.1988 ± 0.0013 | 0.2356 |
+| b0b1_pdiags2 | 0.1966 ± 0.0011 | 0.2362 |
+| b0_pdiag_pdiags1 | 0.2043 ± 0.0020 | 0.2308 |
+
+pdiag holds over shuffles: single mean 0.2017 / 0.2377 vs F_sparse24 0.2071-0.2085 / 0.2631-0.2648.
+Two random + one pdiag, three shuffles: mlp 0.1974 / 0.1988 / 0.1966 (mean 0.1976), lda 0.2290 / 0.2356 /
+0.2362 vs random trios mean 0.2006 / 0.2454. No join passes mlp <= 0.196 (best 0.1966).
+Open question: pdiag differs from F_sparse24 in routing AND size (H 80, inh 0.29). Queue F: control
+sp80 = random sparse routing (k 8) at H 80, inh 0.29.
+
+### Queue F result (control for pdiag: random sparse routing at the same size; 03:32-04:04)
+
+sp80 (H 80, inh 0.29, init=sparse k 8 seed 0, 20 Hz): hidden 20.2 Hz (10.1-31.3), silent 0.0%.
+Weights mlp **0.1992** ± 0.0014, lda 0.2394, gap +0.037. Join b0+b1+sp80: 0.1970 ± 0.0057 [0.1944, 0.1931,
+0.2035] / 0.2421.
+Reading: random routing at H 80 / inh 0.29 is as good as pdiag (0.2017 / 0.2377 mean of 3 shuffles), so
+the distance pattern is not what helps: the SIZE at the same total inhibition is (80 x 0.29 = 23 per spike
+on the rest, F_sparse24 24 x 1.0). lab_04: H 48 at inh 1.0 (double the total) 0.2116 / 0.2457; H 24 at
+inh 0.5 0.2039 / 0.2641. More neurons help when total inhibition is held. Queue G: sp80 routing seeds 1, 2 + joins.
+
+### Queue G results (idea 5 on sp80: routing seeds 1, 2; 04:05-05:10, all exit 0)
+
+| single (H 80, inh 0.29, random k 8) | mlp | lda |
+|---|---|---|
+| sp80 (seed 0) | 0.1992 | 0.2394 |
+| sp80_s1 | 0.1993 | 0.2344 |
+| sp80_s2 | 0.1995 | 0.2410 |
+| join sp80x2 (seeds 0+1) | 0.1985 ± 0.0040 | 0.2344 |
+| join sp80x3 (seeds 0+1+2) | 0.2014 ± 0.0039 | 0.2319 |
+
+sp80 is very stable over routings (mlp 0.1992-0.1995), and ONE sp80 network (6,400 numbers) equals the
+F_sparse24 three-routing join (5,760 numbers, 0.1988 / 0.2429) on mlp and beats it on lda. Joining sp80s adds
+little (mlp flat or worse, lda a little better).
+
+## 2026-11-07 morning — night summary (5 ideas, about 6.5 h of runs, nothing passes)
+
+Pass rule (multi-network join mlp <= 0.196 and lda clearly below 0.2429): no run passes. Best mlp joins
+0.1966-0.1974 (two random + pdiag, four networks with diag + pdiag); best lda 0.2290 (b0+b1+pdiag).
+1. Taus 30-100 at 20 Hz: tie. Tau diversity adds nothing.
+2. 16 passes are converged enough (change 16->32 is 4-10% of the distance to another clip); k3 at 5 Hz a
+   little under-trained, but more passes do not rescue the three-kernel join.
+3. Spread of the snapshots: identity in it but less than the input rates; mean+spread worse on mlp.
+4./5. Other kinds of network join a little better (lda), and the best new single network is the distance
+   routing with shuffled inputs (pdiag, 0.2017 / 0.2377 over 3 shuffles). BUT the control sp80 (random
+   routing, same size H 80, inh 0.29) is as good or better (0.1993 / 0.2383 over 3 routings): the gain comes
+   from 80 neurons with the same total inhibition, not from the routing pattern.
+Main lead for the user: network size at fixed total inhibition (H 24 inh 1.0 -> H 80 inh 0.29: single-network
+mlp 0.2077 -> 0.1993, lda 0.2637 -> 0.2383). Not tried: H above 80 at fixed total inhibition; sp80 at full scale.
