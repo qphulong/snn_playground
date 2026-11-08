@@ -46,7 +46,7 @@ F3 (72 x 80) used 18.0 GB train + 1.3 GB eval, peak 20.6 GB. 120 x 80 is 5/3 of 
 | 0 | Commit lab 5 code (else labels read `+dirty`) | Local | user's OK |
 | 1 | Add `F_sparse120`, `--part`, backend memmap; local smoke (extraction, verify, backend real + shuffled) | Local | about 1 h |
 | 2 | Kaggle extraction smoke vox2 s31, 200 utterances; ship its exc_scale (fix_exc.py) | qphulong CPU | about 20 min |
-| 3 | One extraction wave, 38 sessions (split only if the smoke says the largest shard passes 11.3 h) | Kaggle CPU | about 7 h wall |
+| 3 | Smoke done (279 s / 400 fp, x1.53 of F3). User: split every shard in two -> two waves of 38 halves (`schedule_F120_w1/w2`) | Kaggle CPU | about 6 h per wave |
 | 4 | Download, verify | Local | about 36 GB |
 | 5 | Upload as one dataset (user) | User | |
 | 6 | Backend smoke: RAM, ms/step | T4 | about 30 min |

@@ -56,12 +56,13 @@ def main():
                         "--account", r["account"], "--kernel", slug, title, "--versions", *a.versions]
                        + (["--aug-copies", str(a.aug_copies)] if a.aug_copies is not None else [])
                        + (["--calibration", *a.calibration] if a.calibration else [])
-                       + (["--together"] if a.together else []),
+                       + (["--together"] if a.together else [])
+                       + (["--split", r["split"]] if r.get("split") else []),
                        check=True, capture_output=True)
         meta = json.load(open(os.path.join(kd, "kernel-metadata.json")))
         target = dt.datetime.combine(today, dt.time.fromisoformat(r["time"]))
         wait = (target - dt.datetime.now()).total_seconds()
-        print(f"#{r['n']:2d} {r['time']} {r['account']:14s} {r['corpus']} {r['shard']:02d} "
+        print(f"#{r['n']:2d} {r['time']} {r['account']:14s} {r['corpus']} {r['shard']:02d} {r.get('split', '')} "
               f"-> {meta['id']} {meta['dataset_sources']} (wait {wait:.0f}s)", flush=True)
         if a.dry_run:
             continue

@@ -300,3 +300,20 @@ backend memory option A (memmap training weights).
 - Local smoke (vox1 dev_07 as train 240 fp with aug, dev_06 as eval 120 fp): extraction OK, hidden 19.4 Hz, 0 silent,
   2.17 s/fp/worker (about 3x F_sparse24), verify ALL OK. Backend `--smoke --cpu`: RAM and `--mmap` runs give identical
   numbers (EER 0.3999 / 0.3669 both); `--shuffle-weights` with `--mmap` runs.
+
+## 2026-11-08 — F_sparse120 Kaggle smoke; every shard split in two
+
+Kaggle smoke qphulong `snnfp-vox2-s31-k8-f120smoke` v1 (e621357; user: "you are allowed to execute step 3, smoke push"):
+COMPLETE in 14 min, vox2 s31, 200 utterances x 2, 0 failed. exc_scale from shard01 22.2837 -> 19.91 Hz. 279 s per 400 fp
+(F3 together 182 s: x1.53). Estimated by dataset size (shard01 9.9 h): shards 16 12.1 h, 13 11.6 h, 04 11.3 h, 13 more at
+10.3-11.1 h -> over or near the 11.3 h stop. User: keep 16 passes (not 14); "for all shard must split".
+
+- `fullscale.py --split i/n`: every n-th speaker of the shard from the i-th (sorted ids); picks, babble pool and seeds from the
+  whole shard first. Output `fp_<v>__<corpus>__<shard>-h<i>of<n>.npz`, meta shard = the shard, meta split = i/n.
+  Local check (dev_07, 120 utterances x 2): halves 1/2 + 2/2 = the unsplit file, 240 of 240 rows identical, no speaker in both.
+- `verify_outputs.py` split-aware (picks vs local per half: identical). `build_kaggle_notebook.py --split`, `launch.py` row `split`.
+- Kaggle allows at most 5 CPU sessions per account (40 slots): 76 halves = two waves of 38, same account/shard assignment as lab 4:
+  `kernels/schedule_F120_w1_draft.json` (all h1of2), `..._w2_draft.json` (all h2of2). About 5-6 h per session. Dry-run OK.
+- Smoke output downloaded (user's go) to `outputs_smoke_f120/` (not committed): verify ALL OK, 400 fp, hidden 19.38 Hz,
+  input 19.73 Hz, silent 0%. `fix_exc.py` -> `calibration/exc_fixed/calibration_F_sparse120.json`, exc_scale 22.283729545607116,
+  shipped in every session (no shard01 mount). Dry-run of wave 1 with it: OK.

@@ -38,6 +38,10 @@ lab_04: --version a,b,c runs independent networks of the same input together: on
 once, then each network runs on those same input currents, and one npz per version is written. The result equals separate
 runs of each version (checked exact). Each version keeps its own calibration; their input constants must match.
 
+lab_05: --split i/n runs only every n-th speaker of each shard (sorted speaker ids, starting at the i-th), one npz per half:
+fp_<version>__<corpus>__<shard>-h<i>of<n>.npz. The picks, the babble pool and every seed come from the WHOLE shard first,
+so each row equals the unsplit run's row (checked exact); the n files of a shard together are its unsplit file.
+
 A shipped calibration json without l2_scales (e.g. B_hz20_in20's, renamed) keeps its L1 constants
 and gets the heads' scales computed from --cal-root: L1 then stays identical to that version's run.
 """
@@ -206,8 +210,10 @@ def run_shard(args, root, zca, exc_scales):
     done; a rerun (same args, earlier parts copied back into --out) skips finished chunks, and
     the parts are merged into the single npz at the end."""
     name = Path(root).name
+    si, sn = (int(x) for x in args.split.split("/"))
+    fname = name if sn == 1 else f"{name}-h{si}of{sn}"
     versions = args.version.split(",")
-    outs = [os.path.join(args.out, f"fp_{v}__{args.corpus}__{name}.npz") for v in versions]
+    outs = [os.path.join(args.out, f"fp_{v}__{args.corpus}__{fname}.npz") for v in versions]
     out = outs[0]
     if all(os.path.exists(o) for o in outs):
         log(f"[{name}] exists, skip")
@@ -217,6 +223,12 @@ def run_shard(args, root, zca, exc_scales):
         ents = ents[:args.limit]
     rng = np.random.default_rng(zlib.crc32(name.encode()))
     babble = [ents[k]["path"] for k in rng.choice(len(ents), min(32, len(ents)), replace=False)]
+    if sn > 1:                                      # after the whole-shard picks and babble pool: rows = the unsplit run's
+        spk = sorted({e["person_id"] for e in ents})[si - 1::sn]
+        keep = set(spk)
+        n_all = len(ents)
+        ents = [e for e in ents if e["person_id"] in keep]
+        log(f"[{name}] split {args.split}: {len(spk)} speakers, {len(ents)} of {n_all} utterances")
     jobs = [(e, c) for e in ents for c in range(1 + args.aug_copies)]
     chunks = [jobs[k:k + args.chunk] for k in range(0, len(jobs), args.chunk)]
     parts = out[:-4] + ".parts"
@@ -224,6 +236,7 @@ def run_shard(args, root, zca, exc_scales):
     part = [os.path.join(parts, f"chunk_{c:04d}_of_{len(chunks):04d}.pkl")
             for c in range(len(chunks))]
     todo = [c for c in range(len(chunks)) if not os.path.exists(part[c])]
+    name = fname
     log(f"[{name}] {len(ents)} utterances x {1 + args.aug_copies} = {len(jobs)} fingerprints, "
         f"{len(chunks)} chunks, {len(chunks) - len(todo)} already done")
     t_work, n_work, last = 0.0, 0, 0.0
@@ -270,7 +283,7 @@ def run_shard(args, root, zca, exc_scales):
             extra["l1rec_counts"] = np.stack([f["l1rec_counts"] for f in fp])
         meta = dict(version=version, spec=V.get(version), exc_scale=exc_scale,
                     heads=heads, l2_scales=(zca or {}).get("l2_scales"),
-                    corpus=args.corpus, shard=name, per_session=args.per_session,
+                    corpus=args.corpus, shard=Path(root).name, split=args.split, per_session=args.per_session,
                     aug_copies=args.aug_copies, max_ms=args.max_ms, frame_ms=X.FRAME_MS,
                     limit=args.limit, frames=args.frames, in_gain=(zca or {}).get("in_gain"),
                     n_in=ex.P.n_in, n_hidden=ex.P.n_hidden, n_jobs=len(jobs),
@@ -313,6 +326,8 @@ def main():
     ap.add_argument("--chunk", type=int, default=2000, help="fingerprints per saved part")
     ap.add_argument("--stop-at", type=float, default=0.0,
                     help="unix time: do not start a chunk that would end after it (0 = off)")
+    ap.add_argument("--split", default="1/1",
+                    help="i/n: only every n-th speaker of each shard, from the i-th (lab_05: halves of a shard)")
     ap.add_argument("--part", default="1/1",
                     help="i/n: this session takes shards i, i+n, i+2n, ... (parallel sessions)")
     args = ap.parse_args()

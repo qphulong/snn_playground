@@ -115,10 +115,10 @@ def main():
         by_shard = {}
         for f in sorted(glob.glob(os.path.join(d, "fp_*.npz"))):
             rep, clean, m = check(f)
-            by_shard.setdefault((m["corpus"], m["shard"]), {})[m["version"]] = (clean, m)
+            by_shard.setdefault((m["corpus"], m["shard"], m.get("split", "1/1")), {})[m["version"]] = (clean, m)
             all_ok &= not rep["problems"]
             print(json.dumps(rep))
-        for (corpus, shard), vs in by_shard.items():
+        for (corpus, shard, split), vs in by_shard.items():
             sets = [c for c, _ in vs.values()]
             if len(sets) > 1 and any(s != sets[0] for s in sets):
                 all_ok = False
@@ -128,10 +128,13 @@ def main():
                 import fullscale as FS
                 m = next(iter(vs.values()))[1]
                 ents = FS.enumerate_shard(local[key], m["per_session"])
-                ref = {e["label"] for e in ents[:m.get("limit") or None]}
+                ents = ents[:m.get("limit") or None]
+                si, sn = (int(x) for x in split.split("/"))           # lab_05 halves: that half's speakers only
+                spk = set(sorted({e["person_id"] for e in ents})[si - 1::sn])
+                ref = {e["label"] for e in ents if e["person_id"] in spk}
                 same = ref == sets[0]
                 all_ok &= same
-                print(f"  picks vs local {local[key]}: {'identical' if same else 'DIFFERENT'} "
+                print(f"  picks vs local {local[key]} (split {split}): {'identical' if same else 'DIFFERENT'} "
                       f"({len(ref)} local, {len(sets[0])} kaggle)")
         if glob.glob(os.path.join(d, "fp_*.parts")):
             print("  unfinished parts:", glob.glob(os.path.join(d, "fp_*.parts")))

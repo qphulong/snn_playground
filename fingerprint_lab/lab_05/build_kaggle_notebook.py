@@ -37,8 +37,8 @@ S_PER_FP = {("A_final", "vox2"): 0.389, ("B_final", "vox2"): 0.278,
             # lab_04: same network, other routing seed; lab_03's real sessions measured 521 s per 2000 fp
             ("F_sparse24_s1", "vox2"): 0.31, ("F_sparse24_s1", "vox1"): 0.41,
             ("F_sparse24_s2", "vox2"): 0.31, ("F_sparse24_s2", "vox1"): 0.41,
-            # lab_05: 120 hidden; local smoke 2.17 s/fp/worker vs about 0.73 for F_sparse24 (x3.0) -> guess until the Kaggle smoke
-            ("F_sparse120", "vox2"): 0.92, ("F_sparse120", "vox1"): 1.23}
+            # lab_05: 120 hidden; Kaggle smoke 2026-11-08 (vox2 s31, 400 fp) 279 s -> 0.70; vox1 x1.32 as F_sparse24
+            ("F_sparse120", "vox2"): 0.70, ("F_sparse120", "vox1"): 0.92}
 
 # first line printed before any network step: an empty log then means the machine never ran us.
 # pip is time-limited and loud, so a stalled install fails the session instead of hanging it silently.
@@ -79,6 +79,7 @@ MAX_MS      = 8000
 CHUNK       = 2000           # fingerprints per saved part (resume granularity)
 STOP_H      = 11.3           # no chunk may end later than this after session start (Kaggle kills at 12 h)
 LIMIT       = {limit}
+SPLIT       = {split!r}      # lab_05: i/n = every n-th speaker of the shard from the i-th (fullscale.py --split)
 OUT         = "/kaggle/working"
 # locate mounts without recursion (a recursive glob walks ~1M files on the input FS)
 # each dataset separately: on non-owner accounts Kaggle mounts some at /kaggle/input/<slug>
@@ -105,6 +106,9 @@ import fullscale as F
 S_PER_FP = {s_per_fp!r}
 ents = F.enumerate_shard(ROOT, PER_SESSION)
 if LIMIT: ents = ents[:LIMIT]
+_si, _sn = (int(x) for x in SPLIT.split("/"))
+_spk = set(sorted({{e["person_id"] for e in ents}})[_si - 1::_sn])
+ents = [e for e in ents if e["person_id"] in _spk]
 n_fp = len(ents) * (1 + AUG_COPIES)
 est_h = {est_expr} / 3600 * os.cpu_count() / 4
 print(f"{{len(ents)}} utterances x {{1 + AUG_COPIES}} = {{n_fp}} fingerprints per version; "
@@ -114,11 +118,11 @@ if est_h > STOP_H:
 
 RUN_TOGETHER = """# ── Run: all networks together on one input; one npz per version, resumable chunk by chunk ──
 V = ",".join(VERSIONS)
-!python -u fullscale.py --version {V} --corpus {CORPUS} --roots "{ROOT}" --cal-root "{CAL_ROOT}" --out {OUT} --aug-copies {AUG_COPIES} --per-session {PER_SESSION} --max-ms {MAX_MS} --chunk {CHUNK} --limit {LIMIT} --stop-at {STOP_AT}"""
+!python -u fullscale.py --version {V} --corpus {CORPUS} --roots "{ROOT}" --cal-root "{CAL_ROOT}" --out {OUT} --aug-copies {AUG_COPIES} --per-session {PER_SESSION} --max-ms {MAX_MS} --chunk {CHUNK} --limit {LIMIT} --split {SPLIT} --stop-at {STOP_AT}"""
 
 RUN = """# ── Run: A then B; each npz is resumable chunk by chunk ──
 for V in VERSIONS:
-    !python -u fullscale.py --version {V} --corpus {CORPUS} --roots "{ROOT}" --cal-root "{CAL_ROOT}" --out {OUT} --aug-copies {AUG_COPIES} --per-session {PER_SESSION} --max-ms {MAX_MS} --chunk {CHUNK} --limit {LIMIT} --stop-at {STOP_AT}"""
+    !python -u fullscale.py --version {V} --corpus {CORPUS} --roots "{ROOT}" --cal-root "{CAL_ROOT}" --out {OUT} --aug-copies {AUG_COPIES} --per-session {PER_SESSION} --max-ms {MAX_MS} --chunk {CHUNK} --limit {LIMIT} --split {SPLIT} --stop-at {STOP_AT}"""
 
 SUMMARY = """# ── Summary -> summary.json ──
 import numpy as np
@@ -165,12 +169,12 @@ def git_rev():
     return rev + ("+dirty" if run("git", "status", "--porcelain", "--", *FILES) else "")
 
 
-def version_label(corpus, shard, per_session, aug, versions, limit=0):
+def version_label(corpus, shard, per_session, aug, versions, limit=0, split="1/1"):
     import time
     v = "+".join(x.split("_")[-1] if x.startswith("F_sparse24_") else "F120" if x == "F_sparse120"
                  else x.split("_")[0] for x in versions)
     return (f"{corpus} s{shard:02d} k={per_session or 'all'} aug={aug} {v}"
-            f"{f' limit={limit}' if limit else ''} code@{git_rev()} {time.strftime('%Y-%m-%d %H:%M')}")
+            f"{f' limit={limit}' if limit else ''}{'' if split == '1/1' else ' h' + split.replace('/', 'of')} code@{git_rev()} {time.strftime('%Y-%m-%d %H:%M')}")
 
 
 def log_push(kernel_dir, version, account, note=""):
@@ -190,7 +194,8 @@ def log_push(kernel_dir, version, account, note=""):
 
 
 def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=None,
-          versions=("A_final", "B_final"), out_dir=None, tag="", kernel=None, calibration=None, together=False):
+          versions=("A_final", "B_final"), out_dir=None, tag="", kernel=None, calibration=None, together=False,
+          split="1/1"):
     """kernel=(slug, title): push as a new version of an existing notebook instead of a new one
     (the title must stay exactly the notebook's current title, or Kaggle renames the slug).
     calibration=<calibration_<version>.json>: shipped inside the notebook (fullscale.py loads it
@@ -211,7 +216,7 @@ def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=No
     title = slug
     if kernel:
         slug, title = kernel
-    label = version_label(corpus, shard, per_session, aug, versions, limit)
+    label = version_label(corpus, shard, per_session, aug, versions, limit, split)
     cells = [md(f"# SNN fingerprints — {corpus} shard {shard:02d}, k={per_session or 'all'}, aug={aug}\n\n"
                 f"**Version label:** `{label}`\n\n"
                 "Generated by `fingerprint_lab/lab_04/"
@@ -220,7 +225,7 @@ def build(corpus, shard, per_session, account, aug=None, limit=0, resume_from=No
              code(HEARTBEAT),
              code(SETUP),
              code(CONFIG.format(versions=list(versions), corpus=corpus, per_session=per_session,
-                                aug=aug, limit=limit, owner=OWNER, root=root,
+                                aug=aug, limit=limit, split=split, owner=OWNER, root=root,
                                 cal_line=('CAL_ROOT = "shipped"   # calibration json written below'
                                           if not need_cal_root
                                           else 'CAL_ROOT = find("vox2-voices-200person-shard01")')))]
@@ -265,10 +270,11 @@ def main():
                          "prepare-fingerprint-triplet-stdp Prepare_fingerprint_triplet_STDP")
     ap.add_argument("--calibration", nargs="+", default=None, help="calibration json(s) to ship, one per version (no shard01 mount if complete)")
     ap.add_argument("--together", action="store_true", help="run the versions together on one input (fullscale.py --version a,b,c)")
+    ap.add_argument("--split", default="1/1", help="i/n: this session takes every n-th speaker of the shard from the i-th (lab_05)")
     a = ap.parse_args()
     print("wrote", build(a.corpus, a.shard, a.per_session, a.account, a.aug_copies, a.limit,
                          a.resume_from, versions=tuple(a.versions), tag=a.tag, kernel=a.kernel,
-                         calibration=a.calibration, together=a.together))
+                         calibration=a.calibration, together=a.together, split=a.split))
 
 
 if __name__ == "__main__":
