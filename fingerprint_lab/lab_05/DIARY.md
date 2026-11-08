@@ -227,3 +227,66 @@ Pass rule (multi-network join mlp <= 0.196 and lda clearly below 0.2429): no run
    from 80 neurons with the same total inhibition, not from the routing pattern.
 Main lead for the user: network size at fixed total inhibition (H 24 inh 1.0 -> H 80 inh 0.29: single-network
 mlp 0.2077 -> 0.1993, lda 0.2637 -> 0.2383). Not tried: H above 80 at fixed total inhibition; sp80 at full scale.
+
+## 2026-11-07 — size push on the screen (`run_size.sh`, heartbeat `results/logs/size_heartbeat.log`)
+
+User: "commit lab 5, then push size further on the screen". Committed 90aa21d. Random sparse routing
+(k 8, routing seed 0), total inhibition held at about 23 (inh = 23 / (H - 1)), 20 Hz, 16 passes:
+sp120 (inh 0.1933), sp160 (0.1447), sp240 (0.0962). Compare sp80 (inh 0.29): 0.1993 / 0.2383.
+
+| run | H | inh | mlp | lda | weights vs input | min / max Hz | silent |
+|---|---|---|---|---|---|---|---|
+| F_sparse24 (b0) | 24 | 1.0 | 0.2071 | 0.2631 | +0.029 | | 0 |
+| sp80 (seed 0) | 80 | 0.29 | 0.1992 | 0.2394 | +0.037 | 10.3 / 31.1 | 0 |
+| sp120 | 120 | 0.1933 | 0.1959 ± 0.0042 | 0.2371 | +0.0405 | 9.5 / 31.5 | 0 |
+| sp160 | 160 | 0.1447 | 0.1980 ± 0.0037 | 0.2365 | +0.0385 | 8.7 / 31.9 | 0 |
+| sp240 | 240 | 0.0962 | 0.2004 ± 0.0044 | 0.2329 | +0.0360 | 8.3 / 32.4 | 0 |
+
+Reading: mlp is flat from H 80 to 240 (0.1959-0.2004, all inside the reader seed sd of about 0.004); the best,
+sp120, is one routing seed and 0.0034 below sp80 = about one sd, so not yet a real gain. lda keeps improving
+slowly with size (0.2394 -> 0.2329). Weights-vs-input gap peaks at H 120 (+0.0405) and falls at 240. Cost grows
+with H (sp240 about 2 h for training + 20 min for readers, against about 22 min for sp80). sp240 full
+(weights + rates) is worse on mlp (0.2030): the MLP struggles with 19,200 inputs on the screen's data.
+Size gives most of its gain by H 80-120. Not run: seed repeats of sp120.
+
+## 2026-11-08 — sp120 routing seeds (`run_size_seeds.sh`, heartbeat `results/logs/size_seeds_heartbeat.log`)
+
+User: "ok routing seeds of 120, go". Same settings as sp120, routing seeds 1 and 2.
+
+| run | routing | mlp | lda | weights vs input | min / max Hz | silent |
+|---|---|---|---|---|---|---|
+| sp120 | 0 | 0.1959 ± 0.0042 | 0.2371 | +0.0405 | 9.5 / 31.5 | 0 |
+| sp120_s1 | 1 | 0.1981 ± 0.0022 | 0.2340 | +0.0383 | | 0 |
+| sp120_s2 | 2 | 0.1958 ± 0.0052 | 0.2398 | +0.0406 | 9.7 / 31.7 | 0 |
+| **mean of 3** | | **0.1966** | **0.2370** | +0.040 | | |
+| sp80, 3 routings | 0-2 | 0.1992-0.1995 | | +0.037 | | 0 |
+
+Reading: all three H 120 routings beat all three H 80 routings on mlp (worst H 120 0.1981 < best H 80 0.1992);
+mean gain about 0.0027. Small but consistent across routings, so H 120 is a real (modest) gain over H 80. lda
+mean 0.2370 vs H 80 about 0.239. Still above the lab-5 pass line (mlp <= 0.196) on average; one network of 120
+neurons (0.1966) is slightly better than the lab-4 F_sparse24x3 join (0.1988). Not run: joins of the three sp120.
+
+## 2026-11-08 — joins of the three sp120 routings (`run_join120.sh`, heartbeat `results/logs/join120_heartbeat.log`)
+
+User: "ok join both, go". `join_heads.py`, weights only (stored float16).
+
+| join | dims | mlp (3 seeds) | lda |
+|---|---|---|---|
+| sp120 alone, mean of 3 routings (screen) | 9,600 | 0.1966 | 0.2370 |
+| sp240 (one network, same 240 neurons) | 19,200 | 0.2004 | 0.2329 |
+| sp120x2 (routing 0+1) | 19,200 | 0.2008 ± 0.0027 [0.1977, 0.2023, 0.2025] | 0.2323 |
+| sp120x3 (routing 0+1+2) | 28,800 | 0.2029 ± 0.0064 [0.2013, 0.1975, 0.2100] | 0.2314 |
+| lab 4 F_sparse24x3 | 5,760 | 0.1988 | 0.2429 |
+
+Reading: NO PASS. Joining makes mlp worse (0.1966 -> 0.2008 -> 0.2029) and noisier, while lda improves only a
+little (0.2370 -> 0.2323 -> 0.2314). sp120x2 = sp240 on both readers: at 240 neurons it does not matter whether
+they are one competing group or two separate ones. Same pattern as sp240 and sp240 full: past about 10,000
+numbers per clip the screen's MLP gets worse, so the screen cannot judge bigger fingerprints. Caveat: join
+numbers use stored float16 weights (lab 4: 1 head 0.2095 here vs 0.2071 on the screen), so a join of sp120
+alone is the exact like-for-like control. Not run.
+
+## 2026-11-08 — full scale for F_sparse120 (routing seed 0): plan
+
+User: "go full scale on the first seed of 1 120 network". Plan: `F120_FULLSCALE.md`. User's order: commit, local code
+and smoke, Kaggle smoke push (its timing decides whether shards must be split; user prefers 38 shards in one go),
+backend memory option A (memmap training weights).
