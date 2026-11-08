@@ -159,3 +159,8 @@ VERSIONS["F_sparse24"] = dict(
 for _s in (1, 2):
     VERSIONS[f"F_sparse24_s{_s}"] = dict(VERSIONS["F_sparse24"],
                                          full=dict(VERSIONS["F_sparse24"]["full"], seed=_s))
+
+# ── lab_05: one network of 120 hidden neurons (screen run sp120, routing seed 0). Total inhibition held at about 23
+# (inh = 23 / (H - 1) = 0.1933, as 1.0 x 23 for F_sparse24). Everything else = F_sparse24. Fingerprint 120 x 80.
+VERSIONS["F_sparse120"] = dict(VERSIONS["F_sparse24"],
+                               full=dict(VERSIONS["F_sparse24"]["full"], H=120, inh=0.1933))

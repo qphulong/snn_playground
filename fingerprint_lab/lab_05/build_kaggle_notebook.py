@@ -36,7 +36,9 @@ S_PER_FP = {("A_final", "vox2"): 0.389, ("B_final", "vox2"): 0.278,
             ("F_sparse24", "vox2"): 0.31, ("F_sparse24", "vox1"): 0.41,
             # lab_04: same network, other routing seed; lab_03's real sessions measured 521 s per 2000 fp
             ("F_sparse24_s1", "vox2"): 0.31, ("F_sparse24_s1", "vox1"): 0.41,
-            ("F_sparse24_s2", "vox2"): 0.31, ("F_sparse24_s2", "vox1"): 0.41}
+            ("F_sparse24_s2", "vox2"): 0.31, ("F_sparse24_s2", "vox1"): 0.41,
+            # lab_05: 120 hidden; local smoke 2.17 s/fp/worker vs about 0.73 for F_sparse24 (x3.0) -> guess until the Kaggle smoke
+            ("F_sparse120", "vox2"): 0.92, ("F_sparse120", "vox1"): 1.23}
 
 # first line printed before any network step: an empty log then means the machine never ran us.
 # pip is time-limited and loud, so a stalled install fails the session instead of hanging it silently.
@@ -165,7 +167,8 @@ def git_rev():
 
 def version_label(corpus, shard, per_session, aug, versions, limit=0):
     import time
-    v = "+".join(x.split("_")[-1] if x.startswith("F_sparse24_") else x.split("_")[0] for x in versions)
+    v = "+".join(x.split("_")[-1] if x.startswith("F_sparse24_") else "F120" if x == "F_sparse120"
+                 else x.split("_")[0] for x in versions)
     return (f"{corpus} s{shard:02d} k={per_session or 'all'} aug={aug} {v}"
             f"{f' limit={limit}' if limit else ''} code@{git_rev()} {time.strftime('%Y-%m-%d %H:%M')}")
 

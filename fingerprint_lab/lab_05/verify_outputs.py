@@ -31,6 +31,8 @@ EXPECT = {"A_final": dict(weights=(2, 11, 128), n_in=128, H=128, hz=(3, 20)),
           "F_sparse24": dict(weights=(4, 20, 24), n_in=80, H=24, hz=(15, 25), in_hz=(15, 25))}
 # lab_04: the same network with other routing seeds
 EXPECT["F_sparse24_s1"] = EXPECT["F_sparse24_s2"] = EXPECT["F_sparse24"]
+# lab_05: one network of 120 hidden neurons
+EXPECT["F_sparse120"] = dict(EXPECT["F_sparse24"], weights=(4, 20, 120), H=120)
 
 
 def check(f):

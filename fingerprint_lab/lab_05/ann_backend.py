@@ -47,6 +47,10 @@ one sequence (StackAttnNet: per-layer projection + band/slot embeddings + a laye
 shared transformer, so L1 and L2 tokens attend to each other). --shuffle-weights shuffles every
 layer's weights with the same permutation; rates are kept.
 
+Memory map --mmap PATH (lab_05, F_sparse120: 120 x 80 weights, ~30 GB train, > T4 RAM): the training weights are
+written to PATH (.npy) while loading and then read as a memory map; each batch reads only its rows. Same values, same
+batches; only the place W lives changes. Eval weights stay in RAM.
+
 Joined networks --join (lab_04, F_sparse24x3): more versions whose fingerprints are appended to --version's,
 e.g. --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2: independent networks on the same clips. Rows must match
 by label. One token per hidden neuron of every network (72), each with its own identity. Rates of the inputs come from
@@ -86,10 +90,12 @@ def shard_files(data, version, corpus):
     return fs
 
 
-def load(files, heads=(), extra_h=0):
+def load(files, heads=(), extra_h=0, mmap=None):
     """Eager, preallocated: W f16 (N,T,11,H), IR/HR f16 log1p rates, ids. Only the small members
     and `weights` are read; the frame arrays are never touched. heads: L2 heads to load as well
-    (W_<h>, HR_<h>, in_idx_<h>, geometry from the file's meta)."""
+    (W_<h>, HR_<h>, in_idx_<h>, geometry from the file's meta).
+    mmap (lab_05): path of a .npy file; W is written there and read back as a memory map instead of
+    held in RAM (same values; only the rows of each batch are read)."""
     ns = []
     for f in files:
         with np.load(f) as z:
@@ -103,7 +109,10 @@ def load(files, heads=(), extra_h=0):
                 hgeom = {x["name"]: dict(n_bands=x["net"]["n_bands"], hpb=x["net"]["hpb"])
                          for x in spec.get("l2", []) if x["name"] in heads}
     N = sum(ns)
-    d = dict(W=np.empty((N, *wshape[:-1], H + extra_h), np.float16), IR=np.empty((N, n_in), np.float16),
+    wfull = (N, *wshape[:-1], H + extra_h)
+    W = np.empty(wfull, np.float16) if mmap is None else \
+        np.lib.format.open_memmap(mmap, mode="w+", dtype=np.float16, shape=wfull)
+    d = dict(W=W, IR=np.empty((N, n_in), np.float16),
              HR=np.empty((N, H + extra_h), np.float16), PID=np.empty(N, object), SID=np.empty(N, object),
              AUG=np.empty(N, object))
     for h in heads:
@@ -128,6 +137,11 @@ def load(files, heads=(), extra_h=0):
             d["AUG"][o:o + n] = z["aug_kind"][sl].astype(str)
         o += n
         log(f"  {os.path.basename(f)}: {n} rows")
+    if mmap is not None:
+        d["W"].flush()
+        del d["W"], W
+        d["W"] = np.load(mmap, mmap_mode="r")
+        log(f"  W memory-mapped from {mmap} ({os.path.getsize(mmap) / 1e9:.1f} GB on disk)")
     d["in_idx"] = in_idx
     d["FILES"], d["H0"] = list(files), H
     for h in heads:
@@ -521,12 +535,15 @@ def main():
     ap.add_argument("--stack", default="l1",
                     help="token layers: l1 (default), an L2 head (l2x4, l2x2) or l1+<head>")
     ap.add_argument("--cpu", action="store_true", help="force CPU (local tests)")
+    ap.add_argument("--mmap", default="",
+                    help="lab_05: .npy path; the TRAIN weights live there as a memory map, not in RAM (F_sparse120)")
     a = ap.parse_args()
     stack = a.stack.split("+")
     heads = [g for g in stack if g != "l1"]
     plain = stack == ["l1"]
     join = [v for v in a.join.split(",") if v]
     assert not join or (plain and a.model == "attn"), "--join: plain attention reader only"
+    assert not (a.mmap and (join or a.no_aug or a.speaker_frac < 1)), "--mmap: not with --join / --no-aug / --speaker-frac"
     assert plain or (a.model == "attn" and not (a.w_noise or a.neuron_drop)), \
         "--stack beyond l1: attention reader only, no --w-noise / --neuron-drop"
     assert not (a.shuffle_weights and a.features == "rates"), "--shuffle-weights is moot with --features rates"
@@ -554,7 +571,7 @@ def main():
     for v in join:
         with np.load(shard_files(a.data, v, "vox2")[0]) as z:
             extra_h += z["hid_counts"].shape[1]
-    tr = load(tr_files, heads, extra_h)
+    tr = load(tr_files, heads, extra_h, a.mmap or None)
     log(f"loading eval ({len(te_files)} files)")
     te = load(te_files, heads, extra_h)
     if join:
@@ -600,11 +617,12 @@ def main():
     log(f"loaded in {time.time() - t0:.0f}s: train {len(y)} rows ({n_aug} augmented), {n_cls} speakers | "
         f"eval {len(te_spk)} rows, {te_spk.max() + 1} speakers, {te_ses.max() + 1} sessions | "
         f"W {tr['W'].shape[1:]} n_in {tr['IR'].shape[1]} H {tr['HR'].shape[1]} | "
-        f"RAM W {tr['W'].nbytes / 1e9:.1f} GB")
+        f"{'memmap' if a.mmap else 'RAM'} W {tr['W'].nbytes / 1e9:.1f} GB")
 
     g = GEOM[a.family]
-    if join:
+    if join or a.family == "F":
         g = dict(n_bands=tr["W"].shape[-1], hpb=1)             # every neuron of every network has its own identity
+        # (lab_05: also any F network: H 24 gives GEOM["F"] unchanged, H 120 needs 120 identities)
     if plain:
         net = {"attn": AttnNet, "graph": GraphNet}[a.model](tr["in_idx"], tr["IR"].shape[1], g["n_bands"], g["hpb"], a.d, a.layers, a.heads,
                       features=a.features).to(dev)

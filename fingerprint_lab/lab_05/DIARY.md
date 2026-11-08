@@ -290,3 +290,13 @@ alone is the exact like-for-like control. Not run.
 User: "go full scale on the first seed of 1 120 network". Plan: `F120_FULLSCALE.md`. User's order: commit, local code
 and smoke, Kaggle smoke push (its timing decides whether shards must be split; user prefers 38 shards in one go),
 backend memory option A (memmap training weights).
+
+## 2026-11-08 — F_sparse120: code and local smoke
+
+- `snnfp/variants.py`: `F_sparse120` (F_sparse24 with H 120, inh 0.1933, routing seed 0). `calibration/calibration_F_sparse120.json`
+  = F_sparse24's input constants, exc_scale null (computed from vox2 shard01 in the Kaggle smoke, then shipped).
+- `ann_backend.py`: `--mmap PATH` keeps the train weights in a memory-mapped .npy instead of RAM (user's option A);
+  family F now gets one identity per hidden neuron for any H (H 24 unchanged). `verify_outputs.py`: F_sparse120 shapes.
+- Local smoke (vox1 dev_07 as train 240 fp with aug, dev_06 as eval 120 fp): extraction OK, hidden 19.4 Hz, 0 silent,
+  2.17 s/fp/worker (about 3x F_sparse24), verify ALL OK. Backend `--smoke --cpu`: RAM and `--mmap` runs give identical
+  numbers (EER 0.3999 / 0.3669 both); `--shuffle-weights` with `--mmap` runs.
