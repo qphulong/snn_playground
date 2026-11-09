@@ -353,3 +353,17 @@ estimate 4.65 h. Wave 2 must be ADDED to the dataset next to wave 1, not replace
 - Check of all 38 (10:48): 37 RUNNING with logs. longquanph v54 (vox1 dev_06 h2of2) RUNNING but empty log (log read
   400) -> user stopped it; re-pushed as longquanph v56 at 10:54 (`kernels/schedule_F120_w2_rerun.json`). v56 log OK:
   split 2/2, 100 speakers, 9,522 of 19,022 utterances (first half 9,500), 5 chunks.
+
+## 2026-11-09 — F_sparse120 wave 2 (second halves) downloaded, verified, uploaded
+
+- All 38 wave 2 sessions COMPLETE by 16:12 (v56 replaces the stopped v54 for vox1 dev_06).
+- `fetch_outputs.py --set F120_w2` (new set, suffix `-h2of2`; longquanph vox1 06 = v56): 38/38, 16 GB in
+  `outputs_F120_w2/` (log `results/logs/fetch_F120_w2.log`; paused once by the user, resumed; one dropped
+  connection on shard10, resumed).
+- `verify_outputs.py` (with -I): ALL OK, 38 files, 839,659 fingerprints (vox1 58,741 / 625 speakers; vox2 780,918,
+  half clean half augmented / 3,056 speakers), hidden 19.9-20.8 Hz, calibration identical, vox1 picks identical to
+  local dev_01..07 (second halves). dev_07 h2 is small (2,572 fp, 25 speakers; h1 was 2,307 / 26): small shard,
+  not a fault. Log `results/logs/verify_F120_w2.log`.
+- npz moved to `outputs_F120_w2_npz/` for upload. User uploaded as a new version of
+  `qphulong/vox1and2-fingerprints-tripletstdp` keeping wave 1: status ready, 76 files (38 h1 + 38 h2, every shard
+  has both halves, nothing else), all 38 h2 names and byte sizes identical to local; h1 16.67 GB, h2 16.68 GB.

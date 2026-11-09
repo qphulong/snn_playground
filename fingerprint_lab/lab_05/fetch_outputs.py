@@ -87,9 +87,17 @@ SESSIONS_F120_W1 = [(acc, "vox2", s, FIRST_F120_W1[acc] + i) for j, acc in enume
                     for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
 SESSIONS_F120_W1 += [("jselena", "vox2", 31, 68)] + [("jselena", "vox1", d, 68 + d) for d in (1, 2, 3, 4)]
 SESSIONS_F120_W1 += [("longquanph", "vox1", d, 45 + d) for d in (5, 6, 7)]
+# wave 2 = second halves, launch of 2026-11-09 09:58-10:35 (kernels/schedule_F120_w2.json, launch_F120_w2.log);
+# longquanph vox1 06 v54 hung with an empty log, stopped, re-pushed 10:54 as v56 (launch_F120_w2_rerun.log)
+FIRST_F120_W2 = {"qphulong": 108, "phlongquan": 89, "phulongquan02": 88, "quanphulong03": 81,
+                 "selenajexin": 79, "jexinselena": 83}
+SESSIONS_F120_W2 = [(acc, "vox2", s, FIRST_F120_W2[acc] + i) for j, acc in enumerate(FIRST_F120_W2)
+                    for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
+SESSIONS_F120_W2 += [("jselena", "vox2", 31, 73)] + [("jselena", "vox1", d, 73 + d) for d in (1, 2, 3, 4)]
+SESSIONS_F120_W2 += [("longquanph", "vox1", 5, 53), ("longquanph", "vox1", 6, 56), ("longquanph", "vox1", 7, 55)]
 SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20, "B2": SESSIONS_B2,
-        "F": SESSIONS_F, "F3": SESSIONS_F3, "F120_w1": SESSIONS_F120_W1}
-HALF = {"F120_w1": "-h1of2"}   # file / folder suffix of a split set
+        "F": SESSIONS_F, "F3": SESSIONS_F3, "F120_w1": SESSIONS_F120_W1, "F120_w2": SESSIONS_F120_W2}
+HALF = {"F120_w1": "-h1of2", "F120_w2": "-h2of2"}   # file / folder suffix of a split set
 
 
 def shard_tag(corpus, shard):
