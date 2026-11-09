@@ -79,8 +79,17 @@ SESSIONS_F3 = [(acc, "vox2", s, FIRST_F3[acc] + i) for j, acc in enumerate(FIRST
                for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
 SESSIONS_F3 += [("jselena", "vox2", 31, 63)] + [("jselena", "vox1", d, 63 + d) for d in (1, 2, 3, 4)]
 SESSIONS_F3 += [("longquanph", "vox1", d, 42 + d) for d in (5, 6, 7)]
+# lab_05: F_sparse120, every shard split in two (fullscale --split); wave 1 = first halves, launch of
+# 2026-11-08 21:15-21:52 (kernels/schedule_F120_w1.json, kernels/launch_F120_w1.log), same account/shard map as F3
+FIRST_F120_W1 = {"qphulong": 103, "phlongquan": 84, "phulongquan02": 83, "quanphulong03": 76,
+                 "selenajexin": 74, "jexinselena": 78}
+SESSIONS_F120_W1 = [(acc, "vox2", s, FIRST_F120_W1[acc] + i) for j, acc in enumerate(FIRST_F120_W1)
+                    for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
+SESSIONS_F120_W1 += [("jselena", "vox2", 31, 68)] + [("jselena", "vox1", d, 68 + d) for d in (1, 2, 3, 4)]
+SESSIONS_F120_W1 += [("longquanph", "vox1", d, 45 + d) for d in (5, 6, 7)]
 SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20, "B2": SESSIONS_B2,
-        "F": SESSIONS_F, "F3": SESSIONS_F3}
+        "F": SESSIONS_F, "F3": SESSIONS_F3, "F120_w1": SESSIONS_F120_W1}
+HALF = {"F120_w1": "-h1of2"}   # file / folder suffix of a split set
 
 
 def shard_tag(corpus, shard):
@@ -144,7 +153,7 @@ def main():
     for acc, corpus, shard, v in SETS[a.set]:
         if (a.only and corpus != a.only) or (a.shards and shard not in a.shards):
             continue
-        tag = shard_tag(corpus, shard)
+        tag = shard_tag(corpus, shard) + HALF.get(a.set, "")
         dst = os.path.join(a.out, f"{corpus}_{tag}")
         name = f"{acc}/{NOTEBOOK[acc][0]} v{v} {corpus} {tag}"
         if os.path.exists(os.path.join(dst, "summary.json")):
@@ -167,7 +176,8 @@ def main():
             print(f"{name}: not finished ({names})", flush=True)
             pending.append(name)
             continue
-        print(f"{name}: {names}", flush=True)
+        mb = sum(int(getattr(f, "total_bytes", 0) or getattr(f, "size", 0) or 0) for f in files) / 1e6
+        print(f"{name}: {names} ({mb:.0f} MB)", flush=True)
         if a.list:
             continue
         os.makedirs(dst, exist_ok=True)

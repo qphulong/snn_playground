@@ -317,3 +317,39 @@ COMPLETE in 14 min, vox2 s31, 200 utterances x 2, 0 failed. exc_scale from shard
 - Smoke output downloaded (user's go) to `outputs_smoke_f120/` (not committed): verify ALL OK, 400 fp, hidden 19.38 Hz,
   input 19.73 Hz, silent 0%. `fix_exc.py` -> `calibration/exc_fixed/calibration_F_sparse120.json`, exc_scale 22.283729545607116,
   shipped in every session (no shard01 mount). Dry-run of wave 1 with it: OK.
+
+## 2026-11-08 — disk cleanup (user: "delete the data you see safe-to-delete")
+
+Windows host has only 19 GB free (WSL's df shows the virtual disk, not the host). Deleted 2.2 GB of closed-experiment run files
+(scores stay in results/*.json and the DIARYs): lab_03_sound_types/runs sound_types_feats, frames, wta_w1-8,
+content_vs_speaker_step1/2, wta_v_bump/nofix/randfix; lab_02/runs step0_lags, B_dly4_hz20; all __pycache__ in lab_0*.
+Kept: lab_01/cache/zca20 (shared by every lab), lab_03_sound_types/runs/wta_v_sparse* (lab 4 join), lab_05/runs.
+
+## 2026-11-08 — F_sparse120 wave 1 launched (user: "go wave 1")
+
+`launch.py --together --schedule kernels/schedule_F120_w1.json --versions F_sparse120 --calibration calibration/exc_fixed/calibration_F_sparse120.json`
+(code@c4e5046): 38 sessions (every shard's first half) pushed 21:15-21:52, none late, no halt. Log `kernels/launch_F120_w1.log`.
+Check at 21:52: all 38 RUNNING, all printing heartbeats. Shard01 h1: 100 speakers, 13,568 of 25,518 utterances, 27,136 fp (about 5.3 h).
+Expected done about 02:30-03:45 (shard16 h1 the longest, about 6 h).
+
+## 2026-11-09 — F_sparse120 wave 1 (first halves) downloaded and verified
+
+- `fetch_outputs.py --set F120_w1` (new set, folder suffix `-h1of2`): 38/38 complete, 16.7 GB in `outputs_F120_w1/`
+  (log `results/logs/fetch_F120_w1.log`).
+- `verify_outputs.py` (with -I): ALL OK, 38 files, 839,214 fingerprints, 3,682 speakers, 0 failed, hidden 19.9-20.6 Hz,
+  0% silent, calibration identical in all 38. vox1 picks identical to local dev_01..07 (first-half speakers).
+  Log `results/logs/verify_F120_w1.log`.
+- Next: user uploads; then delete the local copy (user's OK); wave 2 (second halves) on the user's go.
+- User uploaded wave 1 to `qphulong/vox1and2-fingerprints-tripletstdp`: status ready, 38/38 names and byte sizes
+  identical to local (16.67 GB). The dataset's current version holds only these 38 (lab 4's F3 files are in older
+  versions). Local copies deleted (user's OK).
+
+## 2026-11-09 — F_sparse120 wave 2 (second halves) launched
+
+`launch.py --together --schedule kernels/schedule_F120_w2.json --versions F_sparse120 --calibration
+calibration/exc_fixed/calibration_F_sparse120.json`, pushes 09:58-10:35 (log `kernels/launch_F120_w2.log`).
+First session (vox2 s01 h2of2, qphulong v108): split 2/2, 100 speakers, 11,950 of 25,518 utterances, 12 chunks,
+estimate 4.65 h. Wave 2 must be ADDED to the dataset next to wave 1, not replace it.
+- Check of all 38 (10:48): 37 RUNNING with logs. longquanph v54 (vox1 dev_06 h2of2) RUNNING but empty log (log read
+  400) -> user stopped it; re-pushed as longquanph v56 at 10:54 (`kernels/schedule_F120_w2_rerun.json`). v56 log OK:
+  split 2/2, 100 speakers, 9,522 of 19,022 utterances (first half 9,500), 5 chunks.
