@@ -52,3 +52,9 @@ F3 (72 x 80) used 18.0 GB train + 1.3 GB eval, peak 20.6 GB. 120 x 80 is 5/3 of 
 | 6 | Backend smoke: RAM, ms/step | T4 | about 30 min |
 | 7 | Backend real and `--shuffle-weights`, 40 epochs, as v78 / v79 | T4 | about 3-5 h each |
 | 8 | `leak_check.py` | Local | small download |
+
+## Result (2026-11-11): tie, not a win; lab closed 2026-11-12
+
+v83 real 0.0965 (ep 20) / mean ep10-22 0.0985 / final 0.0965; v84 shuffled best 0.1932; gap 0.097. Beats the
+rule on paper by 0.0006 only, runs cut at 23/24 of 40 epochs by `--stop-at` (about 29 min per epoch from memmap
+disk reads), leak check not run. Read as a tie with F_sparse24x3. See `DIARY.md`.

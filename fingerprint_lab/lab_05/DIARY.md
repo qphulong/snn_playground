@@ -367,3 +367,37 @@ estimate 4.65 h. Wave 2 must be ADDED to the dataset next to wave 1, not replace
 - npz moved to `outputs_F120_w2_npz/` for upload. User uploaded as a new version of
   `qphulong/vox1and2-fingerprints-tripletstdp` keeping wave 1: status ready, 76 files (38 h1 + 38 h2, every shard
   has both halves, nothing else), all 38 h2 names and byte sizes identical to local; h1 16.67 GB, h2 16.68 GB.
+
+## 2026-11-11 — F_sparse120 backend at full scale: ties lab 4, no clear win
+
+Smoke qphulong v82 (2 epochs, 40k rows): real 0.2431 -> 0.2041, shuffled 0.2692 -> 0.2390, peak RAM 15.9 GB,
+54 ms/step on the cached sample. Full runs (user: "full scale, both version, on qphulong account, real vs shuffle, go"):
+v83 real, v84 `--shuffle-weights`, 40 epochs asked, `--mmap /tmp/W_train.npy`, code@95df81a, pushed about 03:57 UTC.
+
+| run | best (epoch) | mean ep10-end | final | rank-1 best | epochs done |
+|---|---|---|---|---|---|
+| **v83 F_sparse120 real** | **0.0965** (20) | 0.0985 (ep10-22) | 0.0965 | 0.672 | 23 / 40 |
+| v84 F_sparse120 shuffled | 0.1932 (5) | collapsed ep 11 | 0.2548 | 0.330 | 24 / 40 |
+| v78 lab 4 F_sparse24x3 real | 0.0971 (32) | 0.0995 (ep10-39) | 0.0977 | 0.671 | 40 |
+| v79 lab 4 shuffled | 0.1909 (5) | collapsed ep 8 | 0.2169 | 0.334 | 40 |
+
+- Weight gap on best: 0.0967 (rule >= 0.094): pass. Real beats 0.0971 best / mean / final on paper.
+- But the margin is 0.0006 on best: inside likely backend-seed noise (one seed per arm, unmeasured in lab 4 too).
+  Reading: one 120-neuron network TIES three 24-neuron networks joined; not an improvement.
+- Not like for like: both runs stopped at the 11.3 h `--stop-at` guard. Full epochs took about 29 min, not the
+  5.5 min of the smoke: random reads of the 30 GB train memmap from disk (the smoke sample sat in page cache).
+  v83 was still improving slowly (best at ep 20, equal again at ep 22); v78's best came at ep 32.
+- v84 collapsed at epoch 11 (train acc 0.43 -> 0.05, EER 0.196 -> 0.27), same pattern as v79: use best gap only.
+- Peak RAM 19.2 / 19.3 GB. Leak check NOT run.
+- Untried fix if this is ever re-run: train weights in float16 (about 15 GB, fits in RAM, no disk reads).
+
+## 2026-11-12 — lab CLOSED (user's decision), result not positive
+
+User: "close lab5 with a result that is not positive ... lab6 we will try different methods".
+- Three kernels with different time scales / rates (the lab's question): screen NO PASS (0.2022 vs 0.1988).
+- Night ideas and size push: no screen pass; lead F_sparse120 (one network, H 120, inh 0.29).
+- F_sparse120 at full scale: vox1 EER 0.0965 vs lab 4 0.0971, gap 0.097: a tie, not a clear win
+  (tiny margin, one seed, runs cut at 23/24 of 40 epochs, no leak check).
+- Best full-scale result stays lab 4 F_sparse24x3 0.0971. The useful finding: one wider network carries the same
+  weight identity as three joined small ones; widening the network does not add identity beyond that.
+- `runs/` (30 screen run files, 1.9 GB, untracked) deleted, user's go ("commit and clean up").

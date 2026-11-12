@@ -21,3 +21,10 @@ routings 0.1988 / 0.2429 (pass was <= 0.196). Step 0 (real spike gaps), controls
 Night of 2026-11-06/07 (user-approved five ideas): no pass. Lead: one random-routing network with 80 hidden
 neurons and inhibition 0.29 (`sp80`, same total inhibition as F_sparse24) gives weights mlp 0.1993 / lda 0.2383
 over 3 routings, equal to the F_sparse24 three-routing join (0.1988 / 0.2429). See the night summary in `DIARY.md`.
+
+## Status: CLOSED 2026-11-12 (user's decision), not positive
+
+F_sparse120 (one network, H 120, inh 0.29) at full scale: vox1 EER 0.0965 best / 0.0965 final, shuffled best
+0.1932, gap 0.097, vs lab 4 F_sparse24x3 0.0971 / 0.1909. A tie within seed noise, not a win. Runs stopped at
+23/24 of 40 epochs (memmap made epochs about 29 min), no leak check. Best full-scale result stays lab 4 (0.0971).
+Details: `DIARY.md` (2026-11-11, 2026-11-12).

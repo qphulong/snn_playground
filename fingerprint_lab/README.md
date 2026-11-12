@@ -13,4 +13,4 @@ previous lab's code with a fresh diary. Older labs are not edited afterwards.
 | [lab_03_sound_types](lab_03_sound_types/) | 2026-10-30 | `lab_02` @ 56aa80d | what the weights record; per-sound-type co-activation (no pass), session dominance, CMN (negative); exp 4: fully connected soft-WTA + data-free sparse fixed routing (pass) | screen weights 0.207 (v_sparse) |
 | [lab_03](lab_03/) | 2026-10-30 | `lab_03_sound_types` exp 4 (v_sparse) + `lab_02` full-scale tools | fully connected soft-WTA, data-free sparse fixed routing (F_sparse24) at full scale | 0.109 (F_sparse24) |
 | [lab_04](lab_04/) | 2026-10-31 | `lab_03` + `lab_03_sound_types` screen tools | configuration search for F_sparse24; joining independent routings | 0.097 (F_sparse24x3) |
-| [lab_05](lab_05/) | 2026-11-06 | `lab_04` @ 513a941 | three kernels with different STDP time scales and rates (20/10/5 Hz), joined | screen no pass (0.2022 vs 0.1988) |
+| [lab_05](lab_05/) | 2026-11-06 | `lab_04` @ 513a941 | three kernels with different STDP time scales and rates (20/10/5 Hz), joined (screen no pass); one wider network F_sparse120 at full scale | 0.0965 (F_sparse120, ties lab 4; closed, not positive) |

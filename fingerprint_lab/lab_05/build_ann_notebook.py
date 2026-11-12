@@ -50,7 +50,7 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER):
                      f"**Version label:** `{label}`\n\n"
                      f"Data: `{DATA_OWNER}/{DATASET}` (fingerprints {', '.join(versions)}; vox2 train, vox1 eval).\n"
                      f"Code: `ann_backend.py` in "
-                     f"`fingerprint_lab/lab_04/` (written out below).\n\n"
+                     f"`fingerprint_lab/{os.path.basename(HERE)}/` (written out below).\n\n"
                      f"```\n{doc}\n```\n"),
         ("code", HEARTBEAT),
         ("code", "import os, time, subprocess\n"
@@ -59,7 +59,8 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER):
                  f"'| {label}', flush=True)\n"
                  "print(subprocess.run(['nvidia-smi', '--query-gpu=name,memory.total', '--format=csv'],\n"
                  "                     capture_output=True, text=True, timeout=60).stdout)\n"
-                 "print(subprocess.run(['free', '-g'], capture_output=True, text=True, timeout=60).stdout)\n"),
+                 "print(subprocess.run(['free', '-g'], capture_output=True, text=True, timeout=60).stdout)\n"
+                 "print(subprocess.run(['df', '-h', '/tmp', '/kaggle/working'], capture_output=True, text=True, timeout=60).stdout)\n"),
         ("code", f"FAMILY = \"{family}\"\n"
                  f"FLAGS  = {flags!r}\n"
                  f"VERSIONS = {versions!r}               # fp_<version>__*.npz the runs read\n"
