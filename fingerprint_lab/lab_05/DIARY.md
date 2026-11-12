@@ -401,3 +401,4 @@ User: "close lab5 with a result that is not positive ... lab6 we will try differ
 - Best full-scale result stays lab 4 F_sparse24x3 0.0971. The useful finding: one wider network carries the same
   weight identity as three joined small ones; widening the network does not add identity beyond that.
 - `runs/` (30 screen run files, 1.9 GB, untracked) deleted, user's go ("commit and clean up").
+- `outputs_smoke_f120/` (Kaggle extraction smoke output, 7.8 MB, untracked) deleted, user's go; its fixed calibration stays in `calibration/exc_fixed/`.
