@@ -1,0 +1,41 @@
+{
+ "tag": "rA3",
+ "rank": 2,
+ "mode": "ref2",
+ "kept_from_seed": 4.0,
+ "speaker": "id10726",
+ "sessions": 28,
+ "clips": 20,
+ "seconds": 99.16,
+ "passes": 16,
+ "exc_scale": 22.283729545607116,
+ "hz_mean": 19.103385101519432,
+ "hz_min": 16.18596208148447,
+ "silent": 0,
+ "cos_mean": 0.9246206879615784,
+ "cos_max": 0.9810260534286499,
+ "overlap": 0.29846014492753625,
+ "overlap_max": 0.875,
+ "identical_pairs": 0,
+ "inputs_used": 45,
+ "random": [
+  {
+   "overlap": 0.10552536231884058,
+   "overlap_max": 0.5,
+   "identical_pairs": 0,
+   "inputs_used": 73
+  },
+  {
+   "overlap": 0.10552536231884058,
+   "overlap_max": 0.5,
+   "identical_pairs": 0,
+   "inputs_used": 73
+  },
+  {
+   "overlap": 0.10371376811594203,
+   "overlap_max": 0.5,
+   "identical_pairs": 0,
+   "inputs_used": 75
+  }
+ ]
+}
