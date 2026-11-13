@@ -83,3 +83,12 @@ Test 3, clip length x passes (measurement):
 EER still falls from 3.5 to 5 s (MLP -0.019, LDA -0.031 over 1.5 s; LDA about linear in length), and the STDP gain over
 the input grows with length (1.5 s: below the +0.01 yardstick). Doubling the passes changes nothing (within noise).
 => length is a lever, passes are not. Past 5 s needs longer audio (joined utterances of one session, or full scale 8 s).
+
+## 2026-11-13 — night 2 prepared (waiting for the user's go)
+
+User: "commit result into diary, then prepare the joined-utterance screen". New `build_cache_join.py`: a clip = its
+utterance + the next utterances of the same session, back to back (no repetition; the split's other picked utterance
+goes last). Checks: 1 whole piece reproduces cache/zca20 exactly (10/10 clips); 3 pieces give 12.8-15.0 s. Clips with
+all pieces: 2 pieces train 0.83 / test 1.00, 3 pieces train 0.72 / test 0.87. Same-session pairs are never scored, so
+shared audio inside a session cannot leak. Plan `NIGHT2_PLAN.md`: J10 (2 utterances), J15 (3), J5v (2 x 2.5 s, variety
+control), 9 runs, about 5 h; rule: J10 trio MLP <= 0.190 or LDA <= 0.2329 confirms the length lever.

@@ -21,7 +21,8 @@ unnecessarily expensive).
   lateral readout (feature sets `lateral`, `weights_lateral`; `Winh` in the npz).
 - `join_heads.py`: `run@lat`, `run@both`.
 - New: `make_routes.py` (routes learned from one held-out speaker), `build_cache_len.py` (cache at another clip length).
+- New (night 2): `build_cache_join.py` (longer clips by joining utterances of one session).
 
 ## Status
 
-Night 1 prepared, waiting for the user's go: `NIGHT1_PLAN.md`, `run_night1.sh`. Diary: `DIARY.md`.
+Night 1 done 2026-11-13 (`NIGHT1_PLAN.md`, results in `DIARY.md`): routes from one person NO PASS, plastic hidden->hidden NO PASS, clip length is a lever. Night 2 prepared, waiting for the user's go: `NIGHT2_PLAN.md`, `run_night2.sh` (joined utterances, 10 / 15 s + 5 s variety control).
