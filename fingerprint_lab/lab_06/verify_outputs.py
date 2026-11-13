@@ -7,6 +7,8 @@ its augmented partners, unique labels, shapes as the version says, padding beyon
 zero, finite weights, sane clip lengths and hidden rates. Across files: A and B carry the same
 labels; calibration identical in every directory. With --local-root, the utterance picks must
 equal a local enumerate_shard of the same shard (selection is deterministic across machines).
+lab_06 windows (meta "window" W): T_ms up to W x max_ms, labels person/session/w<first>-<last>, local picks enumerated
+with the same window.
 """
 import argparse
 import glob
@@ -54,7 +56,7 @@ def check(f):
     per_sess = Counter((p, s) for p, s, l in zip(z["person_ids"], z["session_ids"], labels)
                        if "#aug" not in l)
     ok(not m["per_session"] or max(per_sess.values()) <= m["per_session"],
-       "more utterances per session than k")   # per_session 0 = all utterances
+       "more rows (utterances / windows) per session than k")   # per_session 0 = all utterances
     ok(z["weights"].shape[1:] == e["weights"], f"weights {z['weights'].shape}")
     ok(np.isfinite(z["weights"].astype(np.float32)).all(), "non-finite weights")
     ok(("in_frames" in z) == m.get("frames", True), "frame arrays present != meta frames")
@@ -67,7 +69,10 @@ def check(f):
         ok(not (z["in_frames"].transpose(0, 2, 1)[pad].any() or z["hid_frames"].transpose(0, 2, 1)[pad].any()),
            "nonzero frames beyond n_frames")
     T = z["T_ms"]
-    ok(T.min() > 0 and T.max() <= m["max_ms"], f"T_ms {T.min()}..{T.max()}")
+    W = m.get("window", 0)                    # lab_06: a row = W joined pieces, each capped at max_ms
+    ok(T.min() > 0 and T.max() <= m["max_ms"] * max(W, 1), f"T_ms {T.min()}..{T.max()}")
+    if W:
+        ok(all("/w" in l.split("#")[0] for l in clean), "window rows without a w<first>-<last> label")
     isc = z["aug_kind"] == ""
     hz = (z["hid_counts"].astype(float) / (T[:, None] / 1000))[isc].mean()
     ok(e["hz"][0] <= hz <= e["hz"][1], f"hidden rate {hz:.2f} Hz")
@@ -92,7 +97,7 @@ def check(f):
     rep = dict(file=os.path.basename(f), version=v, N=N, clean=len(clean),
                sessions=len(per_sess), speakers=len({p for p, _ in per_sess}),
                aug={k: c for k, c in sorted(kinds.items()) if k}, hid_hz=round(hz, 2), in_hz=round(in_hz, 2),
-               silent_pct=round(silent, 2), heads=head_rep, mean_T_s=round(T[isc].mean() / 1000, 2),
+               silent_pct=round(silent, 2), heads=head_rep, window=W, max_T_s=round(T.max() / 1000, 2), mean_T_s=round(T[isc].mean() / 1000, 2),
                s_fp_worker=round(m["sec_per_fp_worker"], 3), MB=round(os.path.getsize(f) / 1e6),
                problems=bad)
     return rep, set(clean), m
@@ -127,7 +132,7 @@ def main():
             if key in local:
                 import fullscale as FS
                 m = next(iter(vs.values()))[1]
-                ents = FS.enumerate_shard(local[key], m["per_session"])
+                ents = FS.enumerate_shard(local[key], m["per_session"], m.get("window", 0))
                 ents = ents[:m.get("limit") or None]
                 si, sn = (int(x) for x in split.split("/"))           # lab_05 halves: that half's speakers only
                 spk = set(sorted({e["person_id"] for e in ents})[si - 1::sn])

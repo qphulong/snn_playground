@@ -42,6 +42,10 @@ lab_05: --split i/n runs only every n-th speaker of each shard (sorted speaker i
 fp_<version>__<corpus>__<shard>-h<i>of<n>.npz. The picks, the babble pool and every seed come from the WHOLE shard first,
 so each row equals the unsplit run's row (checked exact); the n files of a shard together are its unsplit file.
 
+lab_06: --window W makes one row = W consecutive ~5 s pieces of a session joined back to back (non-overlapping
+windows, up to --per-session of them per session, same seeded pick rule over windows); a shipped json with exc_scale
+null then gets exc_scale calibrated on such windows. --window 0 (default) = lab 4 exactly.
+
 A shipped calibration json without l2_scales (e.g. B_hz20_in20's, renamed) keeps its L1 constants
 and gets the heads' scales computed from --cal-root: L1 then stays identical to that version's run.
 """
@@ -74,36 +78,53 @@ def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
-def enumerate_shard(root, per_session=1):
+def enumerate_shard(root, per_session=1, window=0):
     """{root}/**/{person}/{session}/{utt}: person/session = the last two dirs before the file.
-    per_session 0 = every utterance of every session."""
+    per_session 0 = every utterance of every session.
+    lab_06 window W > 0: one row = W CONSECUTIVE pieces of a session (files in name order = the order they were cut
+    from the session's concatenated audio), windows non-overlapping (pieces 1..W, W+1..2W, ...; the last one may be
+    shorter); the per_session picks are made over the session's windows by the same seeded rule. Label
+    person/session/w<first>-<last>, "paths" = the pieces to join."""
     sessions = {}
     for f in sorted(Path(root).rglob("*")):
         if f.suffix.lower() in AUDIO_EXTS and f.is_file():
             sessions.setdefault((f.parent.parent.name, f.parent.name), []).append(f)
     out = []
     for (pid, sid), files in sorted(sessions.items()):
+        units = [files[i:i + window] for i in range(0, len(files), window)] if window else [[f] for f in files]
         # nested: the k picks are the first k of one seeded permutation, so the k=1 set is
         # contained in the k=6 set (comparable to the 1-per-session protocol)
         rng = np.random.default_rng(zlib.crc32(f"{pid}/{sid}".encode()))
-        for k in sorted(rng.permutation(len(files))[:per_session or None]):
-            f = files[k]
-            out.append(dict(person_id=pid, session_id=sid, path=str(f),
-                            label=f"{pid}/{sid}/{f.name}"))
+        for k in sorted(rng.permutation(len(units))[:per_session or None]):
+            u = units[k]
+            if window:
+                out.append(dict(person_id=pid, session_id=sid, path=str(u[0]), paths=[str(f) for f in u],
+                                label=f"{pid}/{sid}/w{u[0].stem}-{u[-1].stem}"))
+            else:
+                out.append(dict(person_id=pid, session_id=sid, path=str(u[0]),
+                                label=f"{pid}/{sid}/{u[0].name}"))
     return out
+
+
+def load_entry(e, max_ms):
+    """the row's audio: one piece, or (lab_06 windows) its pieces joined back to back, each cut to max_ms"""
+    if "paths" not in e:
+        return audio.load(e["path"], max_ms)
+    parts = [s for s in (audio.load(p, max_ms) for p in e["paths"]) if s is not None]
+    return np.concatenate(parts) if parts else None
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Calibration
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def calibration(version, cal_root, out_dir, max_ms, n_cal=64, n_drive=8):
+def calibration(version, cal_root, out_dir, max_ms, n_cal=64, n_drive=8, window=0):
     path = os.path.join(out_dir, f"calibration_{version}.json")
     spec = V.get(version)
     if os.path.exists(path):
         c = json.load(open(path))
         log(f"[cal] loaded {path}")
         if spec.get("full") and c.get("exc_scale") is None:
-            c["exc_scale"], c["drive_hz"] = full_exc_calibration(spec, c, cal_root, max_ms, n_cal, n_drive)
+            c["exc_scale"], c["drive_hz"] = full_exc_calibration(spec, c, cal_root, max_ms, n_cal, n_drive, window)
             json.dump(c, open(path, "w"))
             log(f"[cal] full exc_scale {c['exc_scale']:.4f} -> {c['drive_hz']:.2f} Hz -> {path}")
         if spec.get("l2") and "l2_scales" not in c:
@@ -137,14 +158,15 @@ def calibration(version, cal_root, out_dir, max_ms, n_cal=64, n_drive=8):
     return zca, c["exc_scale"]
 
 
-def full_exc_calibration(spec, c, cal_root, max_ms, n_cal, n_drive):
+def full_exc_calibration(spec, c, cal_root, max_ms, n_cal, n_drive, window=0):
     """lab_03: a shipped calibration with exc_scale = null keeps its encoder / input constants
     (zca + in_gain, e.g. B_hz20_in20's: the input layer is the same) and gets the fully connected
     hidden layer's exc_scale from --cal-root, on the same clips and currents as calibrate_version
-    (first n_drive of the n_cal picks, seeds 0..). Deterministic: every session computes the same."""
-    ents = enumerate_shard(cal_root)
+    (first n_drive of the n_cal picks, seeds 0..). Deterministic: every session computes the same.
+    lab_06 window W: the clips are windows of W pieces (1 per session), as the extraction sees them."""
+    ents = enumerate_shard(cal_root, 1, window)
     pick = np.random.default_rng(0).choice(len(ents), min(n_cal, len(ents)), replace=False)
-    sigs = [s for s in (audio.load(ents[k]["path"], max_ms) for k in sorted(pick)) if s is not None]
+    sigs = [s for s in (load_entry(ents[k], max_ms) for k in sorted(pick)) if s is not None]
     zca = dict(mu=np.array(c["zca"]["mu"]), W=np.array(c["zca"]["W"]), gains=c["zca"]["gains"])
     ex = X.Extractor(spec, zca)
     drive = [ex.current(ex.features(s), k) for k, s in enumerate(sigs[:n_drive])]
@@ -179,7 +201,7 @@ def _init(versions, zca, exc_scales, max_ms, babble_paths):
 
 def _one(job):
     e, copy = job
-    sig = audio.load(e["path"], _W["max_ms"])
+    sig = load_entry(e, _W["max_ms"])
     if sig is None:
         return e, copy, None, ""
     kind = ""
@@ -218,7 +240,7 @@ def run_shard(args, root, zca, exc_scales):
     if all(os.path.exists(o) for o in outs):
         log(f"[{name}] exists, skip")
         return True
-    ents = enumerate_shard(root, args.per_session)
+    ents = enumerate_shard(root, args.per_session, args.window)
     if args.limit:
         ents = ents[:args.limit]
     rng = np.random.default_rng(zlib.crc32(name.encode()))
@@ -237,7 +259,7 @@ def run_shard(args, root, zca, exc_scales):
             for c in range(len(chunks))]
     todo = [c for c in range(len(chunks)) if not os.path.exists(part[c])]
     name = fname
-    log(f"[{name}] {len(ents)} utterances x {1 + args.aug_copies} = {len(jobs)} fingerprints, "
+    log(f"[{name}] {len(ents)} {'windows' if args.window else 'utterances'} x {1 + args.aug_copies} = {len(jobs)} fingerprints, "
         f"{len(chunks)} chunks, {len(chunks) - len(todo)} already done")
     t_work, n_work, last = 0.0, 0, 0.0
     with mp.get_context("fork").Pool(args.workers, _init,
@@ -283,7 +305,7 @@ def run_shard(args, root, zca, exc_scales):
             extra["l1rec_counts"] = np.stack([f["l1rec_counts"] for f in fp])
         meta = dict(version=version, spec=V.get(version), exc_scale=exc_scale,
                     heads=heads, l2_scales=(zca or {}).get("l2_scales"),
-                    corpus=args.corpus, shard=Path(root).name, split=args.split, per_session=args.per_session,
+                    corpus=args.corpus, shard=Path(root).name, split=args.split, per_session=args.per_session, window=args.window,
                     aug_copies=args.aug_copies, max_ms=args.max_ms, frame_ms=X.FRAME_MS,
                     limit=args.limit, frames=args.frames, in_gain=(zca or {}).get("in_gain"),
                     n_in=ex.P.n_in, n_hidden=ex.P.n_hidden, n_jobs=len(jobs),
@@ -317,7 +339,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--aug-copies", type=int, default=0)
     ap.add_argument("--per-session", type=int, default=1, help="0 = all utterances")
-    ap.add_argument("--max-ms", type=int, default=8000)
+    ap.add_argument("--max-ms", type=int, default=8000, help="cap per piece")
+    ap.add_argument("--window", type=int, default=0,
+                    help="lab_06: one row = this many consecutive pieces of a session joined (0 = one piece, as lab 4)")
     ap.add_argument("--frames", action="store_true",
                     help="also save per-frame spike counts (unused by ann_backend.py; ~5x larger files)")
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 2)
@@ -338,7 +362,7 @@ def main():
     roots = roots[i - 1::n]
     log(f"part {args.part}: {len(roots)} shards {[Path(r).name for r in roots]}")
     versions = args.version.split(",")
-    cals = [calibration(v, args.cal_root, args.out, args.max_ms) for v in versions]
+    cals = [calibration(v, args.cal_root, args.out, args.max_ms, window=args.window) for v in versions]
     zca, k = cals[0][0], [c[1] for c in cals]
     for c in cals[1:]:                    # the networks share one input: its constants must be the same
         assert np.array_equal(c[0]["mu"], zca["mu"]) and np.array_equal(c[0]["W"], zca["W"]) \

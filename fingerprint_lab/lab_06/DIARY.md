@@ -130,3 +130,25 @@ per session), so the screen's 5 s matches the full scale's clip length.
 windows per session, same pick rule; VoxCeleb1 count: 0.41x the fingerprints of lab 4, 1.07x the compute. exc_scale
 recalibrated once on 15 s windows in the Kaggle smoke (screen: about 4% higher than on 5 s). Rule: gap > 0.094,
 real best < 0.0971, leak check clean. Nothing coded or pushed yet.
+
+## 2026-11-13 — 15 s windows: code and local smoke (user: "go step 1 and 2, wait permission for step 3")
+
+Code (`--window 0` default = lab 4): `fullscale.py --window W` (enumerate_shard groups a session's pieces into
+non-overlapping windows of W consecutive pieces, same seeded pick over windows, label `person/session/w<first>-<last>`,
+`load_entry` joins the pieces; a shipped calibration with exc_scale null is calibrated on windows), `verify_outputs.py`
+(T_ms up to W x max_ms, window labels, local picks with the window), `build_kaggle_notebook.py` / `launch.py`
+(`--window`, CHUNK 2000 / W, estimate scaled by pieces per row, slug suffix `w3`, label `w=3`).
+
+Local checks (scratchpad; vox1 dev_06 stands in for the training shard):
+- window 0 = lab 4: enumerate_shard identical to the committed code on dev_07 (k 1: 934 rows, k 8: 4,879 rows).
+- windows on dev_07 (k 3, W 3): 1,984 rows, <= 3 per session, all consecutive and aligned to pieces 1, 4, 7, ...;
+  2.55 pieces per window (all of vox1: 2.64).
+- extraction, 3 networks together, 40 windows + 1 aug copy: verify ALL OK, picks identical to a local enumeration,
+  0% silent, hidden 21.1-21.4 Hz, longest 15.04 s, every kind of augmentation on the joined window.
+- cost: per audio second the same as single pieces (profile on 90 s of audio: 127 vs 132 ms; chunk of 300 windows:
+  0.24 s per audio second = pieces' 0.244). The 0.314 of the 40-row smoke was idle workers at the end of tiny chunks.
+  So the compute stays about 1.07x lab 4; the Kaggle smoke checks it on vox2.
+- backend (`--join`, real and `--shuffle-weights`, 2 epochs CPU) on 300 train / 150 eval windows: loads, rows
+  match across the 3 networks, both run (numbers meaningless on 5 speakers).
+- Kaggle smoke notebook built into the scratchpad only (vox2 s31, limit 200, null exc jsons -> shard01 attached for
+  the windowed exc calibration): window options present, estimate cell compiles. Not pushed.
