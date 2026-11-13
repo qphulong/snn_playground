@@ -116,3 +116,17 @@ pieces), j3x8000 median 14.98 s (mean 13.09, 0.779 with all three), j2x2500 medi
 - Joining three networks adds less as clips grow (best single vs trio: 5 s 0.207 -> 0.199; 15 s 0.152 -> 0.148).
 - Caveat: screen only. Full scale uses 1 utterance per session up to 8 s; joining utterances there needs a new
   extraction. J5v MLP seeds spread (0.185-0.1985).
+
+Correction (2026-11-13, user): the local and Kaggle VoxCeleb audio are NOT utterances but ~5 s pieces cut in order
+from each session's concatenated utterances (`util_scripts/clean_vox1.py` / `clean_vox2.py`, trailing piece < 2.5 s
+dropped). So "joined utterances" above = consecutive pieces = one continuous 10 / 15 s stretch of the session, and
+J5v = the first 2.5 s of two consecutive pieces (two stretches 5 s apart), not two different utterances: its 0.008
+gain is "spread-out audio", a weaker reading of "variety". Full scale also uses these 5 s pieces (k 8 random pieces
+per session), so the screen's 5 s matches the full scale's clip length.
+
+## 2026-11-13 — full-scale plan on 15 s windows (user: "ok 3 pieces, 3 windows, keep the trio, write the plan")
+
+`JOINED_FULLSCALE.md`: F_sparse24x3, one fingerprint = 3 consecutive pieces (about 15 s), up to 3 non-overlapping
+windows per session, same pick rule; VoxCeleb1 count: 0.41x the fingerprints of lab 4, 1.07x the compute. exc_scale
+recalibrated once on 15 s windows in the Kaggle smoke (screen: about 4% higher than on 5 s). Rule: gap > 0.094,
+real best < 0.0971, leak check clean. Nothing coded or pushed yet.

@@ -26,3 +26,4 @@ unnecessarily expensive).
 ## Status
 
 Night 1 done 2026-11-13 (`NIGHT1_PLAN.md`, results in `DIARY.md`): routes from one person NO PASS, plastic hidden->hidden NO PASS, clip length is a lever. Night 2 prepared, waiting for the user's go: `NIGHT2_PLAN.md`, `run_night2.sh` (joined utterances, 10 / 15 s + 5 s variety control).
+Joined-utterance screen done 2026-11-13: length lever confirmed (15 s trio 0.1481 / 0.1529 vs 5 s 0.1988 / 0.2429). Full-scale plan on 15 s windows: `JOINED_FULLSCALE.md` (waiting for the user's go).
