@@ -92,3 +92,27 @@ goes last). Checks: 1 whole piece reproduces cache/zca20 exactly (10/10 clips); 
 all pieces: 2 pieces train 0.83 / test 1.00, 3 pieces train 0.72 / test 0.87. Same-session pairs are never scored, so
 shared audio inside a session cannot leak. Plan `NIGHT2_PLAN.md`: J10 (2 utterances), J15 (3), J5v (2 x 2.5 s, variety
 control), 9 runs, about 5 h; rule: J10 trio MLP <= 0.190 or LDA <= 0.2329 confirms the length lever.
+
+## 2026-11-13 — joined-utterance screen results (user: "we dont do the night thing anymore", run by day)
+
+Ran 09:19-13:04, all caches, 9 runs and 3 joins exit 0. Caches: j2x8000 median 9.98 s (mean 9.27, 0.896 with both
+pieces), j3x8000 median 14.98 s (mean 13.09, 0.779 with all three), j2x2500 median 5.00 s (mean 4.74).
+
+| clips | singles MLP | singles LDA | weights vs input (MLP) | trio MLP | trio LDA |
+|---|---|---|---|---|---|
+| 5 s, 1 utterance (base) | 0.2071-0.2085 | 0.2631-0.2648 | +0.028-0.029 | 0.1988 | 0.2429 |
+| 5 s, 2 x 2.5 s (J5v) | 0.1929-0.1992 | 0.2400-0.2583 | +0.024-0.030 | 0.1912 | 0.2340 |
+| about 10 s, 2 utterances (J10) | 0.1651-0.1720 | 0.1933-0.1988 | +0.034-0.040 | **0.1640** | **0.1806** |
+| about 15 s, 3 utterances (J15) | 0.1519-0.1560 | 0.1658-0.1762 | +0.049-0.054 | **0.1481** | **0.1529** |
+
+- **Length lever CONFIRMED** (rule: J10 trio MLP <= 0.190 or LDA <= 0.2329): J10 0.1640 / 0.1806, J15 0.1481 / 0.1529.
+  Still improving at 15 s, more slowly (MLP -0.035 from 5 to 10 s, -0.016 from 10 to 15 s); LDA gains more than MLP
+  and nearly catches it at 15 s.
+- **Variety control**: J5v trio is 0.008 (MLP) / 0.009 (LDA) better than the reference at the same length -> beyond the
+  0.004 band, so part of the gain is varied content. At 10 s it is about a quarter of the gain (J5v -> J10 still
+  -0.027 MLP / -0.053 LDA from length alone).
+- The STDP gain over the input keeps growing with length (+0.029 at 5 s -> +0.05 at 15 s): longer clips help the
+  plastic weights more than the input rates.
+- Joining three networks adds less as clips grow (best single vs trio: 5 s 0.207 -> 0.199; 15 s 0.152 -> 0.148).
+- Caveat: screen only. Full scale uses 1 utterance per session up to 8 s; joining utterances there needs a new
+  extraction. J5v MLP seeds spread (0.185-0.1985).
