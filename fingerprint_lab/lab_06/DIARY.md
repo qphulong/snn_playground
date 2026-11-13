@@ -152,3 +152,16 @@ Local checks (scratchpad; vox1 dev_06 stands in for the training shard):
   match across the 3 networks, both run (numbers meaningless on 5 speakers).
 - Kaggle smoke notebook built into the scratchpad only (vox2 s31, limit 200, null exc jsons -> shard01 attached for
   the windowed exc calibration): window options present, estimate cell compiles. Not pushed.
+
+## 2026-11-13 — Kaggle smoke on 15 s windows passed; step 4 prepared (user: "go step 3", then "yes download, then prepare step 4")
+
+qphulong `snnfp-vox2-s31-k3w3-smoke` v1 (code@754dd5b; vox2 s31, 200 windows x 2, 3 networks together, exc_scale
+calibrated on windows from shard01): COMPLETE in 15 min, 400/400. Downloaded to `outputs_smoke_w3/` (gitignored):
+verify ALL OK, hidden 19.7-19.9 Hz, silent <= 0.02%, longest 15.36 s, shipped fullscale.py = committed.
+- Time: 408 s per 400 fingerprints at 2.40 pieces per window = 0.43 s per piece (lab 4 smoke: 182 s per 400 single
+  pieces = 0.46) -> per audio second the same as lab 4; the wave costs about the pieces ratio (VoxCeleb1: 1.07x).
+- exc_scale on windows: seed 0 23.2378 (lab 4 21.6696), seed 1 22.9153 (21.3689), seed 2 22.9153 (21.6696); about 6-7%
+  higher, as on the screen. Written by `fix_exc.py --to exc_w3` into `calibration/exc_w3/` (lab 4's `exc_fixed/` kept).
+- Step 4 prepared, not pushed: `kernels/schedule_W3_draft.json` = lab 4's F3 rows (same 8 accounts / 38 shards),
+  per_session 3; launch dry run OK; notebooks ship the exc_w3 jsons, CAL_ROOT shipped (shard01 not attached),
+  k=3 w=3, aug 1 on vox2 / 0 on vox1, label code@754dd5b (clean). The times in the draft are placeholders.

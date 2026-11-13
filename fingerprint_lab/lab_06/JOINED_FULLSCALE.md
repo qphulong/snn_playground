@@ -66,7 +66,7 @@ To count as better than lab 4 (F_sparse24x3 on 5 s: best 0.0971, mean ep 10-39 0
 |---|---|---|---|
 | 1 (done) | Code: windows in `fullscale.enumerate_shard` (option, default = lab 4), the loader joins a window's pieces, labels name the window, `verify_outputs.py` checks <= 3 per session and the window rule; local smoke on vox1 dev_07: extraction, verify (picks equal a local enumeration), backend join + shuffled | Local | about 1-2 h |
 | 2 (done) | Commit (else labels read `+dirty`) | Local | user's OK |
-| 3 | Kaggle smoke, vox2 s31, 200 windows, 3 networks together; gives the 3 exc_scale values (`fix_exc.py`) and the time per window | qphulong CPU | about 20-30 min |
+| 3 (done) | Kaggle smoke, vox2 s31, 200 windows, 3 networks together; gives the 3 exc_scale values (`fix_exc.py`) and the time per window | qphulong CPU | about 20-30 min |
 | 4 | One extraction wave: 38 sessions on 8 accounts | Kaggle CPU | largest shard about 7.8 h (lab 4 7.3 h x 1.07), about 220 session-hours; split only if the smoke says > 9 h |
 | 5 | Download, verify | Local | about 9 GB (0.41 x 21.7 GB) |
 | 6 | Upload as a new dataset (user) | User | |
