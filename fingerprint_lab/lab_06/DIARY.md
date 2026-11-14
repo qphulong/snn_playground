@@ -165,3 +165,33 @@ verify ALL OK, hidden 19.7-19.9 Hz, silent <= 0.02%, longest 15.36 s, shipped fu
 - Step 4 prepared, not pushed: `kernels/schedule_W3_draft.json` = lab 4's F3 rows (same 8 accounts / 38 shards),
   per_session 3; launch dry run OK; notebooks ship the exc_w3 jsons, CAL_ROOT shipped (shard01 not attached),
   k=3 w=3, aug 1 on vox2 / 0 on vox1, label code@754dd5b (clean). The times in the draft are placeholders.
+
+## 2026-11-14 — 15 s window wave: all 38 COMPLETE, downloaded, verify ALL OK (user: "commit and go", "download them all")
+
+Launch 2026-11-13 15:33-16:10 (`kernels/launch_W3.log`, code@754dd5b, exc_w3 shipped), 38 pushes, no halts, no reruns.
+Sessions: vox1 0.6-2.9 h (dev_07 is small: 1,984 windows), vox2 2.9 to about 8.2 h (shard16 slowest, done about 23:44),
+all inside the 11.3 h stop, every one `unfinished: []`, 0 failed fingerprints. Download (`fetch_outputs.py --set W3`,
+`outputs_w3/`, gitignored): 38 folders, 114 npz, 8.3 GB. `verify_outputs.py` (`results/logs/verify_W3.log`): **ALL OK**,
+114/114 files without problems, calibration identical in all 38 folders for all 3 seeds, picks identical to a local
+enumeration on vox1 dev_06 (7,732) and dev_07 (1,984).
+
+| | rows | clean | sessions | speakers | mean clip | hidden |
+|---|---|---|---|---|---|---|
+| vox2 (train) | 635,050 | 317,525 | 150,480 | 6,112 | 12.74 s | 20.25-20.89 Hz |
+| vox1 (eval) | 47,549 | 47,549 | 22,496 | 1,251 | 12.59 s | 20.36-20.81 Hz |
+
+vox1 rows = exactly the plan's count (47,549); 0.0% silent everywhere.
+
+## 2026-11-14 — dataset uploaded (user); backend smoke prepared
+
+The user uploaded the 114 window npz (flattened by hard links into `outputs_w3_flat/`) as a NEW VERSION of
+`qphulong/vox1and2-fingerprints-tripletstdp` (02:29 UTC). Checked: status ready, 114 files, names and byte sizes equal
+to the local files, 8.85 GB. The latest version holds only the window files; lab 4 / lab 5 files live in its older
+versions (pin a version to rerun them).
+
+Backend smoke built, not pushed: `kernels/qphulong__ann-backend-triplet-fingerprints`, two runs in one T4 session,
+`--version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --smoke` and the same with `--shuffle-weights` (lab 4 v77
+was real only), no memmap; label code@ee59def.
+Local copies deleted after the upload was checked (user: "clean the local dataset first"): `outputs_w3/` (38 folders,
+8.3 GB) and `outputs_w3_flat/` (hard links). Kept `outputs_smoke_w3/` (5 MB, the smoke output that fixed exc_w3). The
+leak check (step 9) will need the 21 vox1 files again (about 0.6 GB) from the dataset.

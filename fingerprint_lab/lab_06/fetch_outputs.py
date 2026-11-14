@@ -95,8 +95,16 @@ SESSIONS_F120_W2 = [(acc, "vox2", s, FIRST_F120_W2[acc] + i) for j, acc in enume
                     for i, s in enumerate(range(5 * j + 1, 5 * j + 6))]
 SESSIONS_F120_W2 += [("jselena", "vox2", 31, 73)] + [("jselena", "vox1", d, 73 + d) for d in (1, 2, 3, 4)]
 SESSIONS_F120_W2 += [("longquanph", "vox1", 5, 53), ("longquanph", "vox1", 6, 56), ("longquanph", "vox1", 7, 55)]
+# lab_06: F_sparse24x3 on 15 s windows (--window 3, k 3), launch of 2026-11-13 15:33-16:10 (kernels/schedule_W3.json,
+# kernels/launch_W3.log), same account/shard map as F3, no reruns
+SESSIONS_W3 = [("qphulong", "vox2", s, 112 + s) for s in range(1, 6)] + [("phlongquan", "vox2", s, 88 + s) for s in range(6, 11)]
+SESSIONS_W3 += [("phulongquan02", "vox2", s, 82 + s) for s in range(11, 16)] + [("quanphulong03", "vox2", s, 70 + s) for s in range(16, 21)]
+SESSIONS_W3 += [("selenajexin", "vox2", s, 63 + s) for s in range(21, 26)] + [("jexinselena", "vox2", s, 62 + s) for s in range(26, 31)]
+SESSIONS_W3 += [("jselena", "vox2", 31, 78)] + [("jselena", "vox1", d, 78 + d) for d in (1, 2, 3, 4)]
+SESSIONS_W3 += [("longquanph", "vox1", d, 52 + d) for d in (5, 6, 7)]
 SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20, "B2": SESSIONS_B2,
-        "F": SESSIONS_F, "F3": SESSIONS_F3, "F120_w1": SESSIONS_F120_W1, "F120_w2": SESSIONS_F120_W2}
+        "F": SESSIONS_F, "F3": SESSIONS_F3, "F120_w1": SESSIONS_F120_W1, "F120_w2": SESSIONS_F120_W2,
+        "W3": SESSIONS_W3}
 HALF = {"F120_w1": "-h1of2", "F120_w2": "-h2of2"}   # file / folder suffix of a split set
 
 
