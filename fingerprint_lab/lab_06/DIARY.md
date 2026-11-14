@@ -203,3 +203,28 @@ qphulong `ann-backend-triplet-fingerprints` v85 (code@4b5689a, real + shuffled `
 (smoke: 40,000), eval 47,549 rows / 1,251 speakers / 22,496 sessions; W (4, 20, 72). **Peak RAM 9.0 GB** (lab 4: 20.6),
 no memmap. **37 ms/step, about 1.5 min per full-data epoch** (2,480 steps; lab 4 had about 2.5x the rows) -> 40 epochs
 about 1-1.5 h per run with eval. Smoke EERs (2 epochs on 40k rows, not a result): real 0.1806, shuffled 0.2179.
+
+## 2026-11-14 — full backend on 15 s windows: real 0.0721, shuffled 0.1608, gap 0.0887 (user: "push 2 full be runs")
+
+qphulong `ann-backend-triplet-fingerprints` v86 (real) / v87 (`--shuffle-weights`), code@5b291b8, settings = v78 / v79,
+40 epochs each, both COMPLETE in 79 min, peak RAM 9.6 / 9.7 GB.
+
+| run | best (epoch) | mean ep10-39 | final | rank-1 best |
+|---|---|---|---|---|
+| **v86 real, 15 s windows** | **0.0721** (22) | **0.0733** | **0.0723** | 0.806 |
+| v87 shuffled, 15 s windows | 0.1608 (5) | 0.1719 | 0.1783 | 0.427 |
+| lab 4 v78 real, 5 s pieces | 0.0971 (32) | 0.0995 | 0.0977 | 0.671 |
+| lab 4 v79 shuffled, 5 s pieces | 0.1909 (5) | (collapsed) | (collapsed) | 0.334 |
+
+Rule (JOINED_FULLSCALE.md, fixed before running):
+- real best < 0.0971 (and mean / final below lab 4's): **YES** (0.0721 / 0.0733 / 0.0723; -0.025 on best).
+- gap shuffled - real (best) > 0.094: **NO**, 0.0887 (lab 4 0.0938; -0.005).
+- leak check: not run yet.
+=> By the fixed rule NOT a pass: the 15 s windows lower the EER a lot, but the rates-only control improved almost as much
+(0.1909 -> 0.1608, -0.030) as the real run (-0.025), so the weights' extra share did not grow in EER points. Relative to
+the control it did (real / shuffled 0.51 -> 0.45). The screen's growing "weights vs input" gain did not carry over to
+the backend gap. One backend seed per arm; seed noise at full scale is not measured (a 0.005 shortfall may be inside it).
+Also: test clips are longer, so 0.0721 is not comparable with 5 s results (ECAPA etc.).
+User decision (2026-11-14): accept the 15 s windows as an EER improvement and let the 0.0887 gap slide; lab 4 will not
+be reported to reviewers. Plan: keep pushing the EER down, report the best system, and report ablations (on the
+same setup) for the paper. The lab 4 test-audio-matched comparison (averaging 3 x 5 s embeddings) is dropped.
