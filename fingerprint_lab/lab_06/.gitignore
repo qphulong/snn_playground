@@ -3,3 +3,4 @@ cache_[0-9]*/
 runs/
 cache_j*/
 outputs_*/
+leak_data/

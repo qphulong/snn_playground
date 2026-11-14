@@ -71,8 +71,8 @@ To count as better than lab 4 (F_sparse24x3 on 5 s: best 0.0971, mean ep 10-39 0
 | 5 (done) | Download, verify | Local | about 9 GB (0.41 x 21.7 GB) |
 | 6 (done) | Upload as a new dataset (user) | User | |
 | 7 (done) | Backend smoke: RAM, ms/step | T4 | about 30 min; RAM expected about 8 GB (lab 4 18 GB x 0.41), in RAM, no memmap |
-| 8 | Backend real and `--shuffle-weights`, 40 epochs, settings as v78 / v79 | T4 | a few hours each |
-| 9 | `leak_check.py` | Local | small download |
+| 8 (done) | Backend real and `--shuffle-weights`, 40 epochs, settings as v78 / v79 | T4 | a few hours each |
+| 9 (done) | `leak_check.py` | Local | small download |
 
 ## Risks to watch
 

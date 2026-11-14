@@ -228,3 +228,15 @@ Also: test clips are longer, so 0.0721 is not comparable with 5 s results (ECAPA
 User decision (2026-11-14): accept the 15 s windows as an EER improvement and let the 0.0887 gap slide; lab 4 will not
 be reported to reviewers. Plan: keep pushing the EER down, report the best system, and report ablations (on the
 same setup) for the paper. The lab 4 test-audio-matched comparison (averaging 3 x 5 s embeddings) is dropped.
+
+## 2026-11-14 — leak check on 15 s windows: CLEAN (user: "commit, then run the leak check")
+
+Data in `leak_data/` (gitignored): the 21 vox1 npz from the dataset (sizes = the uploaded files, 597 MB) and the v86 /
+v87 best checkpoints (v86's shipped ann_backend.py = local). `leak_check.py --join` (CPU, 9.5 min) ->
+`results/leak_check_w3.json`, log `results/logs/leak_check_w3.log`. 47,549 rows, 1,251 speakers, chance 0.163.
+- A. shard decoding on held-out speakers: input rates 0.162, hidden rates 0.169, weights 0.164, input+hidden 0.161,
+  embeddings 0.164 (real and shuffled) -> all at chance: no session signature.
+- B. re-scoring reproduces Kaggle (real 0.0721, shuffled 0.1610 vs 0.1608). Real: all 0.0721, same-shard impostors
+  0.0731, cross-shard 0.0719; shuffled 0.1610 / 0.1632 / 0.1606 -> cross-shard pairs are not easier: no leak.
+Per shard (real) 0.066-0.082. So the 15 s window system's 0.0721 stands as clean.
+Local `leak_data/` (21 vox1 npz + v86/v87 checkpoints, 0.6 GB) deleted after the check (user).
