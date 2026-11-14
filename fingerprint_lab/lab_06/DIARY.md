@@ -195,3 +195,11 @@ was real only), no memmap; label code@ee59def.
 Local copies deleted after the upload was checked (user: "clean the local dataset first"): `outputs_w3/` (38 folders,
 8.3 GB) and `outputs_w3_flat/` (hard links). Kept `outputs_smoke_w3/` (5 MB, the smoke output that fixed exc_w3). The
 leak check (step 9) will need the 21 vox1 files again (about 0.6 GB) from the dataset.
+
+## 2026-11-14 — backend smoke on 15 s windows passed (user: "commit and push the smoke")
+
+qphulong `ann-backend-triplet-fingerprints` v85 (code@4b5689a, real + shuffled `--smoke` in one T4 session): COMPLETE in
+4 min. 38 files per network found, all vox1 rows match across the 3 networks; loaded in 20 s; train 635,050 rows
+(smoke: 40,000), eval 47,549 rows / 1,251 speakers / 22,496 sessions; W (4, 20, 72). **Peak RAM 9.0 GB** (lab 4: 20.6),
+no memmap. **37 ms/step, about 1.5 min per full-data epoch** (2,480 steps; lab 4 had about 2.5x the rows) -> 40 epochs
+about 1-1.5 h per run with eval. Smoke EERs (2 epochs on 40k rows, not a result): real 0.1806, shuffled 0.2179.

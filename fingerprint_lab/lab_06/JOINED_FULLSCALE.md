@@ -70,7 +70,7 @@ To count as better than lab 4 (F_sparse24x3 on 5 s: best 0.0971, mean ep 10-39 0
 | 4 (done) | One extraction wave: 38 sessions on 8 accounts | Kaggle CPU | largest shard about 7.8 h (lab 4 7.3 h x 1.07), about 220 session-hours; split only if the smoke says > 9 h |
 | 5 (done) | Download, verify | Local | about 9 GB (0.41 x 21.7 GB) |
 | 6 (done) | Upload as a new dataset (user) | User | |
-| 7 | Backend smoke: RAM, ms/step | T4 | about 30 min; RAM expected about 8 GB (lab 4 18 GB x 0.41), in RAM, no memmap |
+| 7 (done) | Backend smoke: RAM, ms/step | T4 | about 30 min; RAM expected about 8 GB (lab 4 18 GB x 0.41), in RAM, no memmap |
 | 8 | Backend real and `--shuffle-weights`, 40 epochs, settings as v78 / v79 | T4 | a few hours each |
 | 9 | `leak_check.py` | Local | small download |
 

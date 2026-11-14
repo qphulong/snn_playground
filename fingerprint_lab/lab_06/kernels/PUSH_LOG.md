@@ -41,3 +41,4 @@
 | 2026-11-13 16:08 | longquanph | prepare-fingerprint-tripletstdp | 57 | vox1 s05 k=3 w=3 aug=0 F+s1+s2 code@ee59def 2026-11-13 16:07 | scheduled 16:08:00, pushed 16:08:00 |
 | 2026-11-13 16:09 | longquanph | prepare-fingerprint-tripletstdp | 58 | vox1 s06 k=3 w=3 aug=0 F+s1+s2 code@ee59def 2026-11-13 16:08 | scheduled 16:09:00, pushed 16:09:00 |
 | 2026-11-13 16:10 | longquanph | prepare-fingerprint-tripletstdp | 59 | vox1 s07 k=3 w=3 aug=0 F+s1+s2 code@ee59def 2026-11-13 16:09 | scheduled 16:10:00, pushed 16:10:00 |
+| 2026-11-14 09:35 | qphulong | ann-backend-triplet-fingerprints | 85 | ANN attn F smoke --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 | --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --shuffle-weights code@4b5689a 2026-11-14 09:35 | lab_06 15 s windows backend smoke, real + shuffled (approved) |
