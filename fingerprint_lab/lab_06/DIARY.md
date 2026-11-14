@@ -240,3 +240,28 @@ v87 best checkpoints (v86's shipped ann_backend.py = local). `leak_check.py --jo
   0.0731, cross-shard 0.0719; shuffled 0.1610 / 0.1632 / 0.1606 -> cross-shard pairs are not easier: no leak.
 Per shard (real) 0.066-0.082. So the 15 s window system's 0.0721 stands as clean.
 Local `leak_data/` (21 vox1 npz + v86/v87 checkpoints, 0.6 GB) deleted after the check (user).
+
+## 2026-11-14 — lab CLOSED, positive (user: "close it, delete the caches and commit")
+
+Result: a new best system, F_sparse24x3 on 15 s windows (3 consecutive ~5 s pieces, <= 3 per session).
+
+| full scale (vox1 dev, 1,251 speakers) | best | mean ep10-39 | final | rank-1 |
+|---|---|---|---|---|
+| **15 s windows, real (v86)** | **0.0721** | **0.0733** | **0.0723** | **0.806** |
+| 15 s windows, shuffled weights (v87) | 0.1608 | 0.1719 | 0.1783 | 0.427 |
+| lab 4, 5 s pieces, real (v78) | 0.0971 | 0.0995 | 0.0977 | 0.671 |
+
+- The pre-set rule passed on real EER and the leak check (clean), and MISSED on the gap: 0.0887 vs 0.094. The user
+  accepted the improvement and let the gap slide; the paper reports the best system plus its own ablations.
+- Screen: routes learned from one person NO PASS; plastic hidden->hidden synapses NO PASS; clip length is the lever
+  (trio 1.5 s 0.2775 -> 5 s 0.1988 -> 10 s 0.1640 -> 15 s 0.1481; more passes add nothing; STDP gain over the input
+  grows with length).
+- Lessons: STDP needs time (more NEW audio helps, replaying does not); with longer audio the rates-only control
+  improves almost as much as the real run, so the weights' share stays about steady.
+- Open (for later, user decides): ablations of the best system (weights only, rates only, no-STDP co-activation,
+  backend seeds); windows longer than 15 s (the screen curve had not flattened); test-clip length is part of the gain
+  and is not separated.
+
+Cleanup: screen caches deleted (cache_1500 / 2500 / 3500, cache_j2x2500 / j2x8000 / j3x8000, cache_ref; about 16 GB).
+Rebuild with `build_cache_len.py` / `build_cache_join.py` / `make_routes.py`. Kept: `runs/` (screen npz, 1.2 GB),
+`outputs_smoke_w3/` (5 MB), the `cache` link to lab_01.

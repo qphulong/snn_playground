@@ -25,5 +25,8 @@ unnecessarily expensive).
 
 ## Status
 
+**CLOSED 2026-11-14, positive.** New best system: F_sparse24x3 on 15 s windows, full-scale vox1 EER 0.0721 (best) / 0.0733 (mean) / 0.0723 (final), shuffled-weights ablation 0.1608 (gap 0.0887, rule 0.094 missed, accepted by the user), leak check clean. Screen caches deleted. See `DIARY.md`, `JOINED_FULLSCALE.md`.
+
+
 Night 1 done 2026-11-13 (`NIGHT1_PLAN.md`, results in `DIARY.md`): routes from one person NO PASS, plastic hidden->hidden NO PASS, clip length is a lever. Night 2 prepared, waiting for the user's go: `NIGHT2_PLAN.md`, `run_night2.sh` (joined utterances, 10 / 15 s + 5 s variety control).
 Joined-utterance screen done 2026-11-13: length lever confirmed (15 s trio 0.1481 / 0.1529 vs 5 s 0.1988 / 0.2429). Full-scale plan on 15 s windows: `JOINED_FULLSCALE.md` (waiting for the user's go).
