@@ -17,7 +17,11 @@ zero-lag co-activation, C0) — the control a reviewer will ask for — before a
 ## lab_07 code
 
 - New: `c0_control.py` (experiment 1: C0 vs the trio on the screen, both clip lengths).
+- New: `snnfp/einet.py` (one kernel for B and C: per-neuron tau_h / vth_rest, recurrent E/I synapses with a fixed and a
+  plastic part; `from_fullwta` rebuilds F_sparse24 exactly), `test_einet.py` (the bit-for-bit check),
+  `ei_screen.py` (calibrate + probe + screen one B or C network), `run_B.sh`, `run_C.sh` (the overnight batches).
 
 ## Status
 
-Open. Experiment 1 (C0 control) stopped after the 5 s part: outside the paper's claim (DIARY.md). Next question: the user's call.
+Open. Experiment 1 (C0 control) stopped after the 5 s part: outside the paper's claim. Experiments B (random per-neuron
+tau_h) and C (recurrent E/I network) screened overnight 2026-11-16/17: both fail (B_tau trio 0.1990 / 0.2492 = base; C_s0 0.2390 / 0.2969, worse than the input rates). Next: the user's call.

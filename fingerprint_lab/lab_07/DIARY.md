@@ -67,3 +67,112 @@ discussion section if a reviewer asks why STDP.
 
 Open items that do serve the claim (lab 6's list, user decides the order): weights-only on the best system at full
 scale, VoxCeleb1-O/E/H trial lists with EER and minDCF, backend seeds.
+
+## 2026-11-16 — experiments B and C planned (user: B "ok"; C = the user's E/I idea, "you are freely to explore")
+
+User on A (gated plasticity): dropped — an activity gate cannot tell speech from noise, music or babble.
+
+**B: fixed random per-neuron differences.** F_sparse24 (routing seeds 0/1/2, everything else unchanged) with each
+hidden neuron's membrane time constant tau_h drawn once, log-uniform 20-150 ms (default 50 for all), and as a second
+arm also its resting threshold vth_rest uniform 0.6-1.0 (default 0.8). Draw seed = 100 + routing seed (each network its
+own draw, fixed for every clip). exc_scale recalibrated to 20 Hz as always.
+- `B_ref` = no differences, routing 0: must reproduce b0 exactly (exc_scale 22.597, weights mlp 0.2071 / lda 0.2631).
+- `B_tau_s{0,1,2}`, `B_tauvth_s{0,1,2}`, each trio joined (`join_heads.py`).
+- Pass (fixed now): a joined trio <= 0.1888 mlp AND <= 0.2329 lda (0.01 better than the base trio 0.1988 / 0.2429).
+
+**C: recurrent E/I population (the user's design).** Input layer unchanged. Hidden = E and I neurons (start 96 / 24,
+the usual 80/20; ratio may move if the rates need it). Input reaches only some neurons (start: half the E neurons, the
+F_sparse pattern: 8 strong inputs + weak floor). Random recurrent connections between all four pairs of types. Every
+synapse = fixed part + plastic part (start: fixed 75% of each budget, as F_sparse24); STDP on the plastic part:
+the excitatory triplet rule for E-pre synapses, lab 6's inhibitory rule for I-pre synapses (x0.25, as the excitatory
+learning rate). Per post neuron and synapse class, the plastic part has a budget (column cap), as the input synapses.
+E neurons calibrated to 20 Hz; I rate tuned in the probe. Fingerprint = snapmean of the plastic parts; scored per
+block (input weights W, recurrent R, R onto the no-input E neurons) and joined.
+- Code: `snnfp/einet.py` (one kernel for B and C). `test_einet.py`: with B and C off it reproduces F_sparse24 bit
+  for bit (3 screen clips: weights, last weights, input / hidden counts and frames identical). Uncalibrated C runs and
+  stays finite (all populations about 74 Hz at F_sparse24's drive).
+- Step 1, probe (`ei_screen.py ... probe=1`, 48 probe clips + a rerun with another hidden-noise seed): rates per
+  population, no runaway or silence; per block: clip-to-clip spread (lab 2's L2 failure had 4.6x less spread than L1)
+  and distances noise / session / speaker / stranger. Health gate before the screen: E 20 Hz, silent < 1%, noise
+  distance of W not worse than ~2x F_sparse24's.
+- Step 2, screen: 3 routing seeds of the probe's best design.
+- Size control: sp120 (one F_sparse network, H 120, inh 0.19, no recurrence; lab 5, 5 s screen): mean of 3 routings
+  mlp 0.1966 / lda 0.2370. Pass (fixed now): one C network, all plastic weights (`weights_rec`), <= 0.1866 mlp AND
+  <= 0.2270 lda, i.e. 0.01 better than the same-size network without recurrence; or a C trio 0.01 better than the
+  base trio (0.1888 / 0.2329).
+
+**Clip length: the 5 s screen**, not 15 s: it has the size-matched control (sp120), is about 3x cheaper, and the
+15 s cache would need rebuilding. A pass is confirmed on 15 s before any full scale.
+
+## 2026-11-16 night — C step 1, probe (48 probe clips + a rerun with another hidden-noise seed; distances / stranger)
+
+User: machine AFK overnight, "freely explore B and C", everything done or paused by 07:00 (watchdog kills lab 7 jobs
+at 06:30). `ei_screen.py` got `lr_rec` (excitatory recurrent STDP amplitude, default = lr); `test_einet.py` still
+reproduces F_sparse24 exactly. B_ref calibrated to exc_scale 22.5973 = b0's (runner reproduces).
+
+Design 96 E / 24 I, p_ee 0.1, p_ei 0.2, p_ie 0.4, p_ii 0.4, E budgets = input budget, I budgets 12 (absolute), fixed 75%.
+"noise" = same clip, other hidden-noise seed (the input spikes are identical); spread = clip-to-clip sd / mean per synapse.
+
+| probe | E Hz (input / no input) | I Hz | W noise / sess / spk (spread) | R noise / sess / spk (spread) | R onto no-input E: noise / spk |
+|---|---|---|---|---|---|
+| C_p0 default (half the E get input) | 28.5 / 12.1 | 11.2 | 0.060 / 0.485 / 0.829 (0.41) | 0.559 / 0.955 / 0.987 (0.06) | 0.578 / 0.994 |
+| C_p1 lr_rec 0.05 | 28.5 / 12.0 | ~11 | 0.060 / 0.484 / 0.828 | 0.556 / 0.922 / 0.988 (0.06) | 0.572 / 0.989 |
+| C_p2 lr_rec 0.05, lr_inh 0.05 | 28.7 / 12.3 | ~11 | 0.059 / 0.483 / 0.827 | 0.492 / 0.894 / 0.965 (0.04) | 0.513 / 0.972 |
+| C_p3 all E get input | 20.4 / - | 7.4 | 0.077 / 0.488 / 0.829 (0.42) | 0.569 / 0.942 / 0.996 (0.05) | - |
+
+(F_sparse24 for reference, lab_03: noise 0.085, sess 0.64, spk 0.88 on its W.)
+- Healthy: no runaway, no silence, E mean 20 Hz in every design. The input weights W behave like F_sparse24's.
+- **The recurrent plastic weights are mostly noise**: a rerun of the SAME clip moves them about half of a stranger's
+  distance, and the same speaker in another session is about as far as a stranger (0.97-0.99). They barely change
+  from clip to clip (spread 0.04-0.06 vs 0.41 for W) and what changes is mostly hidden-noise timing. Slower
+  recurrent learning does not fix it (0.56 -> 0.49). Same failure shape as lab 2's second layer: neurons fed by other
+  hidden neurons learn about the same weights for every clip. Raw distance is a crude test; the readers decide.
+- Decision (mine, overnight): screen anyway, since the readers can find what distances miss (lab 6's plastic
+  inhibition: raw distances weak, reader 0.31). Queue `run_C.sh`: C_s0 (user's design), C_all_s0 (all E get input:
+  closest to the size control sp120), then C_s1 / C_s2 and the trio joins if time allows. B runs at the same time.
+
+## 2026-11-17 morning — overnight B and C screens (5 s screen; weights unless stated; lda / mlp 3 seeds)
+
+**What ran.** Both batches ran side by side from 23:23. Between 06:09 and 06:17 every background job stopped (exit
+144; the watchdog had not fired yet, so the cause was probably the session restarting). Lost: the C_all_s0 scores
+after `weights`, the whole B_tauvth arm, C_s1 / C_s2 and the C joins. The B_tau_s2 network had finished and its
+weights were scored, so the B_tau trio join was run again at 06:18 (below). Contention made everything about 3-5x slower
+than planned (B about 2 h each, C about 5 h each).
+
+**B, fixed random tau_h per neuron (log-uniform 20-150 ms).** B_ref reproduces b0 exactly (exc_scale 22.5973,
+lda 0.2631, mlp 0.2071), so the runner and kernel are the same as lab 6.
+
+| network | base (lab 6, all tau_h 50 ms) lda / mlp | B_tau lda / mlp |
+|---|---|---|
+| routing 0 | 0.2631 / 0.2071 | 0.2660 / 0.2122 ± 0.0060 |
+| routing 1 | 0.2633 / 0.2085 | 0.2631 / 0.2083 ± 0.0010 |
+| routing 2 | 0.2648 / 0.2074 | 0.2665 / 0.2087 ± 0.0041 |
+| joined trio | 0.2429 / 0.1988 | 0.2492 / 0.1990 ± 0.0002 |
+
+**B_tau: no pass** (the rule was a trio <= 0.1888 mlp and <= 0.2329 lda). The trio ties the base on mlp (0.1990 vs 0.1988)
+and is worse on lda (+0.006); per network, the different time constants change nothing or make it slightly worse
+(+0.000 to +0.005 mlp). Giving each neuron its own time constant does not make the weights record more of the speaker.
+The B_tauvth arm (also random resting thresholds) was not run; with tau_h alone flat, it is low priority. Health: E mean 20.3 Hz, silent 0.03%.
+
+**C, recurrent E/I network (96 E / 24 I, half the E get input; the user's design).** Calibrated, healthy:
+E with input 28.3 Hz, E without input 12.0 Hz, I 11.1 Hz, nothing silent.
+
+| C_s0 block | numbers | lda | mlp |
+|---|---|---|---|
+| input weights W | 9,600 | 0.2827 | 0.2351 ± 0.0029 |
+| recurrent plastic R | 2,611 | 0.3994 | 0.3149 ± 0.0046 |
+| W + R (`weights_rec`) | 12,211 | 0.2969 | 0.2390 ± 0.0015 |
+| full (W + R + rates) | 12,411 | 0.2913 | 0.2375 ± 0.0017 |
+| input rates alone (reference) | 80 | 0.2952 | 0.2364 |
+| size control sp120 (no recurrence, lab 5) | | 0.2370 | 0.1966 |
+
+C_all_s0 (all 96 E get input, I 7.3 Hz): input weights W lda 0.2798, mlp 0.2386 ± 0.0022 (the rest not scored).
+
+- **C fails clearly**: the pass rule was <= 0.1866 mlp / <= 0.2270 lda; C_s0 is 0.2390 / 0.2969, about 0.04 mlp worse
+  than the same-size network without recurrence and no better than the input rates alone. The recurrent block is
+  weak alone (0.31 mlp), as the probe's distances said (mostly hidden-noise timing), and adding it makes W slightly worse.
+- Even the input weights are much worse than F_sparse's (W 0.235 vs about 0.207 per 24-neuron network). With recurrence,
+  the input-fed E neurons get the same drive from other hidden neurons for every clip, so their input synapses record
+  less of the clip. All-E-input (C_all_s0) does not fix it (0.2386).
+- Not tried for lack of time: C with weaker recurrence (r_ee / r_ei 0.25, or plastic recurrence off), and seeds 1 / 2.
+  With W already at the input-rate level, more seeds of this design would not reach the pass line.
