@@ -55,6 +55,9 @@ svg text { fill: var(--ink2); font: 12px system-ui, sans-serif; }
 .ctl button { font: inherit; font-size: 13px; padding: 2px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
 .lever { border-left: 4px solid var(--ltd); }
 .steps li { margin: 3px 0; }
+.terms td:first-child { white-space: nowrap; }
+.terms td:nth-child(2) { color: var(--ink2); font-size: 13px; }
+.meaning { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; }
 </style>
 </head>
 <body>
@@ -63,7 +66,8 @@ svg text { fill: var(--ink2); font: 12px system-ui, sans-serif; }
 <p class="sub">F_sparse24x3, the best system so far (full-scale VoxCeleb1 EER 0.0721 on 15 s windows). All three networks use
 exactly this rule; they differ only in the random routing draw (seed 0, 1, 2) and the calibrated drive <code>exc_scale</code>.
 Every formula and number below is read from the code (<code>snnfp/network.py</code>, <code>snnfp/fullwta.py</code>,
-<code>snnfp/variants.py</code> "F_sparse24"), not from memory. lab_07, 2026-11-17.</p>
+<code>snnfp/variants.py</code> "F_sparse24"), not from memory. Each formula is followed by a table of its parts and a
+"what it means" note. lab_07, 2026-11-17.</p>
 
 <div class="card story">
 <b>The rule in one paragraph.</b> Every input→hidden pair has two synapses side by side: a <span style="color:var(--fixed)">fixed</span>
@@ -74,62 +78,140 @@ played 16 times, and the fingerprint is the <b>average plastic weight over the l
 network, 5,760 for the trio.
 </div>
 
+<div class="card">
+<b>Conventions used everywhere.</b> Time runs in steps of 1 ms (the simulation clock). <i>i</i> = one of the 80 input
+neurons (20 frequency bands × 4 neuron types), <i>j</i> or <i>k</i> = one of the 24 hidden neurons. "←" means "replace by"
+(an update that happens at that moment); "+=" means "add to". Membrane voltages and weights have no physical unit: the
+threshold is about 0.8, and everything is scaled relative to it.
+</div>
+
 <nav><b>Contents</b><ol>
-<li><a href="#syn">Two synapses per pair</a></li>
+<li><a href="#syn">Input current: two synapses per pair</a></li>
 <li><a href="#traces">Spike memories (traces)</a></li>
-<li><a href="#rule">The weight update</a></li>
+<li><a href="#dep">Depression</a></li>
+<li><a href="#pot">Potentiation</a></li>
 <li><a href="#window">The timing window (interactive)</a></li>
-<li><a href="#wdep">How the weight itself matters</a></li>
+<li><a href="#wdep">The weight factors</a></li>
 <li><a href="#budget">The budget per neuron</a></li>
 <li><a href="#start">Fixed routing and starting weights</a></li>
 <li><a href="#sched">Order, schedule, readout</a></li>
 <li><a href="#neuron">What makes the hidden neurons fire</a></li>
-<li><a href="#balance">What STDP pushes the weights towards</a></li>
+<li><a href="#balance">Where STDP pushes the weights</a></li>
 <li><a href="#levers">Every knob, and the open directions</a></li>
 </ol></nav>
 
-<h2 id="syn">1. Two synapses per pair</h2>
-<p>80 input neurons (20 frequency bands × 4 types), 24 hidden neurons, every input connected to every hidden neuron.
-When input <i>i</i> fires, hidden neuron <i>j</i>'s membrane gets</p>
-<div class="eq">v<sub>j</sub>  +=  ( <span class="p">w<sub>ij</sub></span> + <span style="color:var(--fixed);font-weight:600">wf<sub>ij</sub></span> ) · ( 1 − tr<sub>j</sub> )       <span class="c">tr = soft refractory trace (section 9)</span></div>
-<p><span style="color:var(--plastic)"><b>w</b></span> = plastic part (STDP, the fingerprint).
-<span style="color:var(--fixed)"><b>wf</b></span> = fixed part (decides which neuron listens mostly to which inputs, the same in
-every clip). The fixed part carries 75% of the budget, the plastic part 25%.</p>
+<!-- 1 -->
+<h2 id="syn">1. Input current: two synapses per pair</h2>
+<p>When input neuron <i>i</i> fires, every hidden neuron <i>j</i> receives a kick to its membrane:</p>
+<div class="eq">v<sub>j</sub>  +=  ( <span class="p">w<sub>ij</sub></span> + <span style="color:var(--fixed);font-weight:600">wf<sub>ij</sub></span> ) · ( 1 − tr<sub>j</sub> )</div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td><code>v<sub>j</sub></code></td><td>0 to about 0.8-2.8</td><td>membrane voltage of hidden neuron j. The neuron fires when it crosses its threshold (section 10).</td></tr>
+<tr><td><code>+=</code></td><td></td><td>happens instantly, in the 1 ms step in which input i fires (no delay, no rise time).</td></tr>
+<tr><td><code class="p">w<sub>ij</sub></code></td><td>median 0.07, up to about 0.23</td><td>the <b>plastic</b> weight from input i to neuron j: what STDP changes, and what the fingerprint is made of.</td></tr>
+<tr><td><code>wf<sub>ij</sub></code></td><td>1.53 (8 strong) or 0.076 (72 weak)</td><td>the <b>fixed</b> weight: drawn once, never changes (section 8). About 3× the plastic one in total.</td></tr>
+<tr><td><code>( w + wf )</code></td><td></td><td>the two synapses act as one: the input sees their sum.</td></tr>
+<tr><td><code>tr<sub>j</sub></code></td><td>0 to 1</td><td>neuron j's soft refractory trace: 1 just after it fired, fading with τ 10 ms (section 10).</td></tr>
+<tr><td><code>( 1 − tr<sub>j</sub> )</code></td><td>0 to 1</td><td>input gate: right after a spike the neuron is deaf (0), 10 ms later it hears about 65%, 30 ms later about 96% (the trace fades by 10% per step).</td></tr>
+</table></div>
+<p class="meaning"><b>What it means.</b> An input spike pushes every hidden neuron up by its total weight, unless that neuron has
+just fired. The fixed part decides, the same way in every clip, which 8 inputs mostly drive each neuron; the plastic part
+adds a learned, clip-specific adjustment on top.</p>
 
+<!-- 2 -->
 <h2 id="traces">2. Spike memories (traces)</h2>
-<p>Four traces remember recent spikes. Each one jumps by 1 when its own neuron fires and fades exponentially:
-<code>trace ← trace · e<sup>−1 ms / τ</sup></code> every 1 ms step.</p>
-<div class="tw"><table>
-<tr><th>trace</th><th>lives on</th><th class="num">τ</th><th>meaning</th><th>used in</th></tr>
-<tr><td><code>X<sub>i</sub></code></td><td>input i</td><td class="num">20 ms</td><td>"input i fired in the last ~20 ms"</td><td>potentiation (pair)</td></tr>
-<tr><td><code>R2<sub>i</sub></code></td><td>input i</td><td class="num">100 ms</td><td>"input i has been busy in the last ~100 ms"</td><td>depression (triplet)</td></tr>
-<tr><td><code>Y<sub>j</sub></code></td><td>hidden j</td><td class="num">20 ms</td><td>"neuron j fired in the last ~20 ms"</td><td>depression (pair)</td></tr>
-<tr><td><code>O2<sub>j</sub></code></td><td>hidden j</td><td class="num">125 ms</td><td>"neuron j has been busy in the last ~125 ms"</td><td>potentiation (triplet)</td></tr>
-</table></div>
-<p class="note">Code names: τ of X = <code>taupre</code>, of Y = <code>taupost</code>, of R2 = <code>tau_x</code>, of O2 = <code>tau_y</code>.</p>
+<p>A trace is a number per neuron that remembers that neuron's recent spikes. Two things happen to it:</p>
+<div class="eq">every 1 ms step:          trace  ←  trace · e<sup>−1 ms / τ</sup>          <span class="c">fade</span>
+when its own neuron fires: trace  +=  1                                <span class="c">jump</span>
 
-<h2 id="rule">3. The weight update (triplet STDP, Pfister &amp; Gerstner 2006)</h2>
-<h3>Depression: when input i fires (it came <i>after</i> neuron j)</h3>
+equivalent closed form:   trace(t) = Σ<sub>past spikes k</sub>  e<sup>−(t − t<sub>k</sub>) / τ</sup></div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td><code>τ</code></td><td>20, 100 or 125 ms</td><td>the trace's time constant: how long the memory lasts. After τ ms a spike's contribution has fallen to 37%, after 3τ to 5%.</td></tr>
+<tr><td><code>e<sup>−1 ms/τ</sup></code></td><td>0.9512 (20 ms), 0.9900 (100), 0.9920 (125)</td><td>the fraction kept from one step to the next. The fade is exact (not an approximation).</td></tr>
+<tr><td><code>+= 1</code></td><td></td><td>each spike adds 1. Spikes <b>add up</b>: a neuron firing fast has a trace above 1 (all spikes count, not only the latest).</td></tr>
+<tr><td><code>Σ e<sup>−(t−t<sub>k</sub>)/τ</sup></code></td><td></td><td>so the trace = the neuron's recent spike count, with older spikes counting less. On average it equals rate × τ: at 20 Hz a 20 ms trace averages 0.4, a 125 ms trace 2.5.</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>trace</th><th>lives on</th><th class="num">τ</th><th>code name of τ</th><th>question it answers</th><th>used in</th></tr>
+<tr><td><code>X<sub>i</sub></code></td><td>input i</td><td class="num">20 ms</td><td><code>taupre</code></td><td>did input i fire in the last ~20 ms?</td><td>potentiation, pair term</td></tr>
+<tr><td><code>R2<sub>i</sub></code></td><td>input i</td><td class="num">100 ms</td><td><code>tau_x</code></td><td>has input i been busy in the last ~100 ms?</td><td>depression, triplet term</td></tr>
+<tr><td><code>Y<sub>j</sub></code></td><td>hidden j</td><td class="num">20 ms</td><td><code>taupost</code></td><td>did neuron j fire in the last ~20 ms?</td><td>depression, pair term</td></tr>
+<tr><td><code>O2<sub>j</sub></code></td><td>hidden j</td><td class="num">125 ms</td><td><code>tau_y</code></td><td>has neuron j been busy in the last ~125 ms?</td><td>potentiation, triplet term</td></tr>
+</table></div>
+<p class="meaning"><b>What it means.</b> STDP needs to know, at the moment one neuron fires, how recently the other one fired.
+Instead of storing spike times, each neuron carries these fading counters; reading a trace at a spike gives "how much
+the other side fired just before", weighted by recency. One trace per neuron is enough (not one per synapse), because all
+synapses of a neuron share the same constants.</p>
+
+<!-- 3 -->
+<h2 id="dep">3. Depression: when input i fires</h2>
+<p>At that moment, for every hidden neuron j, the plastic weight is reduced according to how recently j fired:</p>
 <div class="eq"><span class="d">w<sub>ij</sub>  ←  w<sub>ij</sub>  +  ( A2₋ · Y<sub>j</sub>  +  A3₋ · Y<sub>j</sub> · R2<sub>i</sub> ) · ( w<sub>ij</sub> − w<sub>min</sub> )</span>
-<span class="c">then  X<sub>i</sub> += 1,  R2<sub>i</sub> += 1     (R2 is read before its own +1: only earlier input spikes count)</span></div>
-<h3>Potentiation: when hidden neuron j fires (input i came <i>before</i>)</h3>
-<div class="eq"><span class="p">w<sub>ij</sub>  ←  w<sub>ij</sub>  +  ( A2₊ · X<sub>i</sub>  +  A3₊ · X<sub>i</sub> · O2<sub>j</sub> ) · ( w<sub>max</sub> − w<sub>ij</sub> )</span>
-<span class="c">then  Y<sub>j</sub> += 1,  O2<sub>j</sub> += 1     (O2 is read before its own +1: only earlier hidden spikes count)</span></div>
-<p>After every update <code>w</code> is clipped to [w<sub>min</sub>, w<sub>max</sub>] = [0, 1].</p>
-<div class="tw"><table>
-<tr><th>amplitude</th><th>code</th><th class="num">value</th><th>plain meaning</th></tr>
-<tr><td>A2₊</td><td><code>apre</code></td><td class="num">+0.001</td><td>grow when input fired just before neuron</td></tr>
-<tr><td>A3₊</td><td><code>a3pre</code></td><td class="num">+0.001</td><td>extra growth if the neuron was already busy (O2)</td></tr>
-<tr><td>A2₋</td><td><code>apost</code></td><td class="num">−0.0012</td><td>shrink when input fired just after neuron</td></tr>
-<tr><td>A3₋</td><td><code>a3post</code></td><td class="num">−0.0005</td><td>extra shrink if the input was already busy (R2)</td></tr>
+then  X<sub>i</sub> += 1,  R2<sub>i</sub> += 1</div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td>trigger</td><td></td><td>runs when <b>input</b> i fires. The neuron's spikes, if any, came <i>before</i> it: "hidden first, input after" = the input could not have caused them.</td></tr>
+<tr><td><code>A2₋</code> (<code>apost</code>)</td><td>−0.0012</td><td>pair depression amplitude: the largest drop one such pair can cause (per unit of the weight factor). Negative = shrink.</td></tr>
+<tr><td><code>Y<sub>j</sub></code></td><td>0 to ~1 (more if j fired several times)</td><td>neuron j's 20 ms trace: 1 if j fired this very step, 0.61 if 10 ms ago, 0.37 if 20 ms ago, about 0 after 60 ms.</td></tr>
+<tr><td><code>A2₋ · Y<sub>j</sub></code></td><td></td><td>the <b>pair term</b>: one hidden spike, then this input spike. The closer in time, the bigger the drop.</td></tr>
+<tr><td><code>A3₋</code> (<code>a3post</code>)</td><td>−0.0005</td><td>triplet depression amplitude.</td></tr>
+<tr><td><code>R2<sub>i</sub></code></td><td>about 2 on average at 20 Hz</td><td>input i's 100 ms trace, read <b>before</b> this spike's own +1, so it counts only input i's <i>earlier</i> spikes.</td></tr>
+<tr><td><code>A3₋ · Y<sub>j</sub> · R2<sub>i</sub></code></td><td></td><td>the <b>triplet term</b>: input → hidden → input. The drop is larger when input i had also been busy before: a busy input is depressed more for each badly-timed spike.</td></tr>
+<tr><td><code>( w<sub>ij</sub> − w<sub>min</sub> )</code></td><td>= w<sub>ij</sub> (w<sub>min</sub> = 0)</td><td>the <b>weight factor</b>: the drop is proportional to the current weight. A weight of 0.2 loses twice as much as one of 0.1; a weight at 0 cannot drop further.</td></tr>
+<tr><td><code>X<sub>i</sub> += 1, R2<sub>i</sub> += 1</code></td><td></td><td>afterwards, input i's own traces record this spike, for later potentiation (section 4) and later triplets.</td></tr>
+<tr><td>clip</td><td></td><td>if the result is below 0 it is set to 0 (cannot happen in practice, since the drop is proportional to w).</td></tr>
 </table></div>
-<p class="note">Values = code defaults (0.004, 0.004, −0.0048, −0.002) × 0.25, the champion's learning rate. Pair depression is 1.2× pair potentiation.</p>
+<p class="meaning"><b>What it means.</b> "You fired after the neuron, so you were not part of what made it fire: lose a
+little, in proportion to what you have." Example: neuron j fired 10 ms ago (Y = 0.61), input i is at w = 0.1 and has R2 = 2:
+change = (−0.0012·0.61 − 0.0005·0.61·2) · 0.1 = −0.00013, about 0.13% of the weight.</p>
 
-<h2 id="window">4. The timing window</h2>
-<p>How much one input/hidden spike pair changes the weight, against the time between them
-(Δt = t<sub>hidden</sub> − t<sub>input</sub>; positive = input first). Dashed: an isolated pair (pair terms only). Solid: the
-same pair with both neurons firing in the background at the rate below, which switches on the triplet terms on average
-(potentiation × (1 + τ<sub>y</sub>·rate), depression × (1 + (A3₋/A2₋)·τ<sub>x</sub>·rate)). The weight factors of section 5 are left out here.</p>
+<!-- 4 -->
+<h2 id="pot">4. Potentiation: when hidden neuron j fires</h2>
+<p>At that moment, for every input i, the plastic weight grows according to how recently i fired:</p>
+<div class="eq"><span class="p">w<sub>ij</sub>  ←  w<sub>ij</sub>  +  ( A2₊ · X<sub>i</sub>  +  A3₊ · X<sub>i</sub> · O2<sub>j</sub> ) · ( w<sub>max</sub> − w<sub>ij</sub> )</span>
+then  Y<sub>j</sub> += 1,  O2<sub>j</sub> += 1</div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td>trigger</td><td></td><td>runs when <b>hidden neuron</b> j fires. Input spikes counted here came <i>before</i> it: "input first, then the neuron fired" = the input may have helped cause it.</td></tr>
+<tr><td><code>A2₊</code> (<code>apre</code>)</td><td>+0.001</td><td>pair potentiation amplitude. Positive = grow.</td></tr>
+<tr><td><code>X<sub>i</sub></code></td><td>0 to ~1 (more if i fired several times)</td><td>input i's 20 ms trace: 1 if i fired this very step, 0.61 if 10 ms ago, about 0 after 60 ms.</td></tr>
+<tr><td><code>A2₊ · X<sub>i</sub></code></td><td></td><td>the <b>pair term</b>: one input spike, then this hidden spike. The closer in time, the bigger the growth.</td></tr>
+<tr><td><code>A3₊</code> (<code>a3pre</code>)</td><td>+0.001</td><td>triplet potentiation amplitude (as large as the pair one).</td></tr>
+<tr><td><code>O2<sub>j</sub></code></td><td>about 2.5 on average at 20 Hz</td><td>neuron j's 125 ms trace, read <b>before</b> this spike's own +1, so it counts only j's <i>earlier</i> spikes.</td></tr>
+<tr><td><code>A3₊ · X<sub>i</sub> · O2<sub>j</sub></code></td><td></td><td>the <b>triplet term</b>: hidden → input → hidden. Growth is larger when the neuron is firing in bursts or fast; at 20 Hz this term is on average 2.5× the pair term, so it dominates.</td></tr>
+<tr><td><code>( w<sub>max</sub> − w<sub>ij</sub> )</code></td><td>1 − w, so 0.77-0.93 in practice</td><td>the <b>weight factor</b>: growth slows as the weight nears its ceiling w<sub>max</sub> = 1. Since real weights stay below 0.23, it barely matters (section 6).</td></tr>
+<tr><td><code>Y<sub>j</sub> += 1, O2<sub>j</sub> += 1</code></td><td></td><td>afterwards, neuron j's traces record this spike, for later depression (section 3) and later triplets.</td></tr>
+<tr><td>clip</td><td></td><td>if the result is above 1 it is set to 1 (never reached in practice).</td></tr>
+</table></div>
+<p class="meaning"><b>What it means.</b> "You fired just before the neuron, so you may have helped make it fire: gain."
+Example: input i fired 10 ms ago (X = 0.61), w = 0.1, the neuron's O2 = 2.5: change = (0.001·0.61 + 0.001·0.61·2.5) · 0.9 =
++0.0019, about 2% of the weight. Note this is roughly 15× the depression example above: at 20 Hz growth wins easily, and
+it is the budget (section 7) that keeps weights in check.</p>
+<p class="note"><b>Same-millisecond spikes.</b> If input i and neuron j fire in the same 1 ms step, the code runs depression
+first (Y<sub>j</sub> does not yet include this step's hidden spike), then raises X<sub>i</sub> by 1, then runs potentiation
+(which now sees X<sub>i</sub> ≥ 1). So a simultaneous pair counts as "input first": it potentiates.</p>
+
+<!-- 5 -->
+<h2 id="window">5. The timing window</h2>
+<p>Putting sections 3 and 4 together for <b>one</b> input spike and <b>one</b> hidden spike, Δt ms apart:</p>
+<div class="eq"><span class="p">Δt ≥ 0 (input first):    Δw = A2₊ · e<sup>−Δt / τ₊</sup> · (1 − w)</span>
+<span class="d">Δt &lt; 0 (hidden first):   Δw = A2₋ · e<sup>−|Δt| / τ₋</sup> · w</span>
+
+with background firing at rate ρ (triplet terms on average):
+  potentiation × ( 1 + (A3₊/A2₊) · τ<sub>y</sub> · ρ )      = × 3.5 at 20 Hz
+  depression   × ( 1 + (A3₋/A2₋) · τ<sub>x</sub> · ρ )      = × 1.83 at 20 Hz</div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td><code>Δt</code></td><td>ms</td><td>t(hidden spike) − t(input spike). Positive: the input came first.</td></tr>
+<tr><td><code>e<sup>−Δt/τ₊</sup></code></td><td>τ₊ = 20 ms</td><td>the input's X trace at the moment of the hidden spike: how much the pair counts, falling with distance.</td></tr>
+<tr><td><code>τ₋</code></td><td>20 ms</td><td>the same for the other order (the hidden neuron's Y trace).</td></tr>
+<tr><td><code>τ<sub>y</sub> · ρ</code></td><td>125 ms × 20 Hz = 2.5</td><td>the average value of O2 when the neuron fires at ρ: how much the triplet term adds.</td></tr>
+<tr><td><code>τ<sub>x</sub> · ρ</code></td><td>100 ms × 20 Hz = 2</td><td>the average value of R2.</td></tr>
+<tr><td><code>A3/A2</code></td><td>1 (growth), 0.42 (shrink)</td><td>how strong the triplet term is relative to the pair term.</td></tr>
+</table></div>
+<p>The plot: dashed = an isolated pair, solid = with both neurons firing in the background at the chosen rate. The weight
+factors (section 6) are left out.</p>
 <div class="legend"><span style="--c:var(--ltp)">potentiation (input first)</span><span style="--c:var(--ltd)">depression (hidden first)</span><span class="dash" style="--c:var(--muted)">isolated pair</span></div>
 <div class="ctl">
 <label>τ₊ / τ₋ (pair window) <input id="tau" type="range" min="5" max="80" step="1" value="20"> <output id="tauv"></output></label>
@@ -138,80 +220,148 @@ same pair with both neurons firing in the background at the rate below, which sw
 <button id="reset" type="button">champion values</button>
 </div>
 <svg id="win" viewBox="0 0 860 300" role="img" aria-label="STDP timing window"></svg>
-<p class="note">The sliders only redraw the curve, to show what a knob does; the champion is τ 20 ms, 20 Hz, ratio 1.2.
-At those values the effective window is <b>potentiation peak 0.0035, depression peak 0.0022</b> (the triplet terms make
-potentiation 3.5× its pair value and depression 1.8×), so at 20 Hz the rule leans towards growth; the budget (section 6)
-is what holds it back.</p>
+<p class="meaning"><b>What it means.</b> The window is the rule's definition of "together": only pairs within about 3τ =
+60 ms of each other change anything, and the closer, the more. At the champion's values the effective peaks are
+<b>+0.0035 for growth and −0.0022 for shrinking</b>, so the rule leans towards growth. The sliders only redraw the
+curve, to show what each knob does.</p>
 
-<h2 id="wdep">5. How the weight itself matters</h2>
-<p>Both changes are scaled by a weight factor: depression by <code>w</code>, potentiation by <code>(1 − w)</code>. This is the
-"multiplicative" (soft-bound) form. Measured on the 6,000 screen fingerprints of network b0:</p>
+<!-- 6 -->
+<h2 id="wdep">6. The weight factors</h2>
+<div class="eq"><span class="p">growth factor   = ( w<sub>max</sub> − w )  =  1 − w</span>
+<span class="d">shrink factor   = ( w − w<sub>min</sub> )  =  w</span></div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td><code>w<sub>max</sub></code> (<code>wmax</code>)</td><td>1</td><td>the ceiling of a plastic weight; growth fades to zero there.</td></tr>
+<tr><td><code>w<sub>min</sub></code> (<code>wmin</code>)</td><td>0</td><td>the floor; shrinking fades to zero there.</td></tr>
+<tr><td>"multiplicative" / "soft bound"</td><td></td><td>the name for this form: the change depends on where the weight is, instead of being the same for every weight ("additive").</td></tr>
+</table></div>
 <svg id="wf" viewBox="0 0 860 240" role="img" aria-label="weight factors over the range of learned weights"></svg>
-<div class="legend"><span style="--c:var(--ltp)">potentiation factor (1 − w)</span><span style="--c:var(--ltd)">depression factor w</span><span style="--c:var(--muted)">where the learned weights are (median 0.07, 99.9% below 0.23)</span></div>
-<ul>
-<li>Weights never get near w<sub>max</sub> = 1 (largest 0.51 = the strong synapses' starting value), so <b>potentiation
-is nearly additive</b>: the factor stays 0.77-0.93, every synapse grows by about the same amount for the same timing.</li>
-<li><b>Depression is strongly multiplicative</b>: a synapse at 0.23 shrinks about 10× faster than one at 0.02.</li>
-<li>So in practice: additive growth, proportional shrinking, plus the budget. Close to van Rossum et al. 2000.
-It gives graded, single-peaked weights rather than all-or-nothing ones.</li>
-</ul>
+<div class="legend"><span style="--c:var(--ltp)">growth factor 1 − w</span><span style="--c:var(--ltd)">shrink factor w</span><span style="--c:var(--muted)">where the learned weights are (network b0, 6,000 clips: median 0.07, 99.9% below 0.23)</span></div>
+<p class="meaning"><b>What it means in practice.</b> The learned weights live far below the ceiling, so the growth factor
+stays 0.77-0.93: <b>growth is nearly the same for every synapse</b> (nearly additive). The shrink factor ranges over
+10× (0.02 to 0.23): <b>shrinking is strongly proportional</b> to the weight. Big weights pay more for badly-timed spikes,
+which keeps any single weight from running away and gives graded, single-peaked weights rather than all-or-nothing
+ones (close to van Rossum et al. 2000).</p>
 
-<h2 id="budget">6. The budget per neuron</h2>
-<p>Every 100 ms of clock, for each hidden neuron j:</p>
-<div class="eq">S<sub>j</sub> = Σ<sub>i</sub> w<sub>ij</sub>          if  S<sub>j</sub> &gt; cap<sub>p</sub> :   w<sub>ij</sub> ← w<sub>ij</sub> · cap<sub>p</sub> / S<sub>j</sub>     <span class="c">(down only)</span>
+<!-- 7 -->
+<h2 id="budget">7. The budget per neuron</h2>
+<p>Every 100 ms of clock, separately for each hidden neuron j:</p>
+<div class="eq">S<sub>j</sub> = Σ<sub>i=1..80</sub> w<sub>ij</sub>
+if  S<sub>j</sub> &gt; cap<sub>p</sub> :   w<sub>ij</sub> ← w<sub>ij</sub> · cap<sub>p</sub> / S<sub>j</sub>     for all 80 inputs i
 
-cap<sub>total</sub> = 1.0455 · exc_scale        cap<sub>p</sub> = (1 − α) · cap<sub>total</sub>,   α = 0.75</div>
-<p><code>exc_scale</code> is calibrated so the hidden neurons fire at 20 Hz: 22.6 on 5 s clips (cap<sub>p</sub> ≈ 5.9),
-23.2 / 22.9 / 22.9 on 15 s windows. Measured: <b>every neuron's plastic weights sit exactly at the cap</b> (mean sum 5.905),
-so the budget always binds. That means STDP decides only how the budget is <i>shared</i> among the 80 inputs, not how big
-the weights are.</p>
+cap<sub>total</sub> = 1.0455 · exc_scale
+cap<sub>p</sub>     = (1 − α) · cap<sub>total</sub>,   α = 0.75</div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td><code>S<sub>j</sub></code></td><td>measured: always 5.905</td><td>the total plastic weight arriving at neuron j (one "column" of the 80 × 24 weight matrix).</td></tr>
+<tr><td>every 100 ms (<code>norm_dt</code>)</td><td>at clock 0, 100, 200, ... ms</td><td>the check runs on these ticks only; in between, STDP changes the weights freely.</td></tr>
+<tr><td><code>if S &gt; cap</code></td><td>down only (<code>norm_fixed = 0</code>)</td><td>only too-large totals are scaled; a total below the cap is left alone.</td></tr>
+<tr><td><code>· cap<sub>p</sub> / S<sub>j</sub></code></td><td>a factor just below 1</td><td>every weight of the neuron is multiplied by the same factor, so their <b>ratios are kept</b>; only the total is brought back to the cap.</td></tr>
+<tr><td><code>1.0455</code> (<code>norm_limit_exc</code>)</td><td></td><td>a constant inherited from the first network (Round 1); with exc_scale it sets the total.</td></tr>
+<tr><td><code>exc_scale</code></td><td>22.6 (5 s), 23.2 / 22.9 / 22.9 (15 s)</td><td>the calibrated drive: chosen (by bisection on 8 calibration clips) so the hidden neurons fire at 20 Hz on average. It enters <b>only</b> through the budget and the fixed weights: more budget = stronger input = more firing.</td></tr>
+<tr><td><code>α</code> (<code>alpha</code>)</td><td>0.75</td><td>share of the total that goes to the fixed synapses; the plastic synapses get the remaining 25%.</td></tr>
+<tr><td><code>cap<sub>p</sub></code></td><td>≈ 5.9 (at 22.6)</td><td>the plastic budget per neuron: a mean of 5.9 / 80 ≈ 0.074 per synapse.</td></tr>
+</table></div>
+<p class="meaning"><b>What it means.</b> A neuron cannot gain total input by learning; its inputs can only <b>compete for a
+share</b> of a fixed amount. Since STDP pushes up all the time (section 5) and every neuron sits exactly at its cap, the
+budget decides how big the weights are, and STDP decides only how the 5.9 is divided among the 80 inputs. One input
+gaining means the others lose a little at the next tick.</p>
 
-<h2 id="start">7. Fixed routing and starting weights</h2>
-<p>Drawn once per routing seed, without any data:</p>
-<div class="eq">pattern<sub>ij</sub> = 1 for 8 random inputs of neuron j,  0.05 for the other 72
+<!-- 8 -->
+<h2 id="start">8. Fixed routing and starting weights</h2>
+<p>Drawn once per routing seed (0, 1, 2), without looking at any data:</p>
+<div class="eq">pattern<sub>ij</sub> = 1     for 8 inputs i of neuron j, drawn at random
+pattern<sub>ij</sub> = 0.05  for the other 72
 
-<span style="color:var(--fixed);font-weight:600">wf<sub>ij</sub></span>   = α · cap<sub>total</sub> · pattern<sub>ij</sub> / Σ<sub>i</sub> pattern<sub>ij</sub>      <span class="c">strong ≈ 1.53, weak ≈ 0.076 (never changes)</span>
-<span class="p">w<sub>ij</sub>(0)</span> = cap<sub>p</sub> · pattern<sub>ij</sub> / Σ<sub>i</sub> pattern<sub>ij</sub>        <span class="c">strong ≈ 0.51, weak ≈ 0.025 (restart for every clip)</span></div>
-<p class="note">Values at exc_scale 22.6. The fixed part makes neuron j "own" the same input pattern in every clip, so weight
-<i>ij</i> means the same thing across clips and the fingerprints are comparable.</p>
+<span style="color:var(--fixed);font-weight:600">wf<sub>ij</sub></span>   = α · cap<sub>total</sub> · pattern<sub>ij</sub> / Σ<sub>i</sub> pattern<sub>ij</sub>
+<span class="p">w<sub>ij</sub>(0)</span> = cap<sub>p</sub> · pattern<sub>ij</sub> / Σ<sub>i</sub> pattern<sub>ij</sub></div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td><code>pattern<sub>ij</sub></code></td><td>1 or 0.05</td><td>which inputs each neuron listens to most (8 strong, 72 weak). Random, not tuned on speech. Each routing seed is a different draw.</td></tr>
+<tr><td><code>Σ<sub>i</sub> pattern<sub>ij</sub></code></td><td>8 + 72 × 0.05 = 11.6</td><td>the pattern's total for neuron j, used to turn the pattern into shares.</td></tr>
+<tr><td><code>pattern / Σ</code></td><td>0.086 (strong) or 0.0043 (weak)</td><td>each input's share of the neuron's budget.</td></tr>
+<tr><td><code>wf<sub>ij</sub></code></td><td>strong ≈ 1.53, weak ≈ 0.076</td><td>the fixed synapse: 75% of the budget, divided by the pattern. Never changes, not limited by w<sub>max</sub>.</td></tr>
+<tr><td><code>w<sub>ij</sub>(0)</code></td><td>strong ≈ 0.51, weak ≈ 0.025</td><td>the plastic synapse's starting value: 25% of the budget, same shares. <b>Reset to this at the start of every clip</b>.</td></tr>
+</table></div>
+<p class="meaning"><b>What it means.</b> The fixed part makes neuron j "own" the same group of inputs in every clip, so
+weight <i>ij</i> means the same thing across clips and two fingerprints can be compared number by number. Starting every
+clip from the same weights means the fingerprint is a function of that clip alone.</p>
 
-<h2 id="sched">8. Order, schedule, readout</h2>
+<!-- 9 -->
+<h2 id="sched">9. Order, schedule, readout</h2>
 <h3>Inside each 1 ms step (Brian2's order)</h3>
 <ol class="steps">
-<li>fade all traces</li><li>update neuron states (membrane, threshold, refractory trace)</li><li>find spikes</li>
-<li>depression updates for all input spikes (and input → hidden current)</li><li>potentiation updates for all hidden spikes (and lateral inhibition)</li>
-<li>resets</li><li>budget scaling (on 100 ms ticks)</li><li>snapshot of w (on ticks, from pass 9)</li>
+<li>fade all traces (section 2)</li><li>update neuron states: membrane, threshold, refractory trace (section 10)</li><li>find which neurons cross threshold</li>
+<li>for each input spike: input current (section 1), then depression (section 3)</li>
+<li>for each hidden spike: lateral inhibition (section 10), then potentiation (section 4)</li>
+<li>reset the neurons that fired</li><li>on 100 ms ticks: budget scaling (section 7)</li><li>on 100 ms ticks of passes 9-16: snapshot of w</li>
 </ol>
-<h3>Per clip</h3>
-<ul>
-<li>The clip is played <b>16 times</b>. Before each pass all neuron states, traces and the clock are reset; only <code>w</code>
-carries over ("reset" mode; "persist" was tested 2026-11-17: no difference on the trio).</li>
-<li><b>Fingerprint = mean of w over every 100 ms tick of passes 9-16</b> (<code>snap_from = 8</code>, counted from 0).</li>
-</ul>
+<h3>Per clip: 16 passes and the fingerprint</h3>
+<div class="eq">pass p = 0 … 15:   reset neurons, traces, clock;  keep w;  play the whole clip
+fingerprint<sub>ij</sub> = ( 1 / N ) · Σ<sub>ticks n in passes 8…15</sub>  w<sub>ij</sub>(n)</div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td>16 passes (<code>n_epochs</code>)</td><td></td><td>the same clip is played 16 times, so STDP has time to settle (converge) on that clip.</td></tr>
+<tr><td>reset between passes (<code>mode = "reset"</code>)</td><td></td><td>before each pass, all voltages, thresholds, refractory and STDP traces and the clock return to their start; <b>only w carries over</b>. ("persist" was tested 2026-11-17: a tie on the trio.)</td></tr>
+<tr><td>passes 8…15 (<code>snap_from = 8</code>)</td><td>counted from 0 = the last 8</td><td>the first 8 passes are warm-up, not read.</td></tr>
+<tr><td><code>w<sub>ij</sub>(n)</code></td><td></td><td>the plastic weight at tick n (just after the budget scaling).</td></tr>
+<tr><td><code>N</code></td><td>about 8 × 50 = 400 for a 5 s clip</td><td>the number of snapshots averaged.</td></tr>
+<tr><td>fingerprint</td><td>80 × 24 = 1,920 per network</td><td>the average weight: the clip's vector. The trio stacks three networks: 5,760.</td></tr>
+</table></div>
+<p class="meaning"><b>What it means.</b> Even when STDP has settled, the weights keep jiggling with each spike; averaging
+400 snapshots gives a stable value that describes the clip, not one moment of it.</p>
 
-<h2 id="neuron">9. What makes the hidden neurons fire</h2>
-<p>Not part of STDP, but STDP only acts when these neurons fire:</p>
-<div class="eq">v<sub>j</sub>   += −v<sub>j</sub> / 50 ms  +  noise (σ 0.03, about 0.001 per step)       spike if v<sub>j</sub> &gt; vth<sub>j</sub>  →  v<sub>j</sub> = 0
-vth<sub>j</sub> : relaxes to 0.8 with τ 2000 ms, +0.05 per spike                  <span class="c">slow adaptive threshold</span>
-tr<sub>j</sub>  : = 1 at a spike, fades with τ 10 ms                             <span class="c">soft refractory</span>
-<span style="color:var(--inh);font-weight:600">lateral: neuron k fires  →  v<sub>j</sub> −= 1.0 · (1 − tr<sub>j</sub>)  for every j ≠ k</span>     <span class="c">fixed, no STDP</span></div>
-<p class="note">The lateral inhibition is the competition: when one neuron fires, all others are pushed down at once, so each
-neuron ends up firing for a different part of the sound, and its weights record that part.</p>
+<!-- 10 -->
+<h2 id="neuron">10. What makes the hidden neurons fire</h2>
+<p>Not part of STDP, but STDP acts only at spikes, so these decide when it acts:</p>
+<div class="eq">membrane:    v<sub>j</sub>  ←  v<sub>j</sub> − v<sub>j</sub> / τ<sub>h</sub>  +  σ<sub>step</sub> · N(0,1)               every step
+spike:       if v<sub>j</sub> &gt; vth<sub>j</sub> :  v<sub>j</sub> ← 0,  vth<sub>j</sub> += 0.05,  tr<sub>j</sub> ← 1
+threshold:   vth<sub>j</sub> ←  vth<sub>j</sub> − ( vth<sub>j</sub> − 0.8 ) / τ<sub>vth</sub>                  every step
+refractory:  tr<sub>j</sub>  ←  tr<sub>j</sub> − tr<sub>j</sub> / τ<sub>r</sub>                              every step
+<span style="color:var(--inh);font-weight:600">lateral:     neuron k fires  →  v<sub>j</sub> −= inh · ( 1 − tr<sub>j</sub> )   for every j ≠ k</span></div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td><code>τ<sub>h</sub></code> (<code>tau_h</code>)</td><td>50 ms</td><td>membrane leak: without input, the voltage loses 2% per ms (half-life about 35 ms). Inputs more than ~100 ms old are forgotten.</td></tr>
+<tr><td><code>σ<sub>step</sub> · N(0,1)</code></td><td>σ 0.03 per √s = 0.00095 per step</td><td>small random noise each step (a fresh normal draw), so firing is not perfectly deterministic.</td></tr>
+<tr><td><code>vth<sub>j</sub></code></td><td>rests at 0.8 (<code>vth_rest</code>)</td><td>the firing threshold of neuron j, which moves (adaptive).</td></tr>
+<tr><td><code>+= 0.05</code> (<code>vth_jump</code>)</td><td></td><td>every spike raises the threshold a little: a neuron that fires a lot becomes harder to fire.</td></tr>
+<tr><td><code>τ<sub>vth</sub></code> (<code>tau_vth</code>)</td><td>2,000 ms</td><td>the threshold relaxes back to 0.8 very slowly. At a steady 20 Hz it would settle about 0.05 × 20 × 2 = 2.0 above rest (my estimate); it builds up over the first seconds of each pass.</td></tr>
+<tr><td><code>tr<sub>j</sub></code>, <code>τ<sub>r</sub></code> (<code>tau_r</code>)</td><td>10 ms</td><td>soft refractory trace: 1 at a spike, then fades; it gates inputs (section 1) and lateral inhibition.</td></tr>
+<tr><td><code>v ← 0</code></td><td></td><td>after a spike the membrane restarts from 0.</td></tr>
+<tr><td><code>inh</code></td><td>1.0, fixed, no STDP</td><td>lateral inhibition: when any neuron fires, every other neuron is pushed down by 1.0 at once (more than its resting threshold).</td></tr>
+</table></div>
+<p class="meaning"><b>What it means.</b> The neurons compete: whoever fires first silences the rest for a moment, and the
+adaptive threshold stops any one neuron from winning all the time. So the 24 neurons take turns, each firing for a
+different part of the sound (decided mostly by its 8 strong fixed inputs). Because STDP updates only at these spikes,
+each neuron's weights record the input timing around <i>its</i> moments.</p>
 
-<h2 id="balance">10. What STDP pushes the weights towards (rough estimate)</h2>
-<p>For an input and a neuron firing independently (no timing relation) at rates ρ<sub>in</sub> and ρ<sub>hid</sub>, the standard
-average of the triplet rule gives a drift of</p>
-<div class="eq">dw/dt  ≈  ρ<sub>in</sub> ρ<sub>hid</sub> · [ <span class="p">P · (1 − w)</span>  −  <span class="d">D · w</span> ]
-<span class="p">P = A2₊ τ₊ + A3₊ τ₊ τ<sub>y</sub> ρ<sub>hid</sub></span>  = 0.020 + 0.050 = 0.070          <span class="c">(20 Hz)</span>
-<span class="d">D = |A2₋| τ₋ + |A3₋| τ₋ τ<sub>x</sub> ρ<sub>in</sub></span> = 0.024 + 0.020 = 0.044
-STDP alone would settle at  w* = P / (P + D) ≈ 0.61</div>
-<p>But the budget allows a mean of only 5.9 / 80 ≈ 0.074 per synapse, so STDP alone never gets to settle: it keeps pushing up,
-and the budget scales everything back every 100 ms. What survives in the fingerprint is <b>which inputs win a larger share of
-the budget</b>: those whose spikes come just before the neuron's more often than just after (the timing relation inside
-the ~20 ms window), weighted by how busy each input is. This is my estimate from the rule (independent firing, average
-rates), not a measurement; the real inputs are correlated, which is exactly the part that differs between clips.</p>
+<!-- 11 -->
+<h2 id="balance">11. Where STDP pushes the weights (rough estimate)</h2>
+<p>For one input and one neuron firing independently (no timing relation), averaging sections 3-4 over random spike times
+gives the standard drift of the triplet rule:</p>
+<div class="eq">dw/dt  ≈  ρ<sub>in</sub> · ρ<sub>hid</sub> · [ <span class="p">P · (1 − w)</span>  −  <span class="d">D · w</span> ]
+<span class="p">P = A2₊·τ₊ + A3₊·τ₊·τ<sub>y</sub>·ρ<sub>hid</sub></span>  = 0.020 + 0.050 = 0.070
+<span class="d">D = |A2₋|·τ₋ + |A3₋|·τ₋·τ<sub>x</sub>·ρ<sub>in</sub></span> = 0.024 + 0.020 = 0.044
+balance point (dw/dt = 0):   w* = P / (P + D) ≈ 0.61</div>
+<div class="tw"><table class="terms">
+<tr><th>part</th><th>value</th><th>what it is</th></tr>
+<tr><td><code>ρ<sub>in</sub>, ρ<sub>hid</sub></code></td><td>20 Hz each (0.02 per ms)</td><td>firing rates of the input and the hidden neuron.</td></tr>
+<tr><td><code>ρ<sub>in</sub> · ρ<sub>hid</sub></code></td><td></td><td>how often chance pairs occur: busier pairs change faster, in both directions.</td></tr>
+<tr><td><code>A2₊·τ₊</code></td><td>0.020</td><td>the area under the growth side of the window (pair term).</td></tr>
+<tr><td><code>A3₊·τ₊·τ<sub>y</sub>·ρ<sub>hid</sub></code></td><td>0.050</td><td>the triplet's extra growth at the neuron's rate.</td></tr>
+<tr><td><code>|A2₋|·τ₋</code></td><td>0.024</td><td>the area under the shrink side (pair term).</td></tr>
+<tr><td><code>|A3₋|·τ₋·τ<sub>x</sub>·ρ<sub>in</sub></code></td><td>0.020</td><td>the triplet's extra shrinking at the input's rate.</td></tr>
+<tr><td><code>w*</code></td><td>≈ 0.61</td><td>where a weight would settle under STDP alone, if the input had no timing relation to the neuron.</td></tr>
+</table></div>
+<p class="meaning"><b>What it means.</b> STDP alone would pull every weight towards about 0.61, but the budget allows a mean
+of only 0.074. So STDP never settles by itself: it keeps pushing up, and the budget scales everything back every 100 ms.
+What is left in the fingerprint is <b>which inputs win a larger share</b>: those whose spikes come just before the neuron's
+more often than just after (the timing relation within the window), together with how busy each input is (the ρ<sub>in</sub>
+factor and the triplet terms). This is my estimate from the formulas (independent firing, average rates), not a
+measurement; the real inputs are correlated with the neurons, and that correlation is the part that differs between clips.</p>
 
-<h2 id="levers">11. Every knob, and the open directions</h2>
+<!-- 12 -->
+<h2 id="levers">12. Every knob, and the open directions</h2>
 <div class="tw"><table>
 <tr><th>part</th><th>knob (code name)</th><th class="num">champion</th><th>tried before?</th></tr>
 <tr><td>timing window</td><td><code>taupre</code> / <code>taupost</code></td><td class="num">20 / 20 ms</td><td>no</td></tr>
