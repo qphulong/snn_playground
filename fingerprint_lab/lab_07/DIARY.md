@@ -280,3 +280,15 @@ about 30% less structure of its own per network (1 - r 0.0097 vs 0.0138). Weak.
   persist's three networks overlap more, which costs more as the reader gets better. More speakers make persist's
   singles better and its trio no better.
 - By the rule set before, a full-scale persist run is not supported. User's call.
+
+## 2026-11-17 — idea parked for another day (user: "note that idea down, we will try it another day"): weight-dependence exponent mu
+
+Gütig et al. 2003: potentiation `A+ (timing) (wmax - w)^mu`, depression `A- (timing) (w - wmin)^mu`. mu = 1 is the
+current rule (multiplicative), mu = 0 additive (strong competition, all-or-nothing weights), small mu (about 0.1)
+in between. Measured on b0: the weights live at median 0.07, 99.9% < 0.23, max 0.51 (the start), and every column sits at
+the budget (5.905), so `(1 - w)` is 0.77-0.93 (potentiation nearly additive) while depression is fully multiplicative;
+wmax = 1 never binds. Plan when picked up: add mu to the two weight factors of the kernel (mu = 1 must reproduce
+F_sparse24 bit for bit), screen mu 0 / 0.1 / 0.3 / 0.5 (rescale A- so the balance at the typical weight is kept, or
+the screen also tests a different balance), and `wmax` about 0.2-0.3 (no code change) as a side arm.
+Other STDP levers listed the same day: the timing window (taupre / taupost 20 ms, tau_x / tau_y 100 / 125 ms) and the
+depression / potentiation balance (A2- / A2+ = 1.2).

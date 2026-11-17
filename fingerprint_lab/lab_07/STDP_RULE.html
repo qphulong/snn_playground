@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Champion STDP Rule</title>
+<style>
+:root {
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.10); --code: #f0efec;
+  --ltp: #2a78d6; --ltd: #eb6834; --fixed: #eb6834; --plastic: #2a78d6; --inh: #6250d6; --accent: #2a78d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #141413; --surface: #1c1c1a; --ink: #f2f1ec; --ink2: #b9b7ae; --muted: #8a887f;
+    --grid: #33322e; --border: rgba(255,255,255,0.10); --code: #26251f;
+    --ltp: #5b9ae6; --ltd: #f08a5d; --fixed: #f08a5d; --plastic: #5b9ae6; --inh: #8f80ea; --accent: #5b9ae6;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #141413; --surface: #1c1c1a; --ink: #f2f1ec; --ink2: #b9b7ae; --muted: #8a887f;
+  --grid: #33322e; --border: rgba(255,255,255,0.10); --code: #26251f;
+  --ltp: #5b9ae6; --ltd: #f08a5d; --fixed: #f08a5d; --plastic: #5b9ae6; --inh: #8f80ea; --accent: #5b9ae6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 32px 16px 80px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 22px; margin: 44px 0 8px; padding-top: 12px; border-top: 1px solid var(--grid); }
+h3 { font-size: 17px; margin: 22px 0 6px; }
+.sub { color: var(--ink2); margin: 0 0 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin: 14px 0; }
+.story { border-left: 4px solid var(--accent); }
+.eq { background: var(--code); border-radius: 8px; padding: 12px 14px; margin: 10px 0; overflow-x: auto;
+  font: 15px/1.7 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre; }
+.eq .p { color: var(--ltp); font-weight: 600; } .eq .d { color: var(--ltd); font-weight: 600; } .eq .c { color: var(--muted); }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink2); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+.note { color: var(--ink2); font-size: 14px; }
+nav ol { columns: 2; font-size: 14px; color: var(--ink2); padding-left: 20px; }
+nav a { color: var(--ink2); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink2); margin: 6px 0; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: 4px; background: var(--c); }
+.legend span.dash::before { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
+svg { display: block; width: 100%; height: auto; }
+svg text { fill: var(--ink2); font: 12px system-ui, sans-serif; }
+.ctl { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--ink2); margin: 8px 0; align-items: center; }
+.ctl input { vertical-align: middle; width: 140px; }
+.ctl output { font-variant-numeric: tabular-nums; color: var(--ink); min-width: 46px; display: inline-block; }
+.ctl button { font: inherit; font-size: 13px; padding: 2px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+.lever { border-left: 4px solid var(--ltd); }
+.steps li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>The STDP rule of the champion network</h1>
+<p class="sub">F_sparse24x3, the best system so far (full-scale VoxCeleb1 EER 0.0721 on 15 s windows). All three networks use
+exactly this rule; they differ only in the random routing draw (seed 0, 1, 2) and the calibrated drive <code>exc_scale</code>.
+Every formula and number below is read from the code (<code>snnfp/network.py</code>, <code>snnfp/fullwta.py</code>,
+<code>snnfp/variants.py</code> "F_sparse24"), not from memory. lab_07, 2026-11-17.</p>
+
+<div class="card story">
+<b>The rule in one paragraph.</b> Every input→hidden pair has two synapses side by side: a <span style="color:var(--fixed)">fixed</span>
+one that never changes and a <span style="color:var(--plastic)">plastic</span> one that STDP changes. When an input fires shortly
+<i>before</i> a hidden neuron, the plastic weight grows; when it fires shortly <i>after</i>, it shrinks. "Shortly" is set by
+four fading spike memories (traces). Each neuron's plastic weights share a fixed budget, re-imposed every 100 ms. The clip is
+played 16 times, and the fingerprint is the <b>average plastic weight over the last 8 plays</b>: 80 × 24 = 1,920 numbers per
+network, 5,760 for the trio.
+</div>
+
+<nav><b>Contents</b><ol>
+<li><a href="#syn">Two synapses per pair</a></li>
+<li><a href="#traces">Spike memories (traces)</a></li>
+<li><a href="#rule">The weight update</a></li>
+<li><a href="#window">The timing window (interactive)</a></li>
+<li><a href="#wdep">How the weight itself matters</a></li>
+<li><a href="#budget">The budget per neuron</a></li>
+<li><a href="#start">Fixed routing and starting weights</a></li>
+<li><a href="#sched">Order, schedule, readout</a></li>
+<li><a href="#neuron">What makes the hidden neurons fire</a></li>
+<li><a href="#balance">What STDP pushes the weights towards</a></li>
+<li><a href="#levers">Every knob, and the open directions</a></li>
+</ol></nav>
+
+<h2 id="syn">1. Two synapses per pair</h2>
+<p>80 input neurons (20 frequency bands × 4 types), 24 hidden neurons, every input connected to every hidden neuron.
+When input <i>i</i> fires, hidden neuron <i>j</i>'s membrane gets</p>
+<div class="eq">v<sub>j</sub>  +=  ( <span class="p">w<sub>ij</sub></span> + <span style="color:var(--fixed);font-weight:600">wf<sub>ij</sub></span> ) · ( 1 − tr<sub>j</sub> )       <span class="c">tr = soft refractory trace (section 9)</span></div>
+<p><span style="color:var(--plastic)"><b>w</b></span> = plastic part (STDP, the fingerprint).
+<span style="color:var(--fixed)"><b>wf</b></span> = fixed part (decides which neuron listens mostly to which inputs, the same in
+every clip). The fixed part carries 75% of the budget, the plastic part 25%.</p>
+
+<h2 id="traces">2. Spike memories (traces)</h2>
+<p>Four traces remember recent spikes. Each one jumps by 1 when its own neuron fires and fades exponentially:
+<code>trace ← trace · e<sup>−1 ms / τ</sup></code> every 1 ms step.</p>
+<div class="tw"><table>
+<tr><th>trace</th><th>lives on</th><th class="num">τ</th><th>meaning</th><th>used in</th></tr>
+<tr><td><code>X<sub>i</sub></code></td><td>input i</td><td class="num">20 ms</td><td>"input i fired in the last ~20 ms"</td><td>potentiation (pair)</td></tr>
+<tr><td><code>R2<sub>i</sub></code></td><td>input i</td><td class="num">100 ms</td><td>"input i has been busy in the last ~100 ms"</td><td>depression (triplet)</td></tr>
+<tr><td><code>Y<sub>j</sub></code></td><td>hidden j</td><td class="num">20 ms</td><td>"neuron j fired in the last ~20 ms"</td><td>depression (pair)</td></tr>
+<tr><td><code>O2<sub>j</sub></code></td><td>hidden j</td><td class="num">125 ms</td><td>"neuron j has been busy in the last ~125 ms"</td><td>potentiation (triplet)</td></tr>
+</table></div>
+<p class="note">Code names: τ of X = <code>taupre</code>, of Y = <code>taupost</code>, of R2 = <code>tau_x</code>, of O2 = <code>tau_y</code>.</p>
+
+<h2 id="rule">3. The weight update (triplet STDP, Pfister &amp; Gerstner 2006)</h2>
+<h3>Depression: when input i fires (it came <i>after</i> neuron j)</h3>
+<div class="eq"><span class="d">w<sub>ij</sub>  ←  w<sub>ij</sub>  +  ( A2₋ · Y<sub>j</sub>  +  A3₋ · Y<sub>j</sub> · R2<sub>i</sub> ) · ( w<sub>ij</sub> − w<sub>min</sub> )</span>
+<span class="c">then  X<sub>i</sub> += 1,  R2<sub>i</sub> += 1     (R2 is read before its own +1: only earlier input spikes count)</span></div>
+<h3>Potentiation: when hidden neuron j fires (input i came <i>before</i>)</h3>
+<div class="eq"><span class="p">w<sub>ij</sub>  ←  w<sub>ij</sub>  +  ( A2₊ · X<sub>i</sub>  +  A3₊ · X<sub>i</sub> · O2<sub>j</sub> ) · ( w<sub>max</sub> − w<sub>ij</sub> )</span>
+<span class="c">then  Y<sub>j</sub> += 1,  O2<sub>j</sub> += 1     (O2 is read before its own +1: only earlier hidden spikes count)</span></div>
+<p>After every update <code>w</code> is clipped to [w<sub>min</sub>, w<sub>max</sub>] = [0, 1].</p>
+<div class="tw"><table>
+<tr><th>amplitude</th><th>code</th><th class="num">value</th><th>plain meaning</th></tr>
+<tr><td>A2₊</td><td><code>apre</code></td><td class="num">+0.001</td><td>grow when input fired just before neuron</td></tr>
+<tr><td>A3₊</td><td><code>a3pre</code></td><td class="num">+0.001</td><td>extra growth if the neuron was already busy (O2)</td></tr>
+<tr><td>A2₋</td><td><code>apost</code></td><td class="num">−0.0012</td><td>shrink when input fired just after neuron</td></tr>
+<tr><td>A3₋</td><td><code>a3post</code></td><td class="num">−0.0005</td><td>extra shrink if the input was already busy (R2)</td></tr>
+</table></div>
+<p class="note">Values = code defaults (0.004, 0.004, −0.0048, −0.002) × 0.25, the champion's learning rate. Pair depression is 1.2× pair potentiation.</p>
+
+<h2 id="window">4. The timing window</h2>
+<p>How much one input/hidden spike pair changes the weight, against the time between them
+(Δt = t<sub>hidden</sub> − t<sub>input</sub>; positive = input first). Dashed: an isolated pair (pair terms only). Solid: the
+same pair with both neurons firing in the background at the rate below, which switches on the triplet terms on average
+(potentiation × (1 + τ<sub>y</sub>·rate), depression × (1 + (A3₋/A2₋)·τ<sub>x</sub>·rate)). The weight factors of section 5 are left out here.</p>
+<div class="legend"><span style="--c:var(--ltp)">potentiation (input first)</span><span style="--c:var(--ltd)">depression (hidden first)</span><span class="dash" style="--c:var(--muted)">isolated pair</span></div>
+<div class="ctl">
+<label>τ₊ / τ₋ (pair window) <input id="tau" type="range" min="5" max="80" step="1" value="20"> <output id="tauv"></output></label>
+<label>background rate <input id="rate" type="range" min="0" max="40" step="1" value="20"> <output id="ratev"></output></label>
+<label>A2₋ / A2₊ <input id="bal" type="range" min="0.5" max="2" step="0.05" value="1.2"> <output id="balv"></output></label>
+<button id="reset" type="button">champion values</button>
+</div>
+<svg id="win" viewBox="0 0 860 300" role="img" aria-label="STDP timing window"></svg>
+<p class="note">The sliders only redraw the curve, to show what a knob does; the champion is τ 20 ms, 20 Hz, ratio 1.2.
+At those values the effective window is <b>potentiation peak 0.0035, depression peak 0.0022</b> (the triplet terms make
+potentiation 3.5× its pair value and depression 1.8×), so at 20 Hz the rule leans towards growth; the budget (section 6)
+is what holds it back.</p>
+
+<h2 id="wdep">5. How the weight itself matters</h2>
+<p>Both changes are scaled by a weight factor: depression by <code>w</code>, potentiation by <code>(1 − w)</code>. This is the
+"multiplicative" (soft-bound) form. Measured on the 6,000 screen fingerprints of network b0:</p>
+<svg id="wf" viewBox="0 0 860 240" role="img" aria-label="weight factors over the range of learned weights"></svg>
+<div class="legend"><span style="--c:var(--ltp)">potentiation factor (1 − w)</span><span style="--c:var(--ltd)">depression factor w</span><span style="--c:var(--muted)">where the learned weights are (median 0.07, 99.9% below 0.23)</span></div>
+<ul>
+<li>Weights never get near w<sub>max</sub> = 1 (largest 0.51 = the strong synapses' starting value), so <b>potentiation
+is nearly additive</b>: the factor stays 0.77-0.93, every synapse grows by about the same amount for the same timing.</li>
+<li><b>Depression is strongly multiplicative</b>: a synapse at 0.23 shrinks about 10× faster than one at 0.02.</li>
+<li>So in practice: additive growth, proportional shrinking, plus the budget. Close to van Rossum et al. 2000.
+It gives graded, single-peaked weights rather than all-or-nothing ones.</li>
+</ul>
+
+<h2 id="budget">6. The budget per neuron</h2>
+<p>Every 100 ms of clock, for each hidden neuron j:</p>
+<div class="eq">S<sub>j</sub> = Σ<sub>i</sub> w<sub>ij</sub>          if  S<sub>j</sub> &gt; cap<sub>p</sub> :   w<sub>ij</sub> ← w<sub>ij</sub> · cap<sub>p</sub> / S<sub>j</sub>     <span class="c">(down only)</span>
+
+cap<sub>total</sub> = 1.0455 · exc_scale        cap<sub>p</sub> = (1 − α) · cap<sub>total</sub>,   α = 0.75</div>
+<p><code>exc_scale</code> is calibrated so the hidden neurons fire at 20 Hz: 22.6 on 5 s clips (cap<sub>p</sub> ≈ 5.9),
+23.2 / 22.9 / 22.9 on 15 s windows. Measured: <b>every neuron's plastic weights sit exactly at the cap</b> (mean sum 5.905),
+so the budget always binds. That means STDP decides only how the budget is <i>shared</i> among the 80 inputs, not how big
+the weights are.</p>
+
+<h2 id="start">7. Fixed routing and starting weights</h2>
+<p>Drawn once per routing seed, without any data:</p>
+<div class="eq">pattern<sub>ij</sub> = 1 for 8 random inputs of neuron j,  0.05 for the other 72
+
+<span style="color:var(--fixed);font-weight:600">wf<sub>ij</sub></span>   = α · cap<sub>total</sub> · pattern<sub>ij</sub> / Σ<sub>i</sub> pattern<sub>ij</sub>      <span class="c">strong ≈ 1.53, weak ≈ 0.076 (never changes)</span>
+<span class="p">w<sub>ij</sub>(0)</span> = cap<sub>p</sub> · pattern<sub>ij</sub> / Σ<sub>i</sub> pattern<sub>ij</sub>        <span class="c">strong ≈ 0.51, weak ≈ 0.025 (restart for every clip)</span></div>
+<p class="note">Values at exc_scale 22.6. The fixed part makes neuron j "own" the same input pattern in every clip, so weight
+<i>ij</i> means the same thing across clips and the fingerprints are comparable.</p>
+
+<h2 id="sched">8. Order, schedule, readout</h2>
+<h3>Inside each 1 ms step (Brian2's order)</h3>
+<ol class="steps">
+<li>fade all traces</li><li>update neuron states (membrane, threshold, refractory trace)</li><li>find spikes</li>
+<li>depression updates for all input spikes (and input → hidden current)</li><li>potentiation updates for all hidden spikes (and lateral inhibition)</li>
+<li>resets</li><li>budget scaling (on 100 ms ticks)</li><li>snapshot of w (on ticks, from pass 9)</li>
+</ol>
+<h3>Per clip</h3>
+<ul>
+<li>The clip is played <b>16 times</b>. Before each pass all neuron states, traces and the clock are reset; only <code>w</code>
+carries over ("reset" mode; "persist" was tested 2026-11-17: no difference on the trio).</li>
+<li><b>Fingerprint = mean of w over every 100 ms tick of passes 9-16</b> (<code>snap_from = 8</code>, counted from 0).</li>
+</ul>
+
+<h2 id="neuron">9. What makes the hidden neurons fire</h2>
+<p>Not part of STDP, but STDP only acts when these neurons fire:</p>
+<div class="eq">v<sub>j</sub>   += −v<sub>j</sub> / 50 ms  +  noise (σ 0.03, about 0.001 per step)       spike if v<sub>j</sub> &gt; vth<sub>j</sub>  →  v<sub>j</sub> = 0
+vth<sub>j</sub> : relaxes to 0.8 with τ 2000 ms, +0.05 per spike                  <span class="c">slow adaptive threshold</span>
+tr<sub>j</sub>  : = 1 at a spike, fades with τ 10 ms                             <span class="c">soft refractory</span>
+<span style="color:var(--inh);font-weight:600">lateral: neuron k fires  →  v<sub>j</sub> −= 1.0 · (1 − tr<sub>j</sub>)  for every j ≠ k</span>     <span class="c">fixed, no STDP</span></div>
+<p class="note">The lateral inhibition is the competition: when one neuron fires, all others are pushed down at once, so each
+neuron ends up firing for a different part of the sound, and its weights record that part.</p>
+
+<h2 id="balance">10. What STDP pushes the weights towards (rough estimate)</h2>
+<p>For an input and a neuron firing independently (no timing relation) at rates ρ<sub>in</sub> and ρ<sub>hid</sub>, the standard
+average of the triplet rule gives a drift of</p>
+<div class="eq">dw/dt  ≈  ρ<sub>in</sub> ρ<sub>hid</sub> · [ <span class="p">P · (1 − w)</span>  −  <span class="d">D · w</span> ]
+<span class="p">P = A2₊ τ₊ + A3₊ τ₊ τ<sub>y</sub> ρ<sub>hid</sub></span>  = 0.020 + 0.050 = 0.070          <span class="c">(20 Hz)</span>
+<span class="d">D = |A2₋| τ₋ + |A3₋| τ₋ τ<sub>x</sub> ρ<sub>in</sub></span> = 0.024 + 0.020 = 0.044
+STDP alone would settle at  w* = P / (P + D) ≈ 0.61</div>
+<p>But the budget allows a mean of only 5.9 / 80 ≈ 0.074 per synapse, so STDP alone never gets to settle: it keeps pushing up,
+and the budget scales everything back every 100 ms. What survives in the fingerprint is <b>which inputs win a larger share of
+the budget</b>: those whose spikes come just before the neuron's more often than just after (the timing relation inside
+the ~20 ms window), weighted by how busy each input is. This is my estimate from the rule (independent firing, average
+rates), not a measurement; the real inputs are correlated, which is exactly the part that differs between clips.</p>
+
+<h2 id="levers">11. Every knob, and the open directions</h2>
+<div class="tw"><table>
+<tr><th>part</th><th>knob (code name)</th><th class="num">champion</th><th>tried before?</th></tr>
+<tr><td>timing window</td><td><code>taupre</code> / <code>taupost</code></td><td class="num">20 / 20 ms</td><td>no</td></tr>
+<tr><td>triplet memory</td><td><code>tau_x</code> / <code>tau_y</code></td><td class="num">100 / 125 ms</td><td>no</td></tr>
+<tr><td>amplitudes</td><td><code>apre apost a3pre a3post</code></td><td class="num">0.001 −0.0012 0.001 −0.0005</td><td>overall scale only (<code>lr</code> 0.25)</td></tr>
+<tr><td>balance</td><td>A2₋ / A2₊</td><td class="num">1.2</td><td>no</td></tr>
+<tr><td>weight bounds</td><td><code>wmax</code> / <code>wmin</code></td><td class="num">1 / 0</td><td>no (wmax never binds)</td></tr>
+<tr><td>weight dependence</td><td>μ (not in code yet)</td><td class="num">1</td><td>no (parked 2026-11-17)</td></tr>
+<tr><td>budget</td><td><code>norm_dt</code>, <code>norm_limit_exc</code>, <code>norm_fixed</code></td><td class="num">100 ms, 1.0455, down only</td><td><code>norm_fixed</code> in lab 6</td></tr>
+<tr><td>fixed share</td><td><code>alpha</code></td><td class="num">0.75</td><td>yes (lab 3-4)</td></tr>
+<tr><td>passes / readout</td><td><code>n_epochs</code>, <code>snap_from</code></td><td class="num">16, from 8</td><td>yes (convergence)</td></tr>
+<tr><td>state between passes</td><td><code>mode</code></td><td class="num">reset</td><td>yes (2026-11-17, a tie)</td></tr>
+</table></div>
+<div class="card lever">
+<b>Directions discussed so far</b> (none started):
+<ol>
+<li><b>Timing window</b>: τ₊/τ₋ 5, 10, 40, 80 ms. Decides which timing relations between inputs end up in the weights;
+voice structure has periods of a few ms (pitch) up to 100-250 ms (syllables).</li>
+<li><b>Balance</b>: A2₋/A2₊ 1.0, 1.5. Moves how much plain input busyness (which carries the recording session) shapes the
+weights versus timing relations. It adds no information; it chooses what the 1,920 numbers keep.</li>
+<li><b>Weight dependence μ</b> (parked): 0 / 0.1 / 0.3 / 0.5, or w<sub>max</sub> ≈ 0.2-0.3 so the growth bound starts to act.
+Lower μ = more competition between a neuron's inputs, sharper, more all-or-nothing weights.</li>
+</ol>
+Every screen: one network on the 5 s screen against b0 (mlp 0.2071 / lda 0.2631), pass = 0.01 better on both readers,
+then the trio, then 15 s, before any full scale.
+</div>
+</main>
+<script>
+(function () {
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const C = { A2p: 0.001, A3p: 0.001, A2m: 0.0012, A3m: 0.0005, tx: 100, ty: 125 };
+  const tau = document.getElementById("tau"), rate = document.getElementById("rate"), bal = document.getElementById("bal");
+
+  function drawWindow() {
+    const svg = document.getElementById("win"); svg.innerHTML = "";
+    const W = 860, H = 300, L = 70, R = 20, T = 20, B = 40;
+    const t = +tau.value, r = +rate.value / 1000, b = +bal.value;
+    document.getElementById("tauv").textContent = t + " ms";
+    document.getElementById("ratev").textContent = (+rate.value) + " Hz";
+    document.getElementById("balv").textContent = b.toFixed(2);
+    const A2m = C.A2p * b, A3m = C.A3m * (A2m / C.A2m);
+    const fp = 1 + (C.A3p / C.A2p) * C.ty * r, fm = 1 + (A3m / A2m) * C.tx * r;
+    const ymax = 0.006, xs = d => L + (d + 100) / 200 * (W - L - R), ys = v => T + (ymax - v) / (2 * ymax) * (H - T - B);
+    for (const v of [-0.006, -0.003, 0, 0.003, 0.006]) {
+      el("line", { x1: L, x2: W - R, y1: ys(v), y2: ys(v), stroke: css("--grid"), "stroke-width": v === 0 ? 1.5 : 1 }, svg);
+      el("text", { x: L - 8, y: ys(v) + 4, "text-anchor": "end" }, svg).textContent = (v > 0 ? "+" : "") + v.toFixed(3);
+    }
+    for (const d of [-100, -50, 0, 50, 100]) {
+      el("line", { x1: xs(d), x2: xs(d), y1: T, y2: H - B, stroke: css("--grid") }, svg);
+      el("text", { x: xs(d), y: H - B + 18, "text-anchor": "middle" }, svg).textContent = d + " ms";
+    }
+    el("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle" }, svg).textContent = "Δt = t(hidden) − t(input)";
+    el("text", { x: 14, y: (T + H - B) / 2, transform: `rotate(-90 14 ${(T + H - B) / 2})`, "text-anchor": "middle" }, svg).textContent = "weight change";
+    const path = (f, side, amp, dash, col) => {
+      let s = ""; for (let k = 0; k <= 100; k++) { const d = side * k; const v = amp * Math.exp(-Math.abs(d) / t); s += (k ? "L" : "M") + xs(d).toFixed(1) + " " + ys(v).toFixed(1); }
+      el("path", { d: s, fill: "none", stroke: col, "stroke-width": dash ? 1.5 : 2.5, "stroke-dasharray": dash ? "5 4" : "" }, svg);
+    };
+    path(null, 1, C.A2p, true, css("--muted")); path(null, -1, -A2m, true, css("--muted"));
+    path(null, 1, C.A2p * fp, false, css("--ltp")); path(null, -1, -A2m * fm, false, css("--ltd"));
+    el("text", { x: xs(4), y: ys(C.A2p * fp) - 6, fill: css("--ltp") }, svg).textContent = "peak +" + (C.A2p * fp).toFixed(4);
+    el("text", { x: xs(-4), y: ys(-A2m * fm) + 16, "text-anchor": "end" }, svg).textContent = "peak −" + (A2m * fm).toFixed(4);
+  }
+  function drawFactors() {
+    const svg = document.getElementById("wf"); svg.innerHTML = "";
+    const W = 860, H = 240, L = 70, R = 20, T = 16, B = 40;
+    const xs = w => L + w * (W - L - R), ys = v => T + (1 - v) * (H - T - B);
+    el("rect", { x: xs(0), y: T, width: xs(0.23) - xs(0), height: H - T - B, fill: css("--grid"), opacity: 0.7 }, svg);
+    el("line", { x1: xs(0.07), x2: xs(0.07), y1: T, y2: H - B, stroke: css("--muted"), "stroke-dasharray": "4 3" }, svg);
+    el("text", { x: xs(0.07) + 5, y: T + 14 }, svg).textContent = "median 0.07";
+    el("text", { x: xs(0.23) + 5, y: T + 30 }, svg).textContent = "99.9% below 0.23";
+    for (const v of [0, 0.5, 1]) {
+      el("line", { x1: L, x2: W - R, y1: ys(v), y2: ys(v), stroke: css("--grid") }, svg);
+      el("text", { x: L - 8, y: ys(v) + 4, "text-anchor": "end" }, svg).textContent = v;
+    }
+    for (const w of [0, 0.25, 0.5, 0.75, 1]) el("text", { x: xs(w), y: H - B + 18, "text-anchor": "middle" }, svg).textContent = w;
+    el("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle" }, svg).textContent = "plastic weight w (wmax = 1)";
+    el("line", { x1: xs(0), y1: ys(1), x2: xs(1), y2: ys(0), stroke: css("--ltp"), "stroke-width": 2.5 }, svg);
+    el("line", { x1: xs(0), y1: ys(0), x2: xs(1), y2: ys(1), stroke: css("--ltd"), "stroke-width": 2.5 }, svg);
+  }
+  const all = () => { drawWindow(); drawFactors(); };
+  [tau, rate, bal].forEach(i => i.addEventListener("input", drawWindow));
+  document.getElementById("reset").addEventListener("click", () => { tau.value = 20; rate.value = 20; bal.value = 1.2; drawWindow(); });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", all);
+  all();
+})();
+</script>
+</body>
+</html>
