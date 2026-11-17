@@ -359,3 +359,44 @@ Input rates alone: 0.2364 / 0.2952. Single-run mlp noise ±0.004.
 - Ops: a second copy of the batch was started by mistake at 23:37 and killed; NT10 rerun from scratch.
 
 Phase 3 (running): trios NR10, NM0, NT40 (+ single NRM0 = ratio 1.0 and mu 0 together). Phase 4: N1e, wmax 0.3 / 0.2.
+
+## 2026-11-18 morning — night results, phases 3-6, and verdict: no idea passes
+
+**Trios** (base trio 0.1988 mlp / 0.2429 lda; pass = 0.01 better on both):
+
+| trio | mlp | lda | singles s0 / s1 / s2 (mlp) |
+|---|---|---|---|
+| NR10 (A2−/A2+ 1.0) | 0.1979 ± 0.0012 | 0.2429 | 0.2045 / 0.2097 / 0.2069 |
+| NT40 (window 40 ms) | 0.1992 ± 0.0021 | 0.2483 | 0.2053 / 0.2048 / 0.2079 |
+| NM0 (mu 0) | 0.2009 ± 0.0035 | 0.2462 | 0.2042 / 0.2108 / 0.2090 |
+| NTxh (triplet traces halved, 50 / 62.5 ms) | 0.2003 ± 0.0031 | 0.2438 | 0.2053 / 0.2090 / 0.2090 |
+
+All ties with the champion trio. No pass.
+
+**More singles** (b0 0.2071 / 0.2631):
+
+| arm | change | mlp | lda |
+|---|---|---|---|
+| NRM0 | A2−/A2+ 1.0 + mu 0 | 0.2111 | 0.2633 |
+| N1e | anchor ±100%, zero-sum, mu 0 (same absolute step for every synapse) | 0.2748 | 0.3260 (weights_raw) |
+| NW03 | wmax 0.3 | 0.2126 | 0.2735 |
+| NW02 | wmax 0.2 | 0.2248 | 0.2896 |
+| NTa1040 | taupre 10 / taupost 40 | 0.2126 | 0.2671 |
+| NTa4010 | taupre 40 / taupost 10 | 0.2071 | 0.2679 |
+| NTxh | tau_x 50 / tau_y 62.5 | 0.2053 | 0.2625 |
+| NTxd | tau_x 200 / tau_y 250 | 0.2089 | 0.2638 |
+
+**Plain reading.**
+- The champion's rule sits on a flat plateau: changing the timing window, the balance of weakening vs strengthening,
+  or how the step depends on the weight moves the result by no more than run-to-run noise. Things that clearly hurt:
+  short windows (5-10 ms), a low ceiling on the weights (wmax 0.2-0.3), and the anchor design.
+- Anchor ± deviation fails in every form (5 arms, 0.24-0.27 mlp, all worse than the input rates). The explanation I
+  gave after phase 1 (weak inputs cannot move) is refuted by N1e: letting them move freely (weak +51%) made it worse.
+  Cause not known. What all anchor arms share and the champion does not: the plastic part starts at 0 and is signed,
+  and its budget is tied to the anchor (zero-sum or none) instead of the champion's separate positive 25% budget
+  with a down-only L1 cap.
+- N1e's matched weights differ from weights_raw (large deviations still disturb the total-based matching); raw is
+  the valid number.
+- Not tried: anchor with the champion's own factor shape (additive potentiation, multiplicative depression) and a
+  down-only cap on the deviation budget — the one way left to tell whether the signed deviation or the budget is
+  what breaks it.

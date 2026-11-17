@@ -20,8 +20,14 @@ zero-lag co-activation, C0) — the control a reviewer will ask for — before a
 - New: `snnfp/einet.py` (one kernel for B and C: per-neuron tau_h / vth_rest, recurrent E/I synapses with a fixed and a
   plastic part; `from_fullwta` rebuilds F_sparse24 exactly), `test_einet.py` (the bit-for-bit check),
   `ei_screen.py` (calibrate + probe + screen one B or C network), `run_B.sh`, `run_C.sh` (the overnight batches).
+- STDP-rule options (night 2026-11-17/18, champion bit-exact by default): `snnfp/network.py` per-synapse bounds,
+  exponent `mu`, `norm_fixed` 2 (zero-sum) / 3 (none); `snnfp/fullwta.py` anchor mode `dev` / `dev_mean`;
+  `wta_screen.py` options `dev`, `dev_mean`, `mu`, `mu_bal`, `ratio`; `run_night.sh` (resumable queue of arms,
+  queue files `results/logs/night_phase*.txt`).
 
 ## Status
 
 Open. Experiment 1 (C0 control) stopped after the 5 s part: outside the paper's claim. Experiments B (random per-neuron
-tau_h) and C (recurrent E/I network) screened overnight 2026-11-16/17: both fail (B_tau trio 0.1990 / 0.2492 = base; C_s0 0.2390 / 0.2969, worse than the input rates). Next: the user's call.
+tau_h) and C (recurrent E/I network) screened overnight 2026-11-16/17: both fail (B_tau trio 0.1990 / 0.2492 = base; C_s0 0.2390 / 0.2969, worse than the input rates). Night 2026-11-17/18: the 4 agreed STDP-rule ideas
+(anchor ± deviation, timing window, P/D balance, mu), 21 singles + 4 trios: no pass; best trio NR10 (A2−/A2+ 1.0) 0.1979 /
+0.2429 = a tie with the champion; every anchor arm is worse than the input rates. Next: the user's call.

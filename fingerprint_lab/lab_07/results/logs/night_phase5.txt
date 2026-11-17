@@ -1,0 +1,5 @@
+# phase 5: rest of idea 2 (timing): asymmetric pair window, triplet trace lengths (champion taupre=taupost 20, tau_x 100, tau_y 125)
+NTa1040|single|alpha=0.75 taupre=10 taupost=40
+NTa4010|single|alpha=0.75 taupre=40 taupost=10
+NTxh|single|alpha=0.75 tau_x=50 tau_y=62.5
+NTxd|single|alpha=0.75 tau_x=200 tau_y=250

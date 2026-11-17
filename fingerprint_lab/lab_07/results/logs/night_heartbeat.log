@@ -1,0 +1,89 @@
+2026-11-17 23:13:05 === batch results/logs/night_phase1.txt start
+2026-11-17 23:13:05 START N1a | alpha=1 dev=0.2 norm_fixed=3 init=sparse
+2026-11-17 23:24:50 END N1a exit 0 | weights lda 0.3121 (±0.0046) mlp 0.2502 ± 0.0014;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;rel lda 0.3121 (±0.0046) mlp 0.2477 ± 0.0036;weights vs input (mlp): -0.0137 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-17 23:24:50 START N1b | alpha=1 dev=0.2 norm_fixed=2 init=sparse
+2026-11-17 23:36:49 END N1b exit 0 | weights lda 0.2971 (±0.0044) mlp 0.2463 ± 0.0037;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;rel lda 0.2952 (±0.0049) mlp 0.2405 ± 0.0024;weights vs input (mlp): -0.0099 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-17 23:36:49 START NT10 | alpha=0.75 taupre=10 taupost=10 init=sparse
+2026-11-17 23:37:19 === batch results/logs/night_phase1.txt start
+2026-11-17 23:37:19 SKIP N1a (done)
+2026-11-17 23:37:19 SKIP N1b (done)
+2026-11-17 23:37:19 START NT10 | alpha=0.75 taupre=10 taupost=10 init=sparse
+2026-11-17 23:37:51 (restart: a duplicate batch was killed, NT10 rerun)
+2026-11-17 23:37:51 === batch results/logs/night_phase1.txt start
+2026-11-17 23:37:51 SKIP N1a (done)
+2026-11-17 23:37:51 SKIP N1b (done)
+2026-11-17 23:37:51 START NT10 | alpha=0.75 taupre=10 taupost=10 init=sparse
+2026-11-17 23:49:19 END NT10 exit 0 | weights lda 0.2662 (±0.0040) mlp 0.2131 ± 0.0099;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0233 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-17 23:49:19 START NT40 | alpha=0.75 taupre=40 taupost=40 init=sparse
+2026-11-18 00:01:19 END NT40 exit 0 | weights lda 0.2681 (±0.0047) mlp 0.2053 ± 0.0017;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0311 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 00:01:19 START NR10 | alpha=0.75 ratio=1.0 init=sparse
+2026-11-18 00:13:01 END NR10 exit 0 | weights lda 0.2631 (±0.0041) mlp 0.2045 ± 0.0014;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0319 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 00:13:01 START NR15 | alpha=0.75 ratio=1.5 init=sparse
+2026-11-18 00:24:30 END NR15 exit 0 | weights lda 0.2660 (±0.0041) mlp 0.2084 ± 0.0014;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0281 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 00:24:30 START NM05 | alpha=0.75 mu=0.5 mu_bal=1 init=sparse
+2026-11-18 00:40:43 END NM05 exit 0 | weights lda 0.2638 (±0.0043) mlp 0.2088 ± 0.0030;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0276 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 00:40:43 START NM0 | alpha=0.75 mu=0 mu_bal=1 init=sparse
+2026-11-18 00:53:44 END NM0 exit 0 | weights lda 0.2633 (±0.0043) mlp 0.2042 ± 0.0019;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0322 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 00:53:44 START NT5 | alpha=0.75 taupre=5 taupost=5 init=sparse
+2026-11-18 01:05:25 END NT5 exit 0 | weights lda 0.2683 (±0.0044) mlp 0.2151 ± 0.0080;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0214 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 01:05:25 START NT80 | alpha=0.75 taupre=80 taupost=80 init=sparse
+2026-11-18 01:18:04 END NT80 exit 0 | weights lda 0.2742 (±0.0042) mlp 0.2046 ± 0.0023;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0318 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 01:18:04 START NM03 | alpha=0.75 mu=0.3 mu_bal=1 init=sparse
+2026-11-18 01:34:05 END NM03 exit 0 | weights lda 0.2631 (±0.0039) mlp 0.2070 ± 0.0067;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0295 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 01:34:05 START NM01 | alpha=0.75 mu=0.1 mu_bal=1 init=sparse
+2026-11-18 01:50:18 END NM01 exit 0 | weights lda 0.2631 (±0.0037) mlp 0.2094 ± 0.0043;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0270 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 01:50:18 === batch results/logs/night_phase1.txt done
+2026-11-18 01:50:18 === batch results/logs/night_phase2.txt start
+2026-11-18 01:50:18 START N1c | alpha=1 dev=1.0 norm_fixed=2 init=sparse
+2026-11-18 02:02:07 END N1c exit 0 | weights lda 0.2946 (±0.0043) mlp 0.2436 ± 0.0044;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;rel lda 0.2946 (±0.0043) mlp 0.2406 ± 0.0022;weights vs input (mlp): -0.0072 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 02:02:07 START N1d | alpha=1 dev=0.2 dev_mean=1 norm_fixed=2 init=sparse
+2026-11-18 02:13:26 END N1d exit 0 | weights lda 0.3006 (±0.0044) mlp 0.2464 ± 0.0021;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;rel lda 0.3006 (±0.0044) mlp 0.2487 ± 0.0037;weights vs input (mlp): -0.0100 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 02:13:26 === batch results/logs/night_phase2.txt done
+2026-11-18 02:13:30 === batch results/logs/night_phase3.txt start
+2026-11-18 02:13:30 SKIP NR10_s0 (done)
+2026-11-18 02:13:30 START NR10_s1 | alpha=0.75 ratio=1.0 init=sparse1
+2026-11-18 02:25:00 END NR10_s1 exit 0 | weights lda 0.2631 (±0.0046) mlp 0.2097 ± 0.0026;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0268 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 02:25:00 START NR10_s2 | alpha=0.75 ratio=1.0 init=sparse2
+2026-11-18 02:36:47 END NR10_s2 exit 0 | weights lda 0.2650 (±0.0049) mlp 0.2069 ± 0.0025;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0295 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 02:38:32 JOIN NR10: joinNR10       dims 5760 lda 0.2429 mlp 0.1979 ± 0.0012 [0.1984, 0.1965, 0.1987] sess/spk 0.640 0.876 | NR10_s0+NR10_s1
+2026-11-18 02:38:32 SKIP NM0_s0 (done)
+2026-11-18 02:38:32 START NM0_s1 | alpha=0.75 mu=0 mu_bal=1 init=sparse1
+2026-11-18 02:51:30 END NM0_s1 exit 0 | weights lda 0.2623 (±0.0041) mlp 0.2108 ± 0.0011;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0256 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 02:51:30 START NM0_s2 | alpha=0.75 mu=0 mu_bal=1 init=sparse2
+2026-11-18 03:04:21 END NM0_s2 exit 0 | weights lda 0.2675 (±0.0048) mlp 0.2090 ± 0.0020;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0275 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 03:05:56 JOIN NM0: joinNM0        dims 5760 lda 0.2462 mlp 0.2009 ± 0.0035 [0.1977, 0.2046, 0.2002] sess/spk 0.641 0.879 | NM0_s0+NM0_s1+N
+2026-11-18 03:05:56 SKIP NT40_s0 (done)
+2026-11-18 03:05:56 START NT40_s1 | alpha=0.75 taupre=40 taupost=40 init=sparse1
+2026-11-18 03:17:57 END NT40_s1 exit 0 | weights lda 0.2627 (±0.0043) mlp 0.2048 ± 0.0016;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0316 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 03:17:57 START NT40_s2 | alpha=0.75 taupre=40 taupost=40 init=sparse2
+2026-11-18 03:29:48 END NT40_s2 exit 0 | weights lda 0.2677 (±0.0049) mlp 0.2079 ± 0.0007;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0285 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 03:31:41 JOIN NT40: joinNT40       dims 5760 lda 0.2483 mlp 0.1992 ± 0.0021 [0.1971, 0.2012, 0.1993] sess/spk 0.612 0.871 | NT40_s0+NT40_s1
+2026-11-18 03:31:41 START NRM0 | alpha=0.75 ratio=1.0 mu=0 mu_bal=1 init=sparse
+2026-11-18 03:44:28 END NRM0 exit 0 | weights lda 0.2633 (±0.0044) mlp 0.2111 ± 0.0035;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0253 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 03:44:28 === batch results/logs/night_phase3.txt done
+2026-11-18 03:44:40 === batch results/logs/night_phase4.txt start
+2026-11-18 03:44:40 START N1e | alpha=1 dev=1.0 mu=0 norm_fixed=2 init=sparse
+2026-11-18 03:57:39 END N1e exit 0 | weights lda 0.3227 (±0.0044) mlp 0.2772 ± 0.0035;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;rel lda 0.3250 (±0.0045) mlp 0.2765 ± 0.0021;weights vs input (mlp): -0.0407 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 03:57:39 START NW03 | alpha=0.75 wmax=0.3 init=sparse
+2026-11-18 04:09:03 END NW03 exit 0 | weights lda 0.2735 (±0.0045) mlp 0.2126 ± 0.0020;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0238 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 04:09:03 START NW02 | alpha=0.75 wmax=0.2 init=sparse
+2026-11-18 04:20:22 END NW02 exit 0 | weights lda 0.2896 (±0.0050) mlp 0.2248 ± 0.0019;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0116 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 04:20:22 === batch results/logs/night_phase4.txt done
+2026-11-18 04:20:34 === batch results/logs/night_phase5.txt start
+2026-11-18 04:20:34 START NTa1040 | alpha=0.75 taupre=10 taupost=40 init=sparse
+2026-11-18 04:31:46 END NTa1040 exit 0 | weights lda 0.2671 (±0.0041) mlp 0.2126 ± 0.0040;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0239 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 04:31:46 START NTa4010 | alpha=0.75 taupre=40 taupost=10 init=sparse
+2026-11-18 04:43:33 END NTa4010 exit 0 | weights lda 0.2679 (±0.0041) mlp 0.2071 ± 0.0020;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0294 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 04:43:33 START NTxh | alpha=0.75 tau_x=50 tau_y=62.5 init=sparse
+2026-11-18 04:55:19 END NTxh exit 0 | weights lda 0.2625 (±0.0042) mlp 0.2053 ± 0.0006;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0311 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 04:55:19 START NTxd | alpha=0.75 tau_x=200 tau_y=250 init=sparse
+2026-11-18 05:07:02 END NTxd exit 0 | weights lda 0.2638 (±0.0042) mlp 0.2089 ± 0.0036;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0276 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 05:07:02 === batch results/logs/night_phase5.txt done
+2026-11-18 05:07:32 === batch results/logs/night_phase6.txt start
+2026-11-18 05:07:32 SKIP NTxh_s0 (done)
+2026-11-18 05:07:32 START NTxh_s1 | alpha=0.75 tau_x=50 tau_y=62.5 init=sparse1
+2026-11-18 05:19:01 END NTxh_s1 exit 0 | weights lda 0.2621 (±0.0045) mlp 0.2090 ± 0.0017;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0274 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 05:19:01 START NTxh_s2 | alpha=0.75 tau_x=50 tau_y=62.5 init=sparse2
+2026-11-18 05:30:45 END NTxh_s2 exit 0 | weights lda 0.2662 (±0.0047) mlp 0.2090 ± 0.0042;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0275 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 05:32:23 JOIN NTxh: joinNTxh       dims 5760 lda 0.2438 mlp 0.2003 ± 0.0031 [0.2035, 0.1973, 0.2002] sess/spk 0.644 0.877 | NTxh_s0+NTxh_s1
+2026-11-18 05:32:23 === batch results/logs/night_phase6.txt done
