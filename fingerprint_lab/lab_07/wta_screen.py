@@ -186,7 +186,8 @@ def main():
     anchor = float(over.get("dev", 0.0)) > 0
     W0 = net.dense(net.g.w_fixed if anchor else net.g.w_init)    # anchor mode: w starts at 0, match on the anchor
     Wraw = np.stack([net.dense(res[i][0]) for i in keep])               # (n, 80, H)
-    perm = np.stack([linear_sum_assignment(-WP.cos_cols(W0, w))[1] for w in Wraw])
+    # anchor mode: match the totals a + w on the anchor (the deviation alone can be negative and does not look like it)
+    perm = np.stack([linear_sum_assignment(-WP.cos_cols(W0, (W0 + w) if anchor else w))[1] for w in Wraw])
     Wm = np.stack([w[:, p] for w, p in zip(Wraw, perm)])
     hc = np.stack([res[i][2] for i in keep])
     hcm = np.stack([h[p] for h, p in zip(hc, perm)])

@@ -318,3 +318,44 @@ and input counts before and after the kernel change.
 **Reading rule.** Phase 1 is a sieve: an arm goes to a trio (seeds 1, 2 + join) when its single is better than b0
 on at least one reader and not clearly worse (> 0.005) on the other. A trio passes when it beats the base trio
 (0.1988 mlp / 0.2429 lda) by >= 0.01 on BOTH readers. Single-run mlp noise is about ±0.004.
+
+## 2026-11-18 night — results, phase 1 (singles, routing seed 0) and idea 1 fallbacks
+
+All singles through `run_night.sh` (log: `results/logs/night_heartbeat.log`). Same pipeline as b0 (calibration lands on
+b0's exc_scale 22.597 where the rule leaves drive unchanged). b0 = 0.2071 mlp / 0.2631 lda. Weights only, lda / mlp 3 seeds.
+
+| arm | change | mlp | lda | note |
+|---|---|---|---|---|
+| N1a | anchor ±20%, no budget | 0.2502 | 0.3121 | d strong +5.8%, weak +3.2%, sd 3%, never at bound |
+| N1b | anchor ±20%, zero-sum | 0.2397 | 0.2936 | weights_raw (see bug below); d strong +1.6%, weak −3.6% |
+| N1c | anchor ±100%, zero-sum | 0.2436 | 0.2946 | d strong +7.8%, weak −17%, sd 25% |
+| N1d | ±20% of neuron's mean anchor, zero-sum | 0.2464 | 0.3006 | |
+| NT5 | taupre = taupost 5 ms | 0.2151 | 0.2683 | |
+| NT10 | 10 ms | 0.2131 | 0.2662 | |
+| NT40 | 40 ms | 0.2053 | 0.2681 | sieve: borderline (lda +0.005) |
+| NT80 | 80 ms | 0.2046 | 0.2742 | |
+| NR10 | A2−/A2+ 1.0 | 0.2045 | 0.2631 | sieve: pass |
+| NR15 | A2−/A2+ 1.5 | 0.2084 | 0.2660 | |
+| NM0 | mu 0 (A− ×0.074) | 0.2042 | 0.2633 | sieve: pass |
+| NM01 | mu 0.1 | 0.2094 | 0.2631 | |
+| NM03 | mu 0.3 | 0.2070 | 0.2631 | |
+| NM05 | mu 0.5 | 0.2088 | 0.2638 | |
+
+Input rates alone: 0.2364 / 0.2952. Single-run mlp noise ±0.004.
+
+**Reading.**
+- Ideas 2-4 (window, balance, mu): nothing leaves the noise band of b0 except short windows (5 / 10 ms worse by
+  0.006-0.008 mlp) and long windows on lda (80 ms +0.011 worse). The rule's fine shape barely matters with fixed
+  routing + L1 cap.
+- Idea 1 (anchor): every arm fails by about 0.035-0.045 mlp, all worse than the input rates. Likely cause: the deviation
+  range and the soft-bound step are both proportional to each synapse's own anchor, so the weak inputs (most of the
+  identity) can barely move in absolute terms; and the equilibrium d = dev (P − D) / (P + D) is a squashed function of
+  the correlations, while the champion (additive potentiation, multiplicative depression, L1 cap) settles near a ratio.
+  Test queued: N1e = ±100% with mu 0 (every synapse the same absolute step).
+- Bug found and fixed after N1b: in anchor mode the neuron matching compared the anchor with the deviation (which
+  can be negative), so `weights` (matched) was scrambled for N1b (0.2463 / 0.2971); `weights_raw` (no matching; the
+  routing is fixed so the order is already right) is the valid number. From N1c on the totals a + w are matched
+  (weights = weights_raw again).
+- Ops: a second copy of the batch was started by mistake at 23:37 and killed; NT10 rerun from scratch.
+
+Phase 3 (running): trios NR10, NM0, NT40 (+ single NRM0 = ratio 1.0 and mu 0 together). Phase 4: N1e, wmax 0.3 / 0.2.

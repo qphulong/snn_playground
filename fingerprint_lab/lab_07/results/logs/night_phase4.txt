@@ -1,0 +1,4 @@
+# phase 4: mu inside idea 1 (equal absolute steps for every synapse: tests why the anchor arms fail) + mu side arm wmax
+N1e|single|alpha=1 dev=1.0 mu=0 norm_fixed=2
+NW03|single|alpha=0.75 wmax=0.3
+NW02|single|alpha=0.75 wmax=0.2

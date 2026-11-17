@@ -1,0 +1,5 @@
+# phase 3: trios of the phase-1 arms that passed the sieve (seed-0 run copied from the single as NAME_s0)
+NR10|trio|alpha=0.75 ratio=1.0
+NM0|trio|alpha=0.75 mu=0 mu_bal=1
+NT40|trio|alpha=0.75 taupre=40 taupost=40
+NRM0|single|alpha=0.75 ratio=1.0 mu=0 mu_bal=1

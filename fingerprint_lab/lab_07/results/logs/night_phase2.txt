@@ -1,0 +1,3 @@
+# phase 2: idea 1 fallbacks (1a, 1b failed): zero-sum budget, wider range / mean-anchor range
+N1c|single|alpha=1 dev=1.0 norm_fixed=2
+N1d|single|alpha=1 dev=0.2 dev_mean=1 norm_fixed=2
