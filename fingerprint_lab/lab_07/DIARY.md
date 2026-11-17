@@ -176,3 +176,36 @@ C_all_s0 (all 96 E get input, I 7.3 Hz): input weights W lda 0.2798, mlp 0.2386 
   less of the clip. All-E-input (C_all_s0) does not fix it (0.2386).
 - Not tried for lack of time: C with weaker recurrence (r_ee / r_ei 0.25, or plastic recurrence off), and seeds 1 / 2.
   With W already at the input-rate level, more seeds of this design would not reach the pass line.
+
+## 2026-11-17 — C with fixed recurrent weights (user: "try C with fixed recurrent weights, no plasticity")
+
+Same E/I network as C_s0 (96 E / 24 I, p_ee 0.1, p_ei 0.2, p_ie 0.4, p_ii 0.4, routing seed 0), `plastic_rec=0`: every
+recurrent synapse is fixed at its whole budget (fixed + plastic part of C_s0), so the recurrent drive is as strong
+as before but never learns. STDP only on the input synapses; the fingerprint = the input weights W (9,600 numbers).
+- `C_fix_s0` (half the E get input), then `C_fix_all_s0` (all E get input). E calibrated to 20 Hz as always.
+- Pass (same rule as C): W <= 0.1866 mlp AND <= 0.2270 lda (0.01 better than the size control sp120, 0.1966 / 0.2370).
+- Also read against C_s0's W (0.2351 / 0.2827): does freezing the recurrence give the input weights their identity back?
+
+**Result** (both healthy, same rates as their plastic versions: C_fix_s0 E 28.5 / 12.1 Hz, I 11.1 Hz; C_fix_all_s0
+E 20.2 Hz, I 7.3 Hz; nothing silent; each run about 27-31 min alone on the machine).
+
+| network | input weights W lda / mlp | full (W + rates) lda / mlp |
+|---|---|---|
+| C_s0, plastic recurrence (overnight) | 0.2827 / 0.2351 ± 0.0029 | 0.2913 / 0.2375 |
+| **C_fix_s0**, fixed recurrence | 0.2837 / 0.2327 ± 0.0019 | 0.2771 / 0.2315 ± 0.0030 |
+| C_all_s0, plastic, all E get input | 0.2798 / 0.2386 ± 0.0022 | - |
+| **C_fix_all_s0**, fixed, all E get input | 0.2840 / 0.2364 ± 0.0011 | 0.2731 / 0.2339 ± 0.0033 |
+| input rates alone | 0.2952 / 0.2364 | |
+| one F_sparse24 network (b0) | 0.2631 / 0.2071 | |
+| size control sp120 | 0.2370 / 0.1966 | |
+
+- **No pass** (rule <= 0.1866 / 0.2270): about 0.035 mlp and 0.047 lda short.
+- Freezing the recurrence changes nothing (W 0.2327 vs 0.2351 mlp, 0.2837 vs 0.2827 lda). So the recurrent STDP was
+  not what damaged the input weights; the recurrent wiring itself is. With or without plasticity in it, the input
+  weights of this E/I network are about as useful as the input rates (0.233-0.236 vs 0.2364) and far from one 24-neuron
+  F_sparse network (0.207).
+- One difference worth naming (not tested): F_sparse24's competition is all-to-all, instant inhibition between every pair of
+  neurons, so each neuron is pushed to learn a different part of the clip; here the competition goes through 24 I
+  neurons reached at p 0.4, which is weaker and slower. Neurons that compete less learn more alike weights
+  (the probe: W behaves like F_sparse's on distances, but readers find less). A test would be C with the E neurons also
+  inhibiting each other all-to-all as in F_sparse, or stronger E->I->E. User's call.
