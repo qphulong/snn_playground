@@ -209,3 +209,33 @@ E 20.2 Hz, I 7.3 Hz; nothing silent; each run about 27-31 min alone on the machi
   neurons reached at p 0.4, which is weaker and slower. Neurons that compete less learn more alike weights
   (the probe: W behaves like F_sparse's on distances, but readers find less). A test would be C with the E neurons also
   inhibiting each other all-to-all as in F_sparse, or stronger E->I->E. User's call.
+
+## 2026-11-17 — experiment: reset vs persist between passes (user: "compare between resets and persist, using our champion")
+
+The champion F_sparse24 runs `mode="reset"`: before each of the 16 passes, membranes, thresholds, refractory
+traces, STDP traces and the clock are reset; only the plastic weights carry over. `mode="continuous"` (persist): the
+clip is played 16 times back to back and every state carries over (the clock too, so the 100 ms ticks no longer fall at
+the same points in each pass). Everything else identical (routing seeds 0/1/2, 16 passes, snapmean from pass 8, 20 Hz;
+exc_scale recalibrated under the new mode).
+- Reset arm = the stored lab 6 runs b0/b1/b2 (trio mlp 0.1988 / lda 0.2429). Persist arm: `P_s{0,1,2}` + join `joinP`.
+- `wta_screen.py` now takes `mode=` as text (it was parsed as a number).
+- Reading (fixed now): a difference of at least 0.01 on both readers in the trio counts; smaller = no difference.
+
+**Result** (each persist network about 11 min alone; healthy: hidden 20.1-20.3 Hz, silent < 0.005%; exc_scale
+24.9 / 24.6 / 24.6 vs reset 22.6 / 22.3 / 22.3, since the thresholds stay raised from the previous pass).
+
+| weights (5 s screen) | reset lda / mlp | persist lda / mlp |
+|---|---|---|
+| routing 0 | 0.2631 / 0.2071 | 0.2610 / 0.2030 ± 0.0052 |
+| routing 1 | 0.2633 / 0.2085 | 0.2602 / 0.2056 ± 0.0028 |
+| routing 2 | 0.2648 / 0.2074 | 0.2614 / 0.2015 ± 0.0036 |
+| **trio** | 0.2429 / 0.1988 | 0.2460 / 0.1983 ± 0.0033 |
+| distance same session / same speaker (rel. to stranger, single nets) | 0.640 / 0.876 | 0.615 / 0.869 |
+
+- **No difference by the rule** (trio: mlp -0.0005, lda +0.003).
+- Single networks are a little better in persist mode, in all three draws and on both readers (mlp -0.003 to -0.006,
+  lda -0.002 to -0.003); the distances move the same way (same session and same speaker slightly closer). The gain
+  disappears when the three are joined (lda even 0.003 worse). Too small to act on; persist is not worse, so either mode
+  is fine for the paper. Reset stays the default (it is what the full-scale numbers were made with).
+- Side note: the input-rate block also moved (lda 0.2952 -> 0.2931) because in persist mode the input layer's state
+  carries over too, so the recorded input spikes are not identical to reset mode's.

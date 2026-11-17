@@ -32,6 +32,8 @@ lab_06 options:
                    then the snapmean of the hidden->hidden weights is read out as well: feature sets
                    lateral (L) and weights_lateral (W + L), stored as Winh in the npz
       norm_fixed=1 every excitatory column scaled to the cap at each tick (network.py)
+lab_07 option:
+      mode=continuous  state (membranes, thresholds, traces, clock) persists across the passes (default reset)
 """
 import os
 
@@ -96,7 +98,7 @@ def main():
     from screen import split, zca_cal
     from scipy.optimize import linear_sum_assignment
     name, H, inh, target = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
-    over = {k: (v if k in ("init", "cache") else float(v)) for k, v in (a.split("=") for a in sys.argv[5:])}
+    over = {k: (v if k in ("init", "cache", "mode") else float(v)) for k, v in (a.split("=") for a in sys.argv[5:])}
     init = over.pop("init", "rand")
     cache = os.path.join(HERE, over.pop("cache")) if "cache" in over else CACHE
     ms = int(over.pop("ms", 0))
