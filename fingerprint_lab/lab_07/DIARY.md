@@ -239,3 +239,44 @@ exc_scale recalibrated under the new mode).
   is fine for the paper. Reset stays the default (it is what the full-scale numbers were made with).
 - Side note: the input-rate block also moved (lda 0.2952 -> 0.2931) because in persist mode the input layer's state
   carries over too, so the recorded input spikes are not identical to reset mode's.
+
+## 2026-11-17 — speaker scaling test: is persist's lost trio gain a data limit? (user: "ok run the speaker scaling test first")
+
+Persist made every single network better (mlp mean 0.2077 -> 0.2034) but the trio only tied (0.1988 -> 0.1983): the
+gain from joining shrank (0.0089 -> 0.0051). User's reading: the screen's 600 training speakers are too few for the
+reader to use the trio's gains, so full scale (about 6,000) could show them. Other reading: persist makes the three
+networks record more alike things, so joining adds less (more data would not help). Before any full-scale run:
+- **Scaling** (`speaker_scaling.py`, stored runs only): readers trained on nested random subsets of the 600 training
+  speakers, 150 / 300 (2 draws each) and 600 (= the screen; must reproduce 0.1988 / 0.2429 and 0.1983 / 0.2460); the
+  mlp's dev hold-out scales with the subset (1/6). Same subsets for both arms. Trio and each single network.
+- **Overlap**: per arm, correlation between the three networks' clip-to-clip distance matrices on the test clips.
+- Reading (fixed now): persist's trio edge (reset EER - persist EER) grows from 150 to 600 speakers by >= 0.005 on
+  both readers -> supports the data reading, full scale worth a shot. Flat or shrinking -> not supported. Overlap
+  clearly higher in persist (e.g. +0.05) -> supports the other reading.
+
+**Result** (`results/speaker_scaling.json`, log `results/logs/speaker_scaling.log`, 27 min). Validity: 600 speakers
+reproduces the screen trios exactly (reset 0.1988 / 0.2429, persist 0.1983 / 0.2460). Singles here use the stored float16
+weights, as join_heads.py (about 0.003 off the screen's own single numbers; same for both arms).
+"edge" = reset EER - persist EER (> 0: persist better); 150 / 300 = mean of 2 subset draws.
+
+| training speakers | 150 | 300 | 600 |
+|---|---|---|---|
+| trio edge, mlp | -0.0038 | +0.0007 | +0.0006 |
+| trio edge, lda | +0.0017 | +0.0019 | -0.0031 |
+| singles edge (mean of 3), mlp | -0.0006 | +0.0020 | +0.0055 |
+| singles edge (mean of 3), lda | +0.0017 | +0.0036 | +0.0030 |
+| gain from joining, reset / persist, mlp | -0.0116 / -0.0147 | 0.0076 / 0.0063 | 0.0104 / 0.0054 |
+| gain from joining, reset / persist, lda | 0.0178 / 0.0177 | 0.0199 / 0.0183 | 0.0209 / 0.0148 |
+
+Overlap (correlation of the clip-to-clip distance matrices between the three networks): reset 0.986-0.987, persist
+0.990-0.991. Both near the ceiling (the shared input dominates), +0.004 < the +0.05 bar; in other words persist keeps
+about 30% less structure of its own per network (1 - r 0.0097 vs 0.0138). Weak.
+
+- **The data reading is not supported** (rule: trio edge grows by >= 0.005 from 150 to 600 on both readers). mlp:
+  -0.004 -> +0.001 -> +0.001 (rises up to 300, then flat at about zero); lda: +0.002 -> +0.002 -> -0.003 (shrinks).
+- The single networks' edge does grow with speakers on the mlp (-0.001 -> +0.002 -> +0.006), but the trio's does not
+  follow: with more speakers, reset gains more from joining its three networks (0.0104 at 600) than persist (0.0054),
+  and the gap between the two grows with data (lda 0.000 -> 0.002 -> 0.006). That is the pattern of the other reading:
+  persist's three networks overlap more, which costs more as the reader gets better. More speakers make persist's
+  singles better and its trio no better.
+- By the rule set before, a full-scale persist run is not supported. User's call.
