@@ -85,6 +85,14 @@ DEFAULTS = dict(
     norm_limit_exc=1.0455, norm_limit_inh=0.4656, norm_dt=100, exc_scale=1.0,
     # lab_06: 1 = every excitatory column is scaled to the cap at each tick (up AND down), 0 = cap only
     norm_fixed=0,
+    # lab_07 STDP-rule ideas (defaults = the rule above, unchanged):
+    #  mu      : weight-dependence exponent: on_post factor (hi - w)^mu, on_pre factor (w - lo)^mu (1 = as before)
+    #  dev     : > 0 = anchor mode (fullwta.py, alpha 1): the fixed part a is the anchor, the plastic w is the deviation,
+    #            bounds -dev*a <= w <= +dev*a (soft, through the multiplicative factors); dev_mean=1: bounds +-dev*mean(a)
+    #            of the hidden neuron instead of each synapse's own a
+    #  norm_fixed 2 = zero-sum: every tick each column's sum(w) is removed in proportion to the anchor (sum stays 0);
+    #             3 = no normalisation at all
+    mu=1.0, dev=0.0, dev_mean=0,
 )
 
 
@@ -208,11 +216,12 @@ def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast,
              dm, da, kc, beta, vth_in, refrac,
              dh_, dvth, vth_rest, vth_jump, dtr, noise_sd,
              dX, dR2, dY, dO2, apre, apost, a3pre, a3post, wmax, wmin,
-             apre_i, apost_i, wimax, cap_e, cap_i, norm_dt, norm_fixed):
+             apre_i, apost_i, wimax, cap_e, cap_i, norm_dt, norm_fixed, wlo, whi, mu):
     """Simulate T steps of input I (N, T); clock = g0 + t. Mutates every state array.
     If rec: per-neuron counts into cin/chid and frame counts into fin/fhid.
     use_rast: input spikes at step t are rast_ids[rast_ptr[t]:rast_ptr[t+1]] (the input LIF
-    layer is skipped). plastic=False: no weight change. rec_rast: hidden spikes -> out_ptr/out_ids.
+    layer is skipped). wlo / whi: per-synapse weight bounds (= wmin / wmax*topo unless anchor mode); mu: exponent of
+    the soft-bound factors. plastic=False: no weight change. rec_rast: hidden spikes -> out_ptr/out_ids.
     delays: tap delays (steps); the input spikes of step t - delays[k] act at step t as the
     virtual pre neurons k * N + i (buf_ids / buf_n: ring buffer of the last len(buf_n) steps)."""
     N = v_in.shape[0]
@@ -226,6 +235,7 @@ def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast,
     spk_v = np.empty(NV, dtype=np.int32)
     spk_h = np.empty(H, dtype=np.int32)
     colsum = np.empty(H)
+    anc = np.empty(H)
     for t in range(T):
         g = g0 + t
         # -- event-driven traces: exact decay to this step --
@@ -282,9 +292,13 @@ def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast,
                 j = syn_post[s]
                 v_h[j] += (w[s] + wf[s]) * (1.0 - tr[j])      # wf: fixed part (0 unless set)
                 if plastic:
-                    nw = w[s] + topo[s] * (apost * Y[j] + a3post * Y[j] * R2[i]) * (w[s] - wmin)
-                    hi = wmax * topo[s]
-                    w[s] = wmin if nw < wmin else (hi if nw > hi else nw)
+                    lo = wlo[s]
+                    fd = w[s] - lo
+                    if mu != 1.0:
+                        fd = fd ** mu
+                    nw = w[s] + topo[s] * (apost * Y[j] + a3post * Y[j] * R2[i]) * fd
+                    hi = whi[s]
+                    w[s] = lo if nw < lo else (hi if nw > hi else nw)
             X[i] += 1.0
             R2[i] += 1.0
         for q in range(nh):
@@ -305,9 +319,13 @@ def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast,
                 for p in range(post_ptr[j], post_ptr[j + 1]):
                     s = post_ids[p]
                     i = syn_pre[s]
-                    hi = wmax * topo[s]
-                    nw = w[s] + topo[s] * (apre * X[i] + a3pre * X[i] * O2[j]) * (hi - w[s])
-                    w[s] = wmin if nw < wmin else (hi if nw > hi else nw)
+                    hi = whi[s]
+                    lo = wlo[s]
+                    fp = hi - w[s]
+                    if mu != 1.0:
+                        fp = fp ** mu
+                    nw = w[s] + topo[s] * (apre * X[i] + a3pre * X[i] * O2[j]) * fp
+                    w[s] = lo if nw < lo else (hi if nw > hi else nw)
             Y[j] += 1.0
             O2[j] += 1.0
             if plastic:
@@ -343,7 +361,19 @@ def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast,
                 chid[spk_h[q]] += 1
                 fhid[spk_h[q], b] += 1
         # -- normalisation (when='end'), then snapshot --
-        if plastic and g % norm_dt == 0:
+        if plastic and g % norm_dt == 0 and norm_fixed == 2:     # zero-sum around the anchor
+            for j in range(H):
+                colsum[j] = 0.0
+                anc[j] = 0.0
+            for s in range(K):
+                colsum[syn_post[s]] += w[s]
+                anc[syn_post[s]] += wf[s]
+            for s in range(K):
+                j = syn_post[s]
+                nw = w[s] - wf[s] * colsum[j] / anc[j]
+                lo, hi = wlo[s], whi[s]
+                w[s] = lo if nw < lo else (hi if nw > hi else nw)
+        elif plastic and g % norm_dt == 0 and norm_fixed != 3:
             for j in range(H):
                 colsum[j] = 0.0
             for s in range(K):
@@ -352,8 +382,8 @@ def _segment(I, T, g0, snap_on, use_rast, rast_ptr, rast_ids, plastic, rec_rast,
                 c = colsum[syn_post[s]]
                 if c > cap_e or (norm_fixed != 0 and c > 0.0):
                     nw = w[s] * cap_e / c
-                    hi = wmax * topo[s]
-                    w[s] = wmin if nw < wmin else (hi if nw > hi else nw)
+                    lo, hi = wlo[s], whi[s]
+                    w[s] = lo if nw < lo else (hi if nw > hi else nw)
             if M > 0:
                 for j in range(H):
                     colsum[j] = 0.0
@@ -439,6 +469,12 @@ class Network:
                   P.apre, P.apost, P.a3pre, P.a3post, P.wmax, P.wmin,
                   P.apre_inh, P.apost_inh, P.w_inh_center, P.cap_exc, P.norm_limit_inh,
                   int(P.norm_dt), int(P.norm_fixed))
+        whi = getattr(g, "w_hi", None)
+        whi = P.wmax * g.topo if whi is None else whi
+        wlo = getattr(g, "w_lo", None)
+        wlo = np.full(len(g.topo), float(P.wmin)) if wlo is None else wlo
+        consts = consts + (np.ascontiguousarray(wlo, np.float64), np.ascontiguousarray(whi, np.float64),
+                           float(P.mu))
         syn = (g.pre_ptr, g.pre_ids, g.post_ptr, g.post_ids, g.pre, g.post, g.topo,
                g.hpre_ptr, g.hpre_ids, g.hpost_ptr, g.hpost_ids, g.hpre, g.hpost, g.jac)
 

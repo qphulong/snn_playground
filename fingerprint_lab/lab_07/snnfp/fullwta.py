@@ -89,6 +89,16 @@ class FullWTANetwork(Network):
             fx = np.asarray(fixed, np.float64)
             colf = np.bincount(g.post, weights=fx, minlength=H)
             g.w_fixed = fx * (alpha * P.cap_exc_total / np.maximum(colf, 1e-300))[g.post]
+        if getattr(P, "dev", 0.0) > 0:
+            # lab_07 idea 1, anchor mode: the fixed part is the anchor a (alpha 1 = the whole budget), the plastic w is the
+            # deviation around it, start 0, bounds +-dev*a (dev_mean=1: +-dev * the hidden neuron's mean anchor)
+            assert fixed is not None and alpha == 1.0, "anchor mode needs the fixed part at alpha 1"
+            a = g.w_fixed
+            if getattr(P, "dev_mean", 0):
+                a = (np.bincount(g.post, weights=a, minlength=H) / N)[g.post]
+            g.w_hi = P.dev * a
+            g.w_lo = -P.dev * a
+            g.w_init = np.zeros(N * H, np.float64)
         self.g = g
 
     def dense(self, w):

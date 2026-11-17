@@ -292,3 +292,29 @@ F_sparse24 bit for bit), screen mu 0 / 0.1 / 0.3 / 0.5 (rescale A- so the balanc
 the screen also tests a different balance), and `wmax` about 0.2-0.3 (no code change) as a side arm.
 Other STDP levers listed the same day: the timing window (taupre / taupost 20 ms, tau_x / tau_y 100 / 125 ms) and the
 depression / potentiation balance (A2- / A2+ = 1.2).
+
+## 2026-11-17 night — the 4 STDP-rule ideas, planned and launched (user: "i agreed with those 4 ... you are allowed to freely explore those 4 ideas, start now")
+
+Architecture frozen (F_sparse24x3); only the excitatory STDP rule changes. 5 s screen, same split / readers as every
+lab_07 screen. Code: `snnfp/network.py` (per-synapse bounds `wlo`/`whi`, exponent `mu`, `norm_fixed` 2 = zero-sum
+around the anchor, 3 = none), `snnfp/fullwta.py` (anchor mode `dev`), `wta_screen.py` (options `dev`, `dev_mean`,
+`mu`, `mu_bal`, `ratio`; extra feature set `rel` = w / a in anchor mode), `run_night.sh` (resumable queue).
+
+**Bit-exactness.** The champion (F_sparse24 settings, 2 training clips, 16 passes) gives identical w, w_last, hidden
+and input counts before and after the kernel change.
+
+**Ideas / arms** (phase 1 = routing seed 0 only, vs b0 single 0.2071 mlp / 0.2631 lda):
+1. Anchor ± deviation: fixed part = the whole budget (alpha 1) = anchor a; plastic w = a·d, start 0,
+   soft bounds ±0.2a via the multiplicative factors (on post: × (0.2a − w); on pre: × (w + 0.2a)); exc_scale
+   recalibrated to 20 Hz. N1a = no budget, N1b = zero-sum budget (each tick, column sum of w removed in
+   proportion to a). 1c (±100%) / 1d (±20% of the neuron's mean anchor) only if both fail.
+   Probe (3 clips, chained passes): N1a d → strong +7%, weak +4% (mean +4.5%, the mean-field estimate was +4.6%);
+   N1b strong +1.7%, weak −3.8%; corr(pass 8, pass 16) 0.97–0.98, pass 12 0.99 → converged enough for snapmean 8–15.
+2. Timing window: taupre = taupost = 5 / 10 / 40 / 80 ms (champion 20), amplitudes unchanged.
+3. Pair-term balance A2−/A2+ = 1.0 / 1.5 (champion 1.2), triplet terms unchanged.
+4. mu = 0 / 0.1 / 0.3 / 0.5, depression amplitudes rescaled by mean(w)/mean(w^mu) over b0's plastic weights
+   (×0.074 / 0.096 / 0.163 / 0.274) so the mean drift balance stays; wmax side arm later if time.
+
+**Reading rule.** Phase 1 is a sieve: an arm goes to a trio (seeds 1, 2 + join) when its single is better than b0
+on at least one reader and not clearly worse (> 0.005) on the other. A trio passes when it beats the base trio
+(0.1988 mlp / 0.2429 lda) by >= 0.01 on BOTH readers. Single-run mlp noise is about ±0.004.

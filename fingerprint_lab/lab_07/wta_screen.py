@@ -32,8 +32,14 @@ lab_06 options:
                    then the snapmean of the hidden->hidden weights is read out as well: feature sets
                    lateral (L) and weights_lateral (W + L), stored as Winh in the npz
       norm_fixed=1 every excitatory column scaled to the cap at each tick (network.py)
-lab_07 option:
+lab_07 options:
       mode=continuous  state (membranes, thresholds, traces, clock) persists across the passes (default reset)
+      dev=<f> [dev_mean=1]  anchor mode (needs alpha=1): fixed part = anchor a, plastic w = deviation in [-f a, +f a]
+                   (dev_mean=1: +-f * the neuron's mean anchor); fingerprint = w; extra feature set rel = w / a
+      norm_fixed=2 zero-sum around the anchor; norm_fixed=3 no normalisation (network.py)
+      mu=<m>       soft-bound exponent; mu_bal=1 rescales the depression amplitudes (apost, a3post) by
+                   mean(w) / mean(w^mu) over the champion's (b0) plastic weights, to keep the drift balance
+      ratio=<r>    pair-term balance: apost = -r * apre (champion 1.2)
 """
 import os
 
@@ -110,7 +116,15 @@ def main():
     from snnfp.network import DEFAULTS
     for k in ("apre", "apost", "a3pre", "a3post"):
         over[k] = DEFAULTS[k] * lr
-    for k in ("n_epochs", "snap_from", "norm_fixed"):
+    if "ratio" in over:
+        over["apost"] = -over.pop("ratio") * over["apre"]
+    if over.pop("mu_bal", 0) and over.get("mu", 1.0) != 1.0:
+        wb = np.load(os.path.join(HERE, "runs", "wta_b0.npz"))["Wraw"].astype(np.float64).mean(0).ravel()
+        fac = wb.mean() / (wb ** over["mu"]).mean()
+        over["apost"] *= fac
+        over["a3post"] *= fac
+        log(f"[{name}] mu {over['mu']}: depression amplitudes x{fac:.4f} (balance kept)")
+    for k in ("n_epochs", "snap_from", "norm_fixed", "dev_mean"):
         if k in over:
             over[k] = int(over[k])
     entries = split()
@@ -169,7 +183,8 @@ def main():
     keep = sorted(res)
     ent = [entries[i] for i in keep]
     net = _W["net"]
-    W0 = net.dense(net.g.w_init)
+    anchor = float(over.get("dev", 0.0)) > 0
+    W0 = net.dense(net.g.w_fixed if anchor else net.g.w_init)    # anchor mode: w starts at 0, match on the anchor
     Wraw = np.stack([net.dense(res[i][0]) for i in keep])               # (n, 80, H)
     perm = np.stack([linear_sum_assignment(-WP.cos_cols(W0, w))[1] for w in Wraw])
     Wm = np.stack([w[:, p] for w, p in zip(Wraw, perm)])
@@ -205,6 +220,15 @@ def main():
              split=np.array([e["split"] for e in ent]).astype(str), aug=np.array([bool(e["aug"]) for e in ent]))
     EV.PCA_DIMS.update(Wraw=200)
     sets = dict(weights=("W",), weights_raw=("Wraw",), input=("IA",), rates=("IA", "HA"), full=("W", "IA", "HA"))
+    if anchor:      # deviation relative to the anchor, d = w / a
+        A = net.dense(net.g.w_fixed)
+        d["rel"] = np.stack([(w / A)[:, p] for w, p in zip(Wraw, perm)]).reshape(len(keep), -1)
+        EV.PCA_DIMS.update(rel=200)
+        sets.update(rel=("rel",))
+        dd = Wraw / A[None]
+        strong = A > A.mean(0, keepdims=True)
+        log(f"[{name}] deviation d = w/a: strong mean {dd[:, strong].mean():+.4f} weak mean {dd[:, ~strong].mean():+.4f} "
+            f"sd {dd.std(axis=(1, 2)).mean():.4f} at bound {(np.abs(dd) > 0.99 * over['dev']).mean():.4f}")
     if lateral:
         d["L"] = Lm[:, offd]
         EV.PCA_DIMS.update(L=200)

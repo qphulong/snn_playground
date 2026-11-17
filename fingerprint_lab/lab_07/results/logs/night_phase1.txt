@@ -1,0 +1,13 @@
+# phase 1: single networks (routing seed 0), compare with b0 0.2071 mlp / 0.2631 lda
+N1a|single|alpha=1 dev=0.2 norm_fixed=3
+N1b|single|alpha=1 dev=0.2 norm_fixed=2
+NT10|single|alpha=0.75 taupre=10 taupost=10
+NT40|single|alpha=0.75 taupre=40 taupost=40
+NR10|single|alpha=0.75 ratio=1.0
+NR15|single|alpha=0.75 ratio=1.5
+NM05|single|alpha=0.75 mu=0.5 mu_bal=1
+NM0|single|alpha=0.75 mu=0 mu_bal=1
+NT5|single|alpha=0.75 taupre=5 taupost=5
+NT80|single|alpha=0.75 taupre=80 taupost=80
+NM03|single|alpha=0.75 mu=0.3 mu_bal=1
+NM01|single|alpha=0.75 mu=0.1 mu_bal=1
