@@ -400,3 +400,24 @@ All ties with the champion trio. No pass.
 - Not tried: anchor with the champion's own factor shape (additive potentiation, multiplicative depression) and a
   down-only cap on the deviation budget — the one way left to tell whether the signed deviation or the budget is
   what breaks it.
+
+## 2026-11-18 — anchor with the champion's update shape (user: "run the anchor test with the champion's update shape")
+
+Anchor = the whole budget (alpha 1), deviation w starts at 0, champion shape: potentiation × (wmax − w) with wmax 1
+(about additive), depression × (w + dev·a) = multiplicative on the total weight a + w. Option `ashape=1` (network.py
+`dev_cap`, fullwta.py); champion still bit-exact. Singles, routing seed 0, b0 = 0.2071 / 0.2631.
+
+| arm | deviation | budget | mlp | lda | d strong / weak |
+|---|---|---|---|---|---|
+| N1f | signed, floor −a | down-only cap, 25% of the budget (the champion's) | 0.2115 | 0.2648 | +0.5% / +79% |
+| N1g | signed, floor −a | zero-sum | 0.2620 (raw) | 0.3502 (raw) | −99% / +224% |
+| N1h | ≥ 0 | down-only cap 25% | 0.2077 | 0.2635 | +6% / +67% |
+
+**Plain reading.**
+- N1h ties b0: putting the fixed part at 100% and starting the plastic part at 0 changes nothing. The anchor framing
+  itself is harmless.
+- N1f is close (−0.004 mlp, within noise to slightly worse): letting the deviation go negative costs little.
+- N1g fails hard: the zero-sum budget kills the strong inputs (all at the floor) and piles everything on the weak
+  ones. With N1a (symmetric soft bounds, no budget: fails) this gives the answer: idea 1 failed because of the
+  update shape (steps tied to ±dev·a) AND the budget (zero-sum or none). It works only with the champion's shape and
+  its down-only cap, i.e. when it becomes the champion again. Nothing to promote.

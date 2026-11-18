@@ -93,6 +93,10 @@ DEFAULTS = dict(
     #  norm_fixed 2 = zero-sum: every tick each column's sum(w) is removed in proportion to the anchor (sum stays 0);
     #             3 = no normalisation at all
     mu=1.0, dev=0.0, dev_mean=0,
+    #  ashape=1: anchor mode with the champion's update shape: upper bound wmax (potentiation ~additive), lower bound
+    #            -dev*a (dev 0 = deviation kept >= 0), so depression is multiplicative on the total a + w;
+    #            dev_cap = down-only L1 cap on each column's deviation sum, as a fraction of the total budget
+    ashape=0, dev_cap=0.25,
 )
 
 

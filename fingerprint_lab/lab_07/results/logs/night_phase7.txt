@@ -1,0 +1,5 @@
+# idea 1 follow-up (user 2026-11-18: "run the anchor test with the champion's update shape"): anchor = whole budget, deviation
+# starts at 0, potentiation x(wmax - w), depression x(w + dev a) = multiplicative on the total
+N1f|single|alpha=1 ashape=1 dev=1 dev_cap=0.25
+N1g|single|alpha=1 ashape=1 dev=1 norm_fixed=2
+N1h|single|alpha=1 ashape=1 dev=0 dev_cap=0.25

@@ -87,3 +87,11 @@
 2026-11-18 05:30:45 END NTxh_s2 exit 0 | weights lda 0.2662 (±0.0047) mlp 0.2090 ± 0.0042;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0275 (B_hz20_in20: +0.0023; yardstick >= +0.01);
 2026-11-18 05:32:23 JOIN NTxh: joinNTxh       dims 5760 lda 0.2438 mlp 0.2003 ± 0.0031 [0.2035, 0.1973, 0.2002] sess/spk 0.644 0.877 | NTxh_s0+NTxh_s1
 2026-11-18 05:32:23 === batch results/logs/night_phase6.txt done
+2026-11-18 08:11:24 === batch results/logs/night_phase7.txt start
+2026-11-18 08:11:24 START N1f | alpha=1 ashape=1 dev=1 dev_cap=0.25 init=sparse
+2026-11-18 08:23:36 END N1f exit 0 | weights lda 0.2648 (±0.0046) mlp 0.2115 ± 0.0012;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;rel lda 0.2648 (±0.0046) mlp 0.2085 ± 0.0015;weights vs input (mlp): +0.0249 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 08:23:36 START N1g | alpha=1 ashape=1 dev=1 norm_fixed=2 init=sparse
+2026-11-18 08:35:14 END N1g exit 0 | weights lda 0.4067 (±0.0035) mlp 0.3175 ± 0.0038;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;rel lda 0.3479 (±0.0043) mlp 0.2699 ± 0.0030;weights vs input (mlp): -0.0811 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 08:35:14 START N1h | alpha=1 ashape=1 dev=0 dev_cap=0.25 init=sparse
+2026-11-18 08:47:23 END N1h exit 0 | weights lda 0.2635 (±0.0047) mlp 0.2077 ± 0.0013;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;rel lda 0.2636 (±0.0047) mlp 0.2100 ± 0.0026;weights vs input (mlp): +0.0288 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-18 08:47:23 === batch results/logs/night_phase7.txt done

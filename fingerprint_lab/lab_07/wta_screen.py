@@ -39,6 +39,8 @@ lab_07 options:
       norm_fixed=2 zero-sum around the anchor; norm_fixed=3 no normalisation (network.py)
       mu=<m>       soft-bound exponent; mu_bal=1 rescales the depression amplitudes (apost, a3post) by
                    mean(w) / mean(w^mu) over the champion's (b0) plastic weights, to keep the drift balance
+      ashape=1 [dev=<f>] [dev_cap=<c>]  anchor with the champion's update shape: bounds [-f a, wmax], down-only cap c * total
+                   budget on each column's deviation sum (norm_fixed=2: zero-sum instead)
       ratio=<r>    pair-term balance: apost = -r * apre (champion 1.2)
 """
 import os
@@ -124,7 +126,7 @@ def main():
         over["apost"] *= fac
         over["a3post"] *= fac
         log(f"[{name}] mu {over['mu']}: depression amplitudes x{fac:.4f} (balance kept)")
-    for k in ("n_epochs", "snap_from", "norm_fixed", "dev_mean"):
+    for k in ("n_epochs", "snap_from", "norm_fixed", "dev_mean", "ashape"):
         if k in over:
             over[k] = int(over[k])
     entries = split()
@@ -183,7 +185,7 @@ def main():
     keep = sorted(res)
     ent = [entries[i] for i in keep]
     net = _W["net"]
-    anchor = float(over.get("dev", 0.0)) > 0
+    anchor = float(over.get("dev", 0.0)) > 0 or bool(over.get("ashape", 0))
     W0 = net.dense(net.g.w_fixed if anchor else net.g.w_init)    # anchor mode: w starts at 0, match on the anchor
     Wraw = np.stack([net.dense(res[i][0]) for i in keep])               # (n, 80, H)
     # anchor mode: match the totals a + w on the anchor (the deviation alone can be negative and does not look like it)
@@ -229,7 +231,7 @@ def main():
         dd = Wraw / A[None]
         strong = A > A.mean(0, keepdims=True)
         log(f"[{name}] deviation d = w/a: strong mean {dd[:, strong].mean():+.4f} weak mean {dd[:, ~strong].mean():+.4f} "
-            f"sd {dd.std(axis=(1, 2)).mean():.4f} at bound {(np.abs(dd) > 0.99 * over['dev']).mean():.4f}")
+            f"sd {dd.std(axis=(1, 2)).mean():.4f} min {dd.min():+.3f} max {dd.max():+.3f}")
     if lateral:
         d["L"] = Lm[:, offd]
         EV.PCA_DIMS.update(L=200)
