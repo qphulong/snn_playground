@@ -30,4 +30,7 @@ zero-lag co-activation, C0) — the control a reviewer will ask for — before a
 Open. Experiment 1 (C0 control) stopped after the 5 s part: outside the paper's claim. Experiments B (random per-neuron
 tau_h) and C (recurrent E/I network) screened overnight 2026-11-16/17: both fail (B_tau trio 0.1990 / 0.2492 = base; C_s0 0.2390 / 0.2969, worse than the input rates). Night 2026-11-17/18: the 4 agreed STDP-rule ideas
 (anchor ± deviation, timing window, P/D balance, mu), 21 singles + 4 trios: no pass; best trio NR10 (A2−/A2+ 1.0) 0.1979 /
-0.2429 = a tie with the champion; every anchor arm is worse than the input rates. Next: the user's call.
+0.2429 = a tie with the champion; every anchor arm is worse than the input rates. 2026-11-19 data side + designed routing
+(`design_routes.py`, pass_order perm3/rot/crop, cache_j6x8000 = 30 s sessions): reordering = no change, crop 60% worse,
+designed routing ties random (x3/x5/x8 on 5 s; trio on 30 s); 30 s sessions win: single 0.1422 / 0.1539 vs 15 s 0.1560 /
+0.1762, trio joinL30 0.1385 / 0.1367 vs J15 trio 0.1481 / 0.1529 (lda passes, mlp −0.0096). Next: the user's call.

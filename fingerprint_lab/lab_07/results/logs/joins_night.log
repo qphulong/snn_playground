@@ -2,3 +2,5 @@ joinNR10       dims 5760 lda 0.2429 mlp 0.1979 ± 0.0012 [0.1984, 0.1965, 0.1987
 joinNM0        dims 5760 lda 0.2462 mlp 0.2009 ± 0.0035 [0.1977, 0.2046, 0.2002] sess/spk 0.641 0.879 | NM0_s0+NM0_s1+NM0_s2
 joinNT40       dims 5760 lda 0.2483 mlp 0.1992 ± 0.0021 [0.1971, 0.2012, 0.1993] sess/spk 0.612 0.871 | NT40_s0+NT40_s1+NT40_s2
 joinNTxh       dims 5760 lda 0.2438 mlp 0.2003 ± 0.0031 [0.2035, 0.1973, 0.2002] sess/spk 0.644 0.877 | NTxh_s0+NTxh_s1+NTxh_s2
+joinL30        dims 5760 lda 0.1367 mlp 0.1385 ± 0.0033 [0.1352, 0.1385, 0.1417] sess/spk 0.189 0.810 | L30_s0+L30_s1+L30_s2
+jLD3           dims 5760 lda 0.1321 mlp 0.1412 ± 0.0119 [0.1346, 0.1341, 0.155] sess/spk 0.189 0.811 | LD0+LD1+LD2

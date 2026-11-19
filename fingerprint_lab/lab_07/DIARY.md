@@ -497,3 +497,19 @@ pairs are never scored; different sessions share no audio. Distances: same sessi
 not scored), speaker 0.810.
 
 Running: L30 trio (routing 1, 2) vs J15 trio 0.1481 / 0.1529; then designed D0-2 on 30 s (idea 3) and its join.
+
+**30 s trios (data_phase3):**
+
+| | mlp | lda |
+|---|---|---|
+| 15 s trio J15 (random 0/1/2) | 0.1481 | 0.1529 |
+| 30 s trio joinL30 (random 0/1/2) | 0.1385 ± 0.0033 | 0.1367 |
+| 30 s trio jLD3 (designed D0/D1/D2) | 0.1412 ± 0.0119 [0.1346, 0.1341, 0.1550] | 0.1321 |
+
+Singles at 30 s: random s0/s1/s2 mlp 0.1422 / 0.1502 / 0.1398, lda 0.1539 / 0.1471 / 0.1539; designed D0/D1/D2 mlp
+0.1433 / 0.1458 / 0.1433, lda 0.1448 / 0.1523 / 0.1450.
+
+Plain: the 30 s trio beats the 15 s trio by −0.0096 mlp / −0.0162 lda: lda passes, mlp misses 0.01 by 0.0004 (inside seed
+spread) -> formally no pass, but consistent with the single-vs-single win. Designed routing at 30 s (idea 3) ties random:
+lda −0.0046, mlp +0.0027 with one unstable mlp seed (0.155; other two 0.134). Best lab_07 numbers: joinL30 (mlp) / jLD3 (lda).
+Nothing queued after this.

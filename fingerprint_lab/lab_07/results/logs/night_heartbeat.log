@@ -137,3 +137,15 @@
 2026-11-19 18:14:25 === batch results/logs/data_phase3.txt start
 2026-11-19 18:14:25 SKIP L30_s0 (done)
 2026-11-19 18:14:25 START L30_s1 | alpha=0.75 cache=cache_j6x8000/zca20
+2026-11-19 18:52:08 END L30_s1 exit 0 | weights lda 0.1471 (±0.0045) mlp 0.1502 ± 0.0022;input lda 0.2258 (±0.0052) mlp 0.1933 ± 0.0025;weights vs input (mlp): +0.0431 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 18:52:08 START L30_s2 | alpha=0.75 cache=cache_j6x8000/zca20
+2026-11-19 19:31:07 END L30_s2 exit 0 | weights lda 0.1539 (±0.0050) mlp 0.1398 ± 0.0036;input lda 0.2258 (±0.0052) mlp 0.1933 ± 0.0025;weights vs input (mlp): +0.0535 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 19:33:15 JOIN L30: joinL30        dims 5760 lda 0.1367 mlp 0.1385 ± 0.0033 [0.1352, 0.1385, 0.1417] sess/spk 0.189 0.810 | L30_s0+L30_s1+L
+2026-11-19 19:33:15 START LD0 | alpha=0.75 cache=cache_j6x8000/zca20 init=routesD0
+2026-11-19 20:13:46 END LD0 exit 0 | weights lda 0.1448 (±0.0050) mlp 0.1433 ± 0.0031;input lda 0.2258 (±0.0052) mlp 0.1933 ± 0.0025;weights vs input (mlp): +0.0500 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 20:13:46 START LD1 | alpha=0.75 cache=cache_j6x8000/zca20 init=routesD1
+2026-11-19 20:53:55 END LD1 exit 0 | weights lda 0.1523 (±0.0051) mlp 0.1458 ± 0.0042;input lda 0.2258 (±0.0052) mlp 0.1933 ± 0.0025;weights vs input (mlp): +0.0476 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 20:53:55 START LD2 | alpha=0.75 cache=cache_j6x8000/zca20 init=routesD2
+2026-11-19 21:38:20 END LD2 exit 0 | weights lda 0.1450 (±0.0047) mlp 0.1433 ± 0.0049;input lda 0.2258 (±0.0052) mlp 0.1933 ± 0.0025;weights vs input (mlp): +0.0501 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 21:38:20 === batch results/logs/data_phase3.txt done
+2026-11-19 21:40:51 JOIN jLD3: jLD3           dims 5760 lda 0.1321 mlp 0.1412 ± 0.0119 [0.1346, 0.1341, 0.155] sess/spk 0.189 0.811 | LD0+LD
