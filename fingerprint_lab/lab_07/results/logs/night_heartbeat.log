@@ -95,3 +95,36 @@
 2026-11-18 08:35:14 START N1h | alpha=1 ashape=1 dev=0 dev_cap=0.25 init=sparse
 2026-11-18 08:47:23 END N1h exit 0 | weights lda 0.2635 (±0.0047) mlp 0.2077 ± 0.0013;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;rel lda 0.2636 (±0.0047) mlp 0.2100 ± 0.0026;weights vs input (mlp): +0.0288 (B_hz20_in20: +0.0023; yardstick >= +0.01);
 2026-11-18 08:47:23 === batch results/logs/night_phase7.txt done
+2026-11-19 09:02:12 === batch results/logs/route_phase1.txt start
+2026-11-19 09:02:12 START RD0 | alpha=0.75 init=routesD0
+2026-11-19 09:59:50 cache_j3x8000 done: 09:59:30 cache_j3x8000: 6000 clips, length median 14976 mean 13092 frames, 0.779 of clips have all 3 pieces
+2026-11-19 11:30:37 END RD0 exit 0 | weights lda 0.2579 (±0.0042) mlp 0.2053 ± 0.0050;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0312 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 11:30:37 START RD1 | alpha=0.75 init=routesD1
+2026-11-19 11:42:36 END RD1 exit 0 | weights lda 0.2653 (±0.0041) mlp 0.2092 ± 0.0009;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0273 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 11:42:36 START RD2 | alpha=0.75 init=routesD2
+2026-11-19 11:53:58 END RD2 exit 0 | weights lda 0.2606 (±0.0048) mlp 0.2089 ± 0.0005;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0276 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 11:53:58 START RD3 | alpha=0.75 init=routesD3
+2026-11-19 12:05:12 END RD3 exit 0 | weights lda 0.2575 (±0.0044) mlp 0.2057 ± 0.0028;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0308 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 12:05:12 START RD4 | alpha=0.75 init=routesD4
+2026-11-19 12:16:28 END RD4 exit 0 | weights lda 0.2589 (±0.0042) mlp 0.2107 ± 0.0042;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0258 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 12:16:28 START RD5 | alpha=0.75 init=routesD5
+2026-11-19 12:27:46 END RD5 exit 0 | weights lda 0.2631 (±0.0043) mlp 0.2084 ± 0.0022;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0281 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 12:27:46 START RD6 | alpha=0.75 init=routesD6
+2026-11-19 12:38:58 END RD6 exit 0 | weights lda 0.2629 (±0.0047) mlp 0.2077 ± 0.0036;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0287 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 12:38:58 START RD7 | alpha=0.75 init=routesD7
+2026-11-19 12:50:13 END RD7 exit 0 | weights lda 0.2611 (±0.0040) mlp 0.2095 ± 0.0020;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0270 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 12:50:13 START RS3 | alpha=0.75 init=sparse3
+2026-11-19 13:01:32 END RS3 exit 0 | weights lda 0.2652 (±0.0045) mlp 0.2093 ± 0.0028;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0271 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 13:01:32 START RS4 | alpha=0.75 init=sparse4
+2026-11-19 13:12:45 END RS4 exit 0 | weights lda 0.2600 (±0.0048) mlp 0.2062 ± 0.0049;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0302 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 13:12:45 START RS5 | alpha=0.75 init=sparse5
+2026-11-19 13:23:49 END RS5 exit 0 | weights lda 0.2665 (±0.0044) mlp 0.2092 ± 0.0011;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0272 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 13:23:49 START RS6 | alpha=0.75 init=sparse6
+2026-11-19 13:35:09 END RS6 exit 0 | weights lda 0.2581 (±0.0047) mlp 0.2075 ± 0.0046;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0289 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 13:35:09 START RS7 | alpha=0.75 init=sparse7
+2026-11-19 13:46:18 END RS7 exit 0 | weights lda 0.2644 (±0.0044) mlp 0.2094 ± 0.0039;input lda 0.2952 (±0.0043) mlp 0.2364 ± 0.0007;weights vs input (mlp): +0.0270 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 13:46:18 === batch results/logs/route_phase1.txt done
+2026-11-19 13:46:29 === batch results/logs/data_phase1.txt start
+2026-11-19 13:46:29 START DC60 | alpha=0.75 cache=cache_j3x8000/zca20 pass_order=crop crop_frac=0.6
+2026-11-19 16:30:12 PAUSE (user closes the laptop at 17:00): queue stopped; DC60 left to finish; joins jRD3/5/8 to rerun
+2026-11-19 16:53:29 PAUSED: DC60 stopped after its weights score (0.1621 / 0.1929), jRD5 join stopped

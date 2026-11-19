@@ -1,0 +1,39 @@
+{
+ "noise_seed": {
+  "corr_mean": 0.9992046745384116,
+  "dist_mean": 0.0007953254615885169,
+  "dist_vs_noise": 1.0
+ },
+ "perm3": {
+  "corr_mean": 0.9974040214529802,
+  "dist_mean": 0.0025959785470197616,
+  "dist_vs_noise": 3.264045566747945
+ },
+ "rot": {
+  "corr_mean": 0.9968568681324257,
+  "dist_mean": 0.003143131867574242,
+  "dist_vs_noise": 3.9520070956818256
+ },
+ "crop60": {
+  "corr_mean": 0.9763576894262378,
+  "dist_mean": 0.023642310573762162,
+  "dist_vs_noise": 29.726585801164944
+ },
+ "crop33": {
+  "corr_mean": 0.9689807944427258,
+  "dist_mean": 0.03101920555727418,
+  "dist_vs_noise": 39.00190180673834
+ },
+ "same_session_clip": {
+  "corr_mean": 0.917496259076594,
+  "dist_mean": 0.08250374092340591,
+  "dist_vs_noise": 103.73582251298708
+ },
+ "other_speaker": {
+  "corr_mean": 0.5325912884171774,
+  "dist_mean": 0.4674087115828226,
+  "dist_vs_noise": 587.6948924145586
+ },
+ "n_clips": 16,
+ "cache": "cache_j3x8000/zca20"
+}

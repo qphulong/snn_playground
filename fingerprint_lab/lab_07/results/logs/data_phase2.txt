@@ -1,0 +1,2 @@
+# lab_07 data side: longer sessions, up to 6 utterances of the session joined (~30 s), champion unchanged
+L30|single|alpha=0.75 cache=cache_j6x8000/zca20

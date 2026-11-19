@@ -1,0 +1,19 @@
+13:46:57 [DC60] exc_scale 22.915 -> hidden 19.92 Hz (target 20.0)
+13:46:57 [DC60] cache cache_j3x8000/zca20 ms whole clip lateral False norm_fixed 0 passes 16
+13:48:48 [DC60] 500/6000 clips 110s
+13:50:34 [DC60] 1000/6000 clips 217s
+13:52:24 [DC60] 1500/6000 clips 327s
+13:54:16 [DC60] 2000/6000 clips 438s
+13:56:03 [DC60] 2500/6000 clips 545s
+13:57:37 [DC60] 3000/6000 clips 639s
+13:59:13 [DC60] 3500/6000 clips 736s
+14:00:49 [DC60] 4000/6000 clips 831s
+14:02:31 [DC60] 4500/6000 clips 933s
+14:04:08 [DC60] 5000/6000 clips 1031s
+14:05:48 [DC60] 5500/6000 clips 1130s
+14:07:23 [DC60] 6000/6000 clips 1226s
+14:07:24 [DC60] health hz_mean 20.069 hz_min 12.019 hz_max 28.610 silent 0.000
+14:43:27 [DC60] weights     lda 0.1929 (±0.0051)  mlp 0.1621 ± 0.0040
+15:21:50 [DC60] weights_raw lda 0.1929 (±0.0051)  mlp 0.1621 ± 0.0040
+15:52:35 [DC60] input       lda 0.2652 (±0.0058)  mlp 0.2131 ± 0.0043
+16:30:38 [DC60] rates       lda 0.2546 (±0.0053)  mlp 0.2134 ± 0.0025

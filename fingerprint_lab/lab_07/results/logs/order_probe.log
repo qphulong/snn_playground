@@ -1,0 +1,23 @@
+0 14976 {'noise_seed': 0.9993, 'perm3': 0.9976, 'rot': 0.9967, 'crop60': 0.9804, 'crop33': 0.9751, 'same_session_clip': 0.8537}
+3 14912 {'noise_seed': 0.9988, 'perm3': 0.997, 'rot': 0.9965, 'crop60': 0.9787, 'crop33': 0.9681, 'same_session_clip': 0.9203}
+6 14976 {'noise_seed': 0.9992, 'perm3': 0.996, 'rot': 0.9977, 'crop60': 0.9863, 'crop33': 0.9862, 'same_session_clip': 0.7608}
+9 15040 {'noise_seed': 0.9993, 'perm3': 0.9983, 'rot': 0.9975, 'crop60': 0.9771, 'crop33': 0.9715, 'same_session_clip': 0.8985}
+12 15040 {'noise_seed': 0.999, 'perm3': 0.9982, 'rot': 0.9968, 'crop60': 0.9724, 'crop33': 0.9581, 'same_session_clip': 0.9619}
+15 15040 {'noise_seed': 0.9992, 'perm3': 0.9973, 'rot': 0.996, 'crop60': 0.9628, 'crop33': 0.9611, 'same_session_clip': 0.9566}
+18 15040 {'noise_seed': 0.9991, 'perm3': 0.9963, 'rot': 0.997, 'crop60': 0.9797, 'crop33': 0.9798, 'same_session_clip': 0.8781}
+21 10048 {'noise_seed': 0.999, 'perm3': 0.9962, 'rot': 0.9946, 'crop60': 0.9651, 'crop33': 0.9619, 'same_session_clip': 0.9793}
+24 15040 {'noise_seed': 0.9994, 'perm3': 0.9982, 'rot': 0.9979, 'crop60': 0.9828, 'crop33': 0.9797, 'same_session_clip': 0.967}
+27 15040 {'noise_seed': 0.9991, 'perm3': 0.996, 'rot': 0.9939, 'crop60': 0.9603, 'crop33': 0.9552, 'same_session_clip': 0.8947}
+30 14976 {'noise_seed': 0.9994, 'perm3': 0.9971, 'rot': 0.9968, 'crop60': 0.9797, 'crop33': 0.9581, 'same_session_clip': 0.8975}
+33 13824 {'noise_seed': 0.9992, 'perm3': 0.9972, 'rot': 0.997, 'crop60': 0.9732, 'crop33': 0.957, 'same_session_clip': 0.9452}
+36 14976 {'noise_seed': 0.9993, 'perm3': 0.9984, 'rot': 0.9978, 'crop60': 0.9876, 'crop33': 0.9843, 'same_session_clip': 0.8967}
+39 15040 {'noise_seed': 0.9992, 'perm3': 0.9977, 'rot': 0.9969, 'crop60': 0.9682, 'crop33': 0.9459, 'same_session_clip': 0.9862}
+42 14976 {'noise_seed': 0.9994, 'perm3': 0.998, 'rot': 0.9986, 'crop60': 0.9863, 'crop33': 0.9855, 'same_session_clip': 0.889}
+45 15040 {'noise_seed': 0.9995, 'perm3': 0.9991, 'rot': 0.9981, 'crop60': 0.9812, 'crop33': 0.9761, 'same_session_clip': 0.9943}
+noise_seed         corr 0.9992  1-corr 0.00080  x noise 1.00
+perm3              corr 0.9974  1-corr 0.00260  x noise 3.26
+rot                corr 0.9969  1-corr 0.00314  x noise 3.95
+crop60             corr 0.9764  1-corr 0.02364  x noise 29.73
+crop33             corr 0.9690  1-corr 0.03102  x noise 39.00
+same_session_clip  corr 0.9175  1-corr 0.08250  x noise 103.74
+other_speaker      corr 0.5326  1-corr 0.46741  x noise 587.69

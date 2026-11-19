@@ -421,3 +421,58 @@ Anchor = the whole budget (alpha 1), deviation w starts at 0, champion shape: po
   ones. With N1a (symmetric soft bounds, no budget: fails) this gives the answer: idea 1 failed because of the
   update shape (steps tied to ±dev·a) AND the budget (zero-sum or none). It works only with the champion's shape and
   its down-only cap, i.e. when it becomes the champion again. Nothing to promote.
+
+## 2026-11-19 — data side + designed routing (user: "try 3 more things ... you are allowed to freely explore, do this in lab7")
+
+User's three ideas: (1) data side: longer sessions, augmentation, random cut / reorder between passes (15 s clip = ABC,
+pass 1 ABC, pass 2 BAC ...); (2) more random kernels with designed strong routing, as different as possible between
+all kernels; (3) both together.
+
+**Code.** `design_routes.py` (balanced coverage + low overlap over all neurons of all networks; `results/routes_D0..7.npy`),
+`snnfp/network.py` `pass_order` = same / perm3 / rot / crop (`crop_frac`), seeded by the clip seed and the pass,
+pass 0 always the whole clip; `order_probe.py`; `check_cache15.py`; `test_rule_exact.py` (champion bit-exact vs a23ff70:
+True, also after pass_order). Caches rebuilt: `cache_j3x8000` (15 s, = lab_06's J15 input: input spike counts identical on
+4 clips, weights equal up to float16) and `cache_j6x8000` (up to 6 utterances: median 28.5 s, mean 22.2 s, 55% full).
+
+**Designed routing** (8 networks x 24 neurons x 8 strong inputs): mean pairwise overlap 0.76 shared inputs (the minimum
+that balanced coverage allows; random seeds 0.80), max 4 (random 5); every input strong 19-20 times over the 8 networks
+(random 11-30), 2-3 times per network.
+
+**Order probe** (16 clips of 15 s, champion, 1 − corr of the weights, relative to rerunning with another noise seed):
+
+| what each pass plays | x noise seed | share of the same-session distance |
+|---|---|---|
+| perm3 (ABC, BAC, CAB, ...) | 3.3 | 3% |
+| rot (random cut, swap) | 3.9 | 4% |
+| crop 60% | 30 | 29% |
+| crop 33% | 39 | 38% |
+| another clip of the same session | 104 | 100% |
+| another speaker | 588 | |
+
+Plain: reordering the pieces leaves the weights practically unchanged (STDP's memory is ~0.1 s, the order of 5 s pieces
+does not matter) -> not screened. Random crops change the weights -> screened at 15 s.
+
+**Singles** (5 s screen, weights, mlp / lda): designed RD0-7 mean 0.2082 / 0.2609; random (b0-b2, RS3-7) mean
+0.2081 / 0.2632. Tie on mlp, designed −0.002 on lda.
+
+| join | mlp | lda |
+|---|---|---|
+| random x3 (base trio) | 0.1988 | 0.2429 |
+| random x5 | 0.2003 | 0.2394 |
+| random x8 | 0.2013 | 0.2356 |
+| designed x3 | 0.2012 | 0.2425 |
+| designed x5 / x8 | (pending) | |
+
+Plain: more networks help the lda reader a little (−0.007 at x8) and the mlp reader not at all. Designed x3 ties
+the random trio.
+
+**Crop 60% at 15 s (DC60, single, routing 0):** weights 0.1621 mlp / 0.1929 lda vs J15_s0 0.1560 / 0.1762 (input rates
+0.2131 / 0.2652). Worse on both readers (+0.006 / +0.017): playing a random 60% per pass loses more than it gains.
+Numbers read from results/logs/DC60.log (the run was stopped at the pause before its json was written; the remaining
+feature sets were not scored). DC33 not run (crop 60% already hurts; 33% shows more change in the probe).
+
+**PAUSED 16:30-17:00** (user closes the laptop). To resume:
+1. `../../venv/bin/python join_heads.py jRD5 RD0,RD1,RD2,RD3,RD4 jRD8 RD0,RD1,RD2,RD3,RD4,RD5,RD6,RD7`
+   (skip any already in results/join_jRD*.json)
+2. `./run_night.sh results/logs/data_phase2.txt` (L30, 30 s clips). Joins and screens should not run at the same time
+   (they share the 4 cores: this afternoon both ran ~3x slower).

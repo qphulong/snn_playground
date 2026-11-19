@@ -1,0 +1,3 @@
+# lab_07 data side (15 s clips, cache_j3x8000 = lab_06 J15 input, reproduced): random crop per pass; base = J15_s0 0.1560 / 0.1762
+DC60|single|alpha=0.75 cache=cache_j3x8000/zca20 pass_order=crop crop_frac=0.6
+DC33|single|alpha=0.75 cache=cache_j3x8000/zca20 pass_order=crop crop_frac=0.333
