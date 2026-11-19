@@ -41,6 +41,7 @@ lab_07 options:
                    mean(w) / mean(w^mu) over the champion's (b0) plastic weights, to keep the drift balance
       ashape=1 [dev=<f>] [dev_cap=<c>]  anchor with the champion's update shape: bounds [-f a, wmax], down-only cap c * total
                    budget on each column's deviation sum (norm_fixed=2: zero-sum instead)
+      pass_order=perm3|rot|crop [crop_frac=f]  what each pass after the first plays (network.py)
       ratio=<r>    pair-term balance: apost = -r * apre (champion 1.2)
 """
 import os
@@ -106,7 +107,7 @@ def main():
     from screen import split, zca_cal
     from scipy.optimize import linear_sum_assignment
     name, H, inh, target = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
-    over = {k: (v if k in ("init", "cache", "mode") else float(v)) for k, v in (a.split("=") for a in sys.argv[5:])}
+    over = {k: (v if k in ("init", "cache", "mode", "pass_order") else float(v)) for k, v in (a.split("=") for a in sys.argv[5:])}
     init = over.pop("init", "rand")
     cache = os.path.join(HERE, over.pop("cache")) if "cache" in over else CACHE
     ms = int(over.pop("ms", 0))

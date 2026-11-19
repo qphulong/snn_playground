@@ -1,0 +1,14 @@
+# lab_07 routing: designed (balanced coverage, low overlap, design_routes.py D 8) vs more random seeds
+RD0|single|alpha=0.75 init=routesD0
+RD1|single|alpha=0.75 init=routesD1
+RD2|single|alpha=0.75 init=routesD2
+RD3|single|alpha=0.75 init=routesD3
+RD4|single|alpha=0.75 init=routesD4
+RD5|single|alpha=0.75 init=routesD5
+RD6|single|alpha=0.75 init=routesD6
+RD7|single|alpha=0.75 init=routesD7
+RS3|single|alpha=0.75 init=sparse3
+RS4|single|alpha=0.75 init=sparse4
+RS5|single|alpha=0.75 init=sparse5
+RS6|single|alpha=0.75 init=sparse6
+RS7|single|alpha=0.75 init=sparse7

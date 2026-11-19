@@ -93,7 +93,7 @@ def pretrained_start(H, inh, exc, cur, over):
 def calibrate(H, inh, cur, target, lo=0.05, hi=64.0, iters=9, **over):
     def rate(k):
         net = net_for(H, inh, k, **over)
-        return float(np.mean([net.run(I, s)["hid_counts"].mean() * 1000.0 / I.shape[1] for I, s in cur]))
+        return float(np.mean([(lambda r: r["hid_counts"].mean() * 1000.0 / r["T"])(net.run(I, s)) for I, s in cur]))
     r_lo, r_hi = rate(lo), rate(hi)
     if not r_lo < target < r_hi:
         k = lo if target <= r_lo else hi

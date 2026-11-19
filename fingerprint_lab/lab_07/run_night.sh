@@ -15,8 +15,9 @@ while IFS='|' read -r name kind extra; do
     n=$name; init=sparse; [ $s -gt 0 ] && { n=${name}_s$s; init=sparse$s; }
     [ $s -eq 0 ] && [ "$kind" = "trio" ] && n=${name}_s0
     if [ -f results/wta_screen_$n.json ]; then hb "SKIP $n (done)"; continue; fi
-    hb "START $n | $extra init=$init"
-    $PY wta_screen.py $n 24 1.0 20 $BASE $extra init=$init > results/logs/$n.log 2>&1
+    hb "START $n | $extra"
+    [[ "$extra" == *init=* ]] && iarg="" || iarg="init=$init"     # an explicit init= in the arm wins
+    $PY wta_screen.py $n 24 1.0 20 $BASE $extra $iarg > results/logs/$n.log 2>&1
     hb "END $n exit $? | $(grep -E '\] (weights|input|rel) ' results/logs/$n.log | sed 's/.*\] //' | tr -s ' ' | tr '\n' ';')"
   done
   if [ "$kind" = "trio" ]; then

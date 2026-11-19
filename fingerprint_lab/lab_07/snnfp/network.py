@@ -97,6 +97,11 @@ DEFAULTS = dict(
     #            -dev*a (dev 0 = deviation kept >= 0), so depression is multiplicative on the total a + w;
     #            dev_cap = down-only L1 cap on each column's deviation sum, as a fraction of the total budget
     ashape=0, dev_cap=0.25,
+    # lab_07 data side: what each pass plays (pass 0 always plays the clip as it is):
+    #  "same" = the clip every pass (as before); "perm3" = the clip's three equal thirds in a random order;
+    #  "rot" = cut at a random point and swap the two parts; "crop" = a random contiguous window of crop_frac of the clip.
+    #  The random draws are seeded by the clip's seed and the pass index (a function of the clip).
+    pass_order="same", crop_frac=0.6,
 )
 
 
@@ -482,6 +487,22 @@ class Network:
         syn = (g.pre_ptr, g.pre_ids, g.post_ptr, g.post_ids, g.pre, g.post, g.topo,
                g.hpre_ptr, g.hpre_ids, g.hpost_ptr, g.hpost_ids, g.hpre, g.hpost, g.jac)
 
+        def play(e):
+            if P.pass_order == "same" or e == 0 or raster is not None:
+                return I, T
+            rng = np.random.default_rng([int(seed) & 0x7FFFFFFF, e, 7])
+            if P.pass_order == "perm3":
+                cut = [0, T // 3, 2 * T // 3, T]
+                return np.ascontiguousarray(np.concatenate([I[:, cut[k]:cut[k + 1]] for k in rng.permutation(3)], 1)), T
+            if P.pass_order == "rot":
+                c = int(rng.integers(1, T))
+                return np.ascontiguousarray(np.concatenate([I[:, c:], I[:, :c]], 1)), T
+            if P.pass_order == "crop":
+                L = max(1, int(round(P.crop_frac * T)))
+                s0 = int(rng.integers(0, T - L + 1))
+                return np.ascontiguousarray(I[:, s0:s0 + L]), L
+            raise ValueError(P.pass_order)
+
         state = fresh()
         for e in range(n_epochs):
             if P.mode == "reset" and e > 0:
@@ -489,7 +510,10 @@ class Network:
             g0 = 0 if P.mode == "reset" else e * T
             last = e == n_epochs - 1
             snap_on = plastic and P.readout == "snapmean" and e >= P.snap_from
-            _segment(I, T, g0, snap_on, raster is not None, rp, ri, plastic, record and last, op, oi,
+            I_e, T_e = play(e)
+            if P.mode != "reset":
+                assert T_e == T, "crop needs reset mode"
+            _segment(I_e, T_e, g0, snap_on, raster is not None, rp, ri, plastic, record and last, op, oi,
                      delays, *state, w, w_inh, wf, *syn,
                      cin, chid, fin, fhid, frame_ms, last, snap_sum, snap_n, snap_sq, snap_isum, *consts)
 
@@ -501,7 +525,7 @@ class Network:
         # lab_06: hidden->hidden weights averaged over the same snapshots (= w_inh when not snapmean)
         w_inh_mean = snap_isum / snap_n[0] if (P.readout == "snapmean" and snap_n[0] > 0) else w_inh
         out = dict(w=w_out, w_last=w, w_std=w_std, w_inh=w_inh, w_inh_mean=w_inh_mean, in_counts=cin, hid_counts=chid,
-                   in_frames=fin, hid_frames=fhid, T=T)
+                   in_frames=fin, hid_frames=fhid, T=T_e)      # T_e: length of the last pass (= T unless crop)
         if record:
             out["raster"] = (op, oi[:op[-1]].copy(), T)
         return out
