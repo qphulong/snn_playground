@@ -461,7 +461,8 @@ does not matter) -> not screened. Random crops change the weights -> screened at
 | random x5 | 0.2003 | 0.2394 |
 | random x8 | 0.2013 | 0.2356 |
 | designed x3 | 0.2012 | 0.2425 |
-| designed x5 / x8 | (pending) | |
+| designed x5 | 0.1999 | 0.2346 |
+| designed x8 | 0.1983 | 0.2294 |
 
 Plain: more networks help the lda reader a little (−0.007 at x8) and the mlp reader not at all. Designed x3 ties
 the random trio.
@@ -476,3 +477,23 @@ feature sets were not scored). DC33 not run (crop 60% already hurts; 33% shows m
    (skip any already in results/join_jRD*.json)
 2. `./run_night.sh results/logs/data_phase2.txt` (L30, 30 s clips). Joins and screens should not run at the same time
    (they share the 4 cores: this afternoon both ran ~3x slower).
+
+## 2026-11-19 evening — resumed: designed x5 / x8, and 30 s sessions
+
+Designed x5 0.1999 / 0.2346, x8 0.1983 / 0.2294 (random x8 0.2013 / 0.2356). With more networks the designed routing pulls
+ahead a little (x8: −0.003 mlp, −0.006 lda vs random x8); vs the base trio x8 gains lda −0.0135 but mlp only −0.0005 -> no
+pass (rule: both readers).
+
+**30 s sessions (L30, single, routing 0, cache_j6x8000, champion unchanged, exc_scale 23.896 -> 20.0 Hz):**
+
+| | weights mlp | weights lda | input mlp | input lda | full mlp |
+|---|---|---|---|---|---|
+| 15 s J15_s0 | 0.1560 | 0.1762 | 0.2053 | 0.2417 | 0.1535 |
+| 30 s L30 | 0.1422 | 0.1539 | 0.1933 | 0.2258 | 0.1397 |
+
+Plain: longer sessions help again: −0.014 mlp / −0.022 lda, single vs single (beats 0.01 on both). The weights' lead over
+the input rates holds (+0.051 mlp). No leak: a 30 s clip may contain the session's other test utterance, but same-session
+pairs are never scored; different sessions share no audio. Distances: same session 0.189 (low because of that shared audio,
+not scored), speaker 0.810.
+
+Running: L30 trio (routing 1, 2) vs J15 trio 0.1481 / 0.1529; then designed D0-2 on 30 s (idea 3) and its join.

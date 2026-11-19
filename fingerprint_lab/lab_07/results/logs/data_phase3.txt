@@ -1,0 +1,5 @@
+# 30 s trio (random routing 0/1/2) vs J15 trio 0.1481 / 0.1529; then idea 3: designed routing D0-2 on 30 s
+L30|trio|alpha=0.75 cache=cache_j6x8000/zca20
+LD0|single|alpha=0.75 cache=cache_j6x8000/zca20 init=routesD0
+LD1|single|alpha=0.75 cache=cache_j6x8000/zca20 init=routesD1
+LD2|single|alpha=0.75 cache=cache_j6x8000/zca20 init=routesD2

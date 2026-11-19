@@ -128,3 +128,12 @@
 2026-11-19 13:46:29 START DC60 | alpha=0.75 cache=cache_j3x8000/zca20 pass_order=crop crop_frac=0.6
 2026-11-19 16:30:12 PAUSE (user closes the laptop at 17:00): queue stopped; DC60 left to finish; joins jRD3/5/8 to rerun
 2026-11-19 16:53:29 PAUSED: DC60 stopped after its weights score (0.1621 / 0.1929), jRD5 join stopped
+2026-11-19 17:30:21 RESUME: joins jRD5, jRD8 then L30
+2026-11-19 17:36:03 JOINS jRD5/jRD8 done
+2026-11-19 17:36:03 === batch results/logs/data_phase2.txt start
+2026-11-19 17:36:03 START L30 | alpha=0.75 cache=cache_j6x8000/zca20
+2026-11-19 18:13:33 END L30 exit 0 | weights lda 0.1539 (±0.0053) mlp 0.1422 ± 0.0050;input lda 0.2258 (±0.0052) mlp 0.1933 ± 0.0025;weights vs input (mlp): +0.0512 (B_hz20_in20: +0.0023; yardstick >= +0.01);
+2026-11-19 18:13:33 === batch results/logs/data_phase2.txt done
+2026-11-19 18:14:25 === batch results/logs/data_phase3.txt start
+2026-11-19 18:14:25 SKIP L30_s0 (done)
+2026-11-19 18:14:25 START L30_s1 | alpha=0.75 cache=cache_j6x8000/zca20
