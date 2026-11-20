@@ -164,3 +164,9 @@ for _s in (1, 2):
 # (inh = 23 / (H - 1) = 0.1933, as 1.0 x 23 for F_sparse24). Everything else = F_sparse24. Fingerprint 120 x 80.
 VERSIONS["F_sparse120"] = dict(VERSIONS["F_sparse24"],
                                full=dict(VERSIONS["F_sparse24"]["full"], H=120, inh=0.1933))
+
+# ── lab_07: F_sparse24x3 with persistent state across the 16 passes (mode="continuous": membranes, thresholds,
+# refractory and STDP traces and the clock carry over; reset mode restores them before every pass). Everything else
+# = F_sparse24 / _s1 / _s2. 5 s screen (DIARY 2026-11-17): singles -0.003 to -0.006 mlp, trio a tie.
+for _src, _dst in (("F_sparse24", "F_sparse24P"), ("F_sparse24_s1", "F_sparse24P_s1"), ("F_sparse24_s2", "F_sparse24P_s2")):
+    VERSIONS[_dst] = dict(VERSIONS[_src], net=dict(VERSIONS[_src]["net"], mode="continuous"))
