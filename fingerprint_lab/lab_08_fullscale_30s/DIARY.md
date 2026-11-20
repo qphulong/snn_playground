@@ -24,3 +24,22 @@ windows in the Kaggle smoke.
 
 Draft schedule `kernels/schedule_W6_draft.json` = lab 6's 38-row account/shard map, per_session 2, times = lab 6 placeholders (set at launch); `launch.py --dry-run` builds all 38 notebooks (WINDOW 6, PER_SESSION 2, code@f1b298c).
 Plan: `PLAN.md`. Waiting for the user's go on step 3 (Kaggle smoke) and on the rules.
+
+## 2026-11-20 — Kaggle smoke on 30 s windows passed (user: "go with the smoke", then "its done, please check")
+
+qphulong `snnfp-vox2-s31-k2w6-smoke` v1 (code@f1b298c; vox2 s31, 200 windows x 2 (clean + aug), 3 networks together,
+exc_scale null -> calibrated on 30 s windows of shard01): COMPLETE in 0.23 h, 400/400, 0 failed. Downloaded to
+`outputs_smoke_w6/` (gitignored, 5 MB). `verify_outputs.py`: **ALL OK** (152 sessions, 8 speakers, every augmentation
+kind, 0% silent, calibration identical in the three files).
+
+- exc_scale on 30 s windows: seed 0 23.2378, seed 1 22.9153, seed 2 23.2378 (15 s, exc_w3: 23.2378 / 22.9153 /
+  22.9153; the bisection lands on the same grid points, seed 2 one step up). Hidden 20.10 / 19.73 / 20.03 Hz, input
+  19.94 Hz. Written to `calibration/exc_w6/` (`fix_exc.py --to exc_w6`), to ship in every session.
+- Length on vox2 (200 windows of 8 speakers, not representative of the corpus): mean 17.78 s, max 30.72 s, 34% at
+  full 6 pieces (lab 6's smoke on the same shard: 11.92 s mean). So about 1.5x lab 6's audio per fingerprint here.
+- Time: 3.62 s per fingerprint per worker = 0.204 s per audio second (lab 6 smoke 0.342; that smoke was one short chunk
+  with idle workers at its end, so not taken as a speed-up). Estimate kept on compute = pieces: 1.15x lab 6 ->
+  largest vox2 session about 8.2 h x 1.15 = **about 9.4 h** (inside the 11.3 h stop; a smoke-rate estimate is lower).
+  No shard splits needed.
+
+Next: step 4 (wave of 38) needs the user's go.

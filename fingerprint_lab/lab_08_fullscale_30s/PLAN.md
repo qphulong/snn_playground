@@ -71,7 +71,7 @@ backend seed per run; see option B).
 |---|---|---|---|---|
 | 1 (done) | Folder, lab 6 scripts copied, window counts, local smoke, draft schedule (`kernels/schedule_W6_draft.json`, 38 rows, k 2, placeholder times; dry run builds all 38) | Local | | |
 | 2 (done) | Commit (else the notebook labels read `+dirty`) | Local | | |
-| 3 | **Kaggle smoke**: qphulong `snnfp-vox2-s31-k2w6-smoke` (built, not pushed), vox2 s31, 200 windows + aug, 3 networks together, exc_scale null -> calibrated on 30 s windows of shard01. Gives the 3 exc_scale values (`fix_exc.py --to exc_w6`), the time per window and the vox2 window lengths | qphulong CPU | about 30-40 min | **user** |
+| 3 (done) | **Kaggle smoke**: qphulong `snnfp-vox2-s31-k2w6-smoke` (built, not pushed), vox2 s31, 200 windows + aug, 3 networks together, exc_scale null -> calibrated on 30 s windows of shard01. Gives the 3 exc_scale values (`fix_exc.py --to exc_w6`), the time per window and the vox2 window lengths | qphulong CPU | about 30-40 min | **user** |
 | 4 | Extraction wave: 38 sessions on 8 accounts (`launch.py --schedule kernels/schedule_W6.json --per-session 2 --window 6 --together --versions F_sparse24 F_sparse24_s1 F_sparse24_s2 --calibration calibration/exc_w6/*.json`), `--dry-run` first | Kaggle CPU | largest shard about 9.4 h, about 250 session-hours; split shards only if the smoke says > 10 h | **user** |
 | 5 | Download (`fetch_outputs.py --set W6`, session map added after the launch), `verify_outputs.py` | Local | about 6 GB (0.70x lab 6's 8.3 GB) | **user** |
 | 6 | Upload as a new version of the fingerprint dataset (user) | User | | user |
