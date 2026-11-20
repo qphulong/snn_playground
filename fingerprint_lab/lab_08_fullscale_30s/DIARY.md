@@ -1,0 +1,26 @@
+# lab_08_fullscale_30s — diary
+
+## 2026-11-20 — opened; plan and local smoke (user: "commit lab 7 and prepare lab 8, plan the launch and wait for my go")
+
+Lab 7 committed (657f481, persist-mode variants + calibration). Lab 8 = lab_06's full-scale scripts copied unchanged.
+
+Window counts on local VoxCeleb1 (7 shards), `fullscale.enumerate_shard`:
+
+| window, k | fingerprints | pieces | pieces / fp | full windows | lengths (pieces: count) |
+|---|---|---|---|---|---|
+| w3 k3 (lab 6) | 47,549 | 121,616 | 2.56 | 72% | 1: 7,602 · 2: 5,827 · 3: 34,120 |
+| w6 k1 | 22,496 | 86,355 | 3.84 | 37% | 1: 4,499 · 2: 3,140 · 3: 2,501 · 4: 2,128 · 5: 1,807 · 6: 8,421 |
+| w6 k2 (plan) | 33,055 | 139,436 | 4.22 | 48% | 1: 5,293 · 2: 3,837 · 3: 3,130 · 4: 2,674 · 5: 2,343 · 6: 15,778 |
+| w6 k3 | 39,123 | 171,918 | 4.39 | 53% | 1: 5,596 · 2: 4,094 · 3: 3,367 · 4: 2,904 · 5: 2,555 · 6: 20,607 |
+
+(lab_06 wrote 125,546 pieces for w3 k3; today's count is 121,616 on the same rule. Not chased: compute estimates use
+ratios of today's counts.)
+
+Local smoke: `fullscale.py --version F_sparse24,F_sparse24_s1,F_sparse24_s2 --window 6 --per-session 2 --limit 40`
+on vox1 dev_07 with `calibration/exc_w3` (15 s exc_scale): 40 fingerprints in 72 s on 4 workers, 0 failed;
+`verify_outputs.py --local-root vox1:7=...dev_07`: ALL OK, picks identical, max 30.02 s, mean 19.21 s, hidden 21.49 /
+20.76 / 20.88 Hz, input 21.56 Hz, 0% silent. Hidden a little above 20 Hz with the 15 s scale -> recalibrate on 30 s
+windows in the Kaggle smoke.
+
+Draft schedule `kernels/schedule_W6_draft.json` = lab 6's 38-row account/shard map, per_session 2, times TBD.
+Plan: `PLAN.md`. Waiting for the user's go on step 3 (Kaggle smoke) and on the rules.
