@@ -43,3 +43,12 @@ kind, 0% silent, calibration identical in the three files).
   No shard splits needed.
 
 Next: step 4 (wave of 38) needs the user's go.
+
+## 2026-11-20 — wave of 38 launched (user: "go, launch them all")
+
+`launch.py --schedule kernels/schedule_W6.json --per-session 2 --window 6 --together --versions F_sparse24
+F_sparse24_s1 F_sparse24_s2 --calibration calibration/exc_w6/*.json`, code@66eec97, pushed 09:05-09:42 one per minute,
+none late, no halt (log `kernels/launch_W6.log`, `kernels/PUSH_LOG.md`). Versions (`fetch_outputs.py` set `W6`):
+qphulong vox2 01-05 v118-122 · phlongquan 06-10 v99-103 · phulongquan02 11-15 v98-102 · quanphulong03 16-20 v91-95 ·
+selenajexin 21-25 v89-93 · jexinselena 26-30 v93-97 · jselena vox2 31 v83, vox1 01-04 v84-87 · longquanph vox1 05-07
+v60-62. At 09:42 every account's latest version RUNNING. Expected end: largest vox2 shard about 9.4 h after its push.

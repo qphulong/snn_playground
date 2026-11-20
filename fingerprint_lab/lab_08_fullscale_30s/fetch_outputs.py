@@ -102,9 +102,16 @@ SESSIONS_W3 += [("phulongquan02", "vox2", s, 82 + s) for s in range(11, 16)] + [
 SESSIONS_W3 += [("selenajexin", "vox2", s, 63 + s) for s in range(21, 26)] + [("jexinselena", "vox2", s, 62 + s) for s in range(26, 31)]
 SESSIONS_W3 += [("jselena", "vox2", 31, 78)] + [("jselena", "vox1", d, 78 + d) for d in (1, 2, 3, 4)]
 SESSIONS_W3 += [("longquanph", "vox1", d, 52 + d) for d in (5, 6, 7)]
+# lab_08: F_sparse24x3 on 30 s windows (--window 6, k 2), launch of 2026-11-20 09:05-09:42 (kernels/schedule_W6.json,
+# kernels/launch_W6.log), same account/shard map as W3
+SESSIONS_W6 = [("qphulong", "vox2", s, 117 + s) for s in range(1, 6)] + [("phlongquan", "vox2", s, 93 + s) for s in range(6, 11)]
+SESSIONS_W6 += [("phulongquan02", "vox2", s, 87 + s) for s in range(11, 16)] + [("quanphulong03", "vox2", s, 75 + s) for s in range(16, 21)]
+SESSIONS_W6 += [("selenajexin", "vox2", s, 68 + s) for s in range(21, 26)] + [("jexinselena", "vox2", s, 67 + s) for s in range(26, 31)]
+SESSIONS_W6 += [("jselena", "vox2", 31, 83)] + [("jselena", "vox1", d, 83 + d) for d in (1, 2, 3, 4)]
+SESSIONS_W6 += [("longquanph", "vox1", d, 55 + d) for d in (5, 6, 7)]
 SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20, "B2": SESSIONS_B2,
         "F": SESSIONS_F, "F3": SESSIONS_F3, "F120_w1": SESSIONS_F120_W1, "F120_w2": SESSIONS_F120_W2,
-        "W3": SESSIONS_W3}
+        "W3": SESSIONS_W3, "W6": SESSIONS_W6}
 HALF = {"F120_w1": "-h1of2", "F120_w2": "-h2of2"}   # file / folder suffix of a split set
 
 
