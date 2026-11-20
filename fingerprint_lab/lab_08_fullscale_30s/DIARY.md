@@ -22,5 +22,5 @@ on vox1 dev_07 with `calibration/exc_w3` (15 s exc_scale): 40 fingerprints in 72
 20.76 / 20.88 Hz, input 21.56 Hz, 0% silent. Hidden a little above 20 Hz with the 15 s scale -> recalibrate on 30 s
 windows in the Kaggle smoke.
 
-Draft schedule `kernels/schedule_W6_draft.json` = lab 6's 38-row account/shard map, per_session 2, times TBD.
+Draft schedule `kernels/schedule_W6_draft.json` = lab 6's 38-row account/shard map, per_session 2, times = lab 6 placeholders (set at launch); `launch.py --dry-run` builds all 38 notebooks (WINDOW 6, PER_SESSION 2, code@f1b298c).
 Plan: `PLAN.md`. Waiting for the user's go on step 3 (Kaggle smoke) and on the rules.
