@@ -52,3 +52,7 @@ none late, no halt (log `kernels/launch_W6.log`, `kernels/PUSH_LOG.md`). Version
 qphulong vox2 01-05 v118-122 · phlongquan 06-10 v99-103 · phulongquan02 11-15 v98-102 · quanphulong03 16-20 v91-95 ·
 selenajexin 21-25 v89-93 · jexinselena 26-30 v93-97 · jselena vox2 31 v83, vox1 01-04 v84-87 · longquanph vox1 05-07
 v60-62. At 09:42 every account's latest version RUNNING. Expected end: largest vox2 shard about 9.4 h after its push.
+Check at about 10:00 (`watch_sessions.py --log kernels/launch_W6.log`, copied from lab_06): **38 / 38 RUNNING, all
+printing, 0 failed fingerprints**; the vox1 sessions all mounted. Each session's own eta after its first 1-3 chunks: vox2
+3-8.6 h left (largest: shard25 v93, shard13 v100, shard16 v91, shard09 v102, about 8.5-8.6 h left, so about 9 h in
+all), vox1 1.5-2.5 h.
