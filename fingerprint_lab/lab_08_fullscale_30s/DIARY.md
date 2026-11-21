@@ -78,3 +78,7 @@ vox1 0.70x (47,549), same sessions and speakers; mean clip 21.06 / 20.78 s vs 12
 fingerprint** (plan: 1.65x). Size 2.05 GB per seed vs lab 6 about 2.8.
 
 Next: step 6, the user uploads `outputs_w6/` as a new version of the fingerprint dataset; then step 7 (backend smoke).
+
+Flattened for upload (user: "flattern the files so i can upload them in 1 go"): the 114 npz hard-linked into
+`outputs_w6_flat/` (gitignored, no extra disk), as lab 6's `outputs_w3_flat/`: 38 per seed, 21 vox1 + 93 vox2; file names
+already unique (`fp_<version>__<corpus>__<shard>.npz`), the backend globs `fp_<version>__<corpus>__*.npz`.
