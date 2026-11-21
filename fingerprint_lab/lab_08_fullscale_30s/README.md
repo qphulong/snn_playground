@@ -10,4 +10,4 @@ windows (6 consecutive ~5 s pieces of a session), following lab_07's screen (30 
   `push.py`, `fetch_outputs.py`, `verify_outputs.py`, `build_ann_notebook.py`, `ann_backend.py`, `leak_check.py`,
   `fix_exc.py`, `snnfp/`). How the Kaggle runs work: `../lab_06/FULLSCALE_PROTOCOL.md`, `../lab_06/JOINED_FULLSCALE.md`.
 
-Status: Kaggle smoke passed (exc_w6 written); wave of 38 waiting for the user's go.
+Status: wave W6 (38 sessions) complete, downloaded to `outputs_w6/` and verified ALL OK; next = dataset upload (user), then backend smoke.

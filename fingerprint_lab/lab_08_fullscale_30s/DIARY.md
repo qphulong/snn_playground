@@ -56,3 +56,25 @@ Check at about 10:00 (`watch_sessions.py --log kernels/launch_W6.log`, copied fr
 printing, 0 failed fingerprints**; the vox1 sessions all mounted. Each session's own eta after its first 1-3 chunks: vox2
 3-8.6 h left (largest: shard25 v93, shard13 v100, shard16 v91, shard09 v102, about 8.5-8.6 h left, so about 9 h in
 all), vox1 1.5-2.5 h.
+
+## 2026-11-21 — wave W6 complete, downloaded, verified ALL OK (user: "they done, please check status and download")
+
+`watch_sessions.py --log kernels/launch_W6.log`: **38 / 38 COMPLETE**. Download (`fetch_outputs.py --set W6 --out
+outputs_w6`, gitignored; log `kernels/fetch_W6.log`): unstable internet, dropped connections retried by the script; at
+vox1 dev_04 one file stalled at 8 MB for 6 min, so the run was stopped and rerun with `--only vox1 --shards 4 5 6 7`
+(finished folders skipped, fresh links). Result: 38 folders, 114 npz, 5.8 GB.
+
+`verify_outputs.py outputs_w6/* --local-root vox1:6=... vox1:7=...` (`results/logs/verify_W6.log`): **ALL OK**, 114/114
+files without problems, calibration identical in all 38 folders for all 3 seeds (= exc_w6), picks identical to a local
+enumeration on vox1 dev_06 (5,365) and dev_07 (1,369).
+
+| | rows | clean | sessions | speakers | mean clip | longest | hidden (s0 / s1 / s2) | input |
+|---|---|---|---|---|---|---|---|---|
+| vox2 (train) | 441,344 | 220,672 | 150,480 | 6,112 | 21.06 s | 30.85 s | 20.36 / 20.03 / 20.34 Hz | 20.47 Hz |
+| vox1 (eval) | 33,055 | 33,055 | 22,496 | 1,251 | 20.78 s | 30.02 s | 20.36 / 20.00 / 20.28 Hz | 20.43 Hz |
+
+vox1 rows = exactly the plan's count (33,055); 0.0% silent everywhere. Against lab 6 (W3): vox2 rows 0.69x (635,050),
+vox1 0.70x (47,549), same sessions and speakers; mean clip 21.06 / 20.78 s vs 12.74 / 12.59 s = **1.65x the audio per
+fingerprint** (plan: 1.65x). Size 2.05 GB per seed vs lab 6 about 2.8.
+
+Next: step 6, the user uploads `outputs_w6/` as a new version of the fingerprint dataset; then step 7 (backend smoke).
