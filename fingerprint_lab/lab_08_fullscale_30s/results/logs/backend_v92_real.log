@@ -1,0 +1,447 @@
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+session started 2026-11-22T06:56:37Z
+session started 06:56:37 cpus: 4 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 code@0a05107 2026-11-22 13:56
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+
+               total        used        free      shared  buff/cache   available
+Mem:              31           0          25           0           5          30
+Swap:              0           0           0
+
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         8.0T  5.6T  2.5T  70% /
+/dev/loop2       20G  212K   20G   1% /kaggle/working
+
+/kaggle/input/vox1and2-fingerprints-tripletstdp 38 files for F_sparse24
+/kaggle/input/vox1and2-fingerprints-tripletstdp 38 files for F_sparse24_s1
+/kaggle/input/vox1and2-fingerprints-tripletstdp 38 files for F_sparse24_s2
+Writing ann_backend.py
+06:56:45 device cuda Tesla T4 | args {'family': 'F', 'version': 'F_sparse24', 'data': '/kaggle/input/vox1and2-fingerprints-tripletstdp', 'out': '/kaggle/working', 'epochs': 40, 'batch': 256, 'lr': 0.001, 'wd': 0.05, 'warmup': 1.0, 'margin_warmup': 5, 'd': 128, 'layers': 4, 'heads': 4, 'stop_at': 1795371997.0832932, 'smoke': False, 'seed': 1234, 'shuffle_weights': False, 'no_aug': False, 'features': 'all', 'w_noise': 0.0, 'neuron_drop': 0.0, 'speaker_frac': 1.0, 'model': 'attn', 'join': 'F_sparse24_s1,F_sparse24_s2', 'stack': 'l1', 'cpu': False, 'mmap': ''}
+06:56:45 loading train (31 files)
+06:56:59   fp_F_sparse24__vox2__vox2-voices-200person-shard01.npz: 14408 rows
+06:56:59   fp_F_sparse24__vox2__vox2-voices-200person-shard02.npz: 13526 rows
+06:57:00   fp_F_sparse24__vox2__vox2-voices-200person-shard03.npz: 14096 rows
+06:57:01   fp_F_sparse24__vox2__vox2-voices-200person-shard04.npz: 14734 rows
+06:57:01   fp_F_sparse24__vox2__vox2-voices-200person-shard05.npz: 13648 rows
+06:57:02   fp_F_sparse24__vox2__vox2-voices-200person-shard06.npz: 13996 rows
+06:57:02   fp_F_sparse24__vox2__vox2-voices-200person-shard07.npz: 14220 rows
+06:57:03   fp_F_sparse24__vox2__vox2-voices-200person-shard08.npz: 15300 rows
+06:57:04   fp_F_sparse24__vox2__vox2-voices-200person-shard09.npz: 14798 rows
+06:57:04   fp_F_sparse24__vox2__vox2-voices-200person-shard10.npz: 12644 rows
+06:57:05   fp_F_sparse24__vox2__vox2-voices-200person-shard11.npz: 14148 rows
+06:57:05   fp_F_sparse24__vox2__vox2-voices-200person-shard12.npz: 12982 rows
+06:57:06   fp_F_sparse24__vox2__vox2-voices-200person-shard13.npz: 16340 rows
+06:57:07   fp_F_sparse24__vox2__vox2-voices-200person-shard14.npz: 14822 rows
+06:57:07   fp_F_sparse24__vox2__vox2-voices-200person-shard15.npz: 14512 rows
+06:57:08   fp_F_sparse24__vox2__vox2-voices-200person-shard16.npz: 16718 rows
+06:57:09   fp_F_sparse24__vox2__vox2-voices-200person-shard17.npz: 15448 rows
+06:57:09   fp_F_sparse24__vox2__vox2-voices-200person-shard18.npz: 13174 rows
+06:57:10   fp_F_sparse24__vox2__vox2-voices-200person-shard19.npz: 14864 rows
+06:57:11   fp_F_sparse24__vox2__vox2-voices-200person-shard20.npz: 14818 rows
+06:57:11   fp_F_sparse24__vox2__vox2-voices-200person-shard21.npz: 13560 rows
+06:57:12   fp_F_sparse24__vox2__vox2-voices-200person-shard22.npz: 14872 rows
+06:57:13   fp_F_sparse24__vox2__vox2-voices-200person-shard23.npz: 14190 rows
+06:57:13   fp_F_sparse24__vox2__vox2-voices-200person-shard24.npz: 14022 rows
+06:57:14   fp_F_sparse24__vox2__vox2-voices-200person-shard25.npz: 15214 rows
+06:57:14   fp_F_sparse24__vox2__vox2-voices-200person-shard26.npz: 14792 rows
+06:57:15   fp_F_sparse24__vox2__vox2-voices-200person-shard27.npz: 14248 rows
+06:57:16   fp_F_sparse24__vox2__vox2-voices-200person-shard28.npz: 14704 rows
+06:57:16   fp_F_sparse24__vox2__vox2-voices-200person-shard29.npz: 15880 rows
+06:57:17   fp_F_sparse24__vox2__vox2-voices-200person-shard30.npz: 13924 rows
+06:57:17   fp_F_sparse24__vox2__vox2-voices-200person-shard31.npz: 6742 rows
+06:57:17 loading eval (7 files)
+06:57:19   fp_F_sparse24__vox1__dev_01.npz: 5140 rows
+06:57:19   fp_F_sparse24__vox1__dev_02.npz: 5347 rows
+06:57:20   fp_F_sparse24__vox1__dev_03.npz: 5343 rows
+06:57:20   fp_F_sparse24__vox1__dev_04.npz: 5209 rows
+06:57:20   fp_F_sparse24__vox1__dev_05.npz: 5282 rows
+06:57:20   fp_F_sparse24__vox1__dev_06.npz: 5365 rows
+06:57:20   fp_F_sparse24__vox1__dev_07.npz: 1369 rows
+06:57:20 joining ['F_sparse24_s1', 'F_sparse24_s2']
+06:57:24   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard01.npz: 14408 rows, rows match, input rate diff 0.00046
+06:57:24   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard02.npz: 13526 rows, rows match, input rate diff 0.00046
+06:57:25   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard03.npz: 14096 rows, rows match, input rate diff 0.00046
+06:57:26   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard04.npz: 14734 rows, rows match, input rate diff 0.00046
+06:57:27   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard05.npz: 13648 rows, rows match, input rate diff 0.00046
+06:57:28   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard06.npz: 13996 rows, rows match, input rate diff 0.00046
+06:57:29   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard07.npz: 14220 rows, rows match, input rate diff 0.00046
+06:57:30   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard08.npz: 15300 rows, rows match, input rate diff 0.00046
+06:57:31   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard09.npz: 14798 rows, rows match, input rate diff 0.00046
+06:57:32   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard10.npz: 12644 rows, rows match, input rate diff 0.00046
+06:57:32   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard11.npz: 14148 rows, rows match, input rate diff 0.00046
+06:57:33   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard12.npz: 12982 rows, rows match, input rate diff 0.00046
+06:57:34   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard13.npz: 16340 rows, rows match, input rate diff 0.00046
+06:57:35   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard14.npz: 14822 rows, rows match, input rate diff 0.00046
+06:57:36   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard15.npz: 14512 rows, rows match, input rate diff 0.00046
+06:57:38   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard16.npz: 16718 rows, rows match, input rate diff 0.00046
+06:57:39   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard17.npz: 15448 rows, rows match, input rate diff 0.00046
+06:57:40   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard18.npz: 13174 rows, rows match, input rate diff 0.00046
+06:57:41   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard19.npz: 14864 rows, rows match, input rate diff 0.00046
+06:57:42   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard20.npz: 14818 rows, rows match, input rate diff 0.00046
+06:57:42   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard21.npz: 13560 rows, rows match, input rate diff 0.00046
+06:57:43   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard22.npz: 14872 rows, rows match, input rate diff 0.00046
+06:57:44   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard23.npz: 14190 rows, rows match, input rate diff 0.00046
+06:57:45   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard24.npz: 14022 rows, rows match, input rate diff 0.00046
+06:57:46   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard25.npz: 15214 rows, rows match, input rate diff 0.00046
+06:57:47   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard26.npz: 14792 rows, rows match, input rate diff 0.00046
+06:57:48   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard27.npz: 14248 rows, rows match, input rate diff 0.00046
+06:57:49   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard28.npz: 14704 rows, rows match, input rate diff 0.00046
+06:57:51   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard29.npz: 15880 rows, rows match, input rate diff 0.00046
+06:57:52   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard30.npz: 13924 rows, rows match, input rate diff 0.00046
+06:57:52   fp_F_sparse24_s1__vox2__vox2-voices-200person-shard31.npz: 6742 rows, rows match, input rate diff 0.00046
+06:57:53   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard01.npz: 14408 rows, rows match, input rate diff 0.00046
+06:57:53   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard02.npz: 13526 rows, rows match, input rate diff 0.00046
+06:57:54   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard03.npz: 14096 rows, rows match, input rate diff 0.00046
+06:57:55   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard04.npz: 14734 rows, rows match, input rate diff 0.00046
+06:57:56   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard05.npz: 13648 rows, rows match, input rate diff 0.00046
+06:57:57   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard06.npz: 13996 rows, rows match, input rate diff 0.00046
+06:57:58   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard07.npz: 14220 rows, rows match, input rate diff 0.00046
+06:57:59   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard08.npz: 15300 rows, rows match, input rate diff 0.00046
+06:57:59   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard09.npz: 14798 rows, rows match, input rate diff 0.00046
+06:58:00   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard10.npz: 12644 rows, rows match, input rate diff 0.00046
+06:58:01   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard11.npz: 14148 rows, rows match, input rate diff 0.00046
+06:58:02   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard12.npz: 12982 rows, rows match, input rate diff 0.00046
+06:58:03   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard13.npz: 16340 rows, rows match, input rate diff 0.00046
+06:58:04   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard14.npz: 14822 rows, rows match, input rate diff 0.00046
+06:58:05   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard15.npz: 14512 rows, rows match, input rate diff 0.00046
+06:58:07   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard16.npz: 16718 rows, rows match, input rate diff 0.00046
+06:58:08   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard17.npz: 15448 rows, rows match, input rate diff 0.00046
+06:58:08   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard18.npz: 13174 rows, rows match, input rate diff 0.00046
+06:58:09   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard19.npz: 14864 rows, rows match, input rate diff 0.00046
+06:58:10   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard20.npz: 14818 rows, rows match, input rate diff 0.00046
+06:58:11   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard21.npz: 13560 rows, rows match, input rate diff 0.00046
+06:58:12   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard22.npz: 14872 rows, rows match, input rate diff 0.00046
+06:58:13   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard23.npz: 14190 rows, rows match, input rate diff 0.00046
+06:58:14   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard24.npz: 14022 rows, rows match, input rate diff 0.00046
+06:58:15   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard25.npz: 15214 rows, rows match, input rate diff 0.00046
+06:58:16   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard26.npz: 14792 rows, rows match, input rate diff 0.00046
+06:58:16   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard27.npz: 14248 rows, rows match, input rate diff 0.00046
+06:58:17   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard28.npz: 14704 rows, rows match, input rate diff 0.00046
+06:58:19   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard29.npz: 15880 rows, rows match, input rate diff 0.00046
+06:58:20   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard30.npz: 13924 rows, rows match, input rate diff 0.00046
+06:58:20   fp_F_sparse24_s2__vox2__vox2-voices-200person-shard31.npz: 6742 rows, rows match, input rate diff 0.00046
+06:58:21   fp_F_sparse24_s1__vox1__dev_01.npz: 5140 rows, rows match, input rate diff 0.00048
+06:58:22   fp_F_sparse24_s1__vox1__dev_02.npz: 5347 rows, rows match, input rate diff 0.00048
+06:58:22   fp_F_sparse24_s1__vox1__dev_03.npz: 5343 rows, rows match, input rate diff 0.00048
+06:58:22   fp_F_sparse24_s1__vox1__dev_04.npz: 5209 rows, rows match, input rate diff 0.00048
+06:58:23   fp_F_sparse24_s1__vox1__dev_05.npz: 5282 rows, rows match, input rate diff 0.00048
+06:58:23   fp_F_sparse24_s1__vox1__dev_06.npz: 5365 rows, rows match, input rate diff 0.00048
+06:58:24   fp_F_sparse24_s1__vox1__dev_07.npz: 1369 rows, rows match, input rate diff 0.00048
+06:58:24   fp_F_sparse24_s2__vox1__dev_01.npz: 5140 rows, rows match, input rate diff 0.00048
+06:58:24   fp_F_sparse24_s2__vox1__dev_02.npz: 5347 rows, rows match, input rate diff 0.00048
+06:58:25   fp_F_sparse24_s2__vox1__dev_03.npz: 5343 rows, rows match, input rate diff 0.00048
+06:58:25   fp_F_sparse24_s2__vox1__dev_04.npz: 5209 rows, rows match, input rate diff 0.00048
+06:58:25   fp_F_sparse24_s2__vox1__dev_05.npz: 5282 rows, rows match, input rate diff 0.00048
+06:58:26   fp_F_sparse24_s2__vox1__dev_06.npz: 5365 rows, rows match, input rate diff 0.00048
+06:58:26   fp_F_sparse24_s2__vox1__dev_07.npz: 1369 rows, rows match, input rate diff 0.00048
+06:58:26 loaded in 101s: train 441344 rows (220672 augmented), 6112 speakers | eval 33055 rows, 1251 speakers, 22496 sessions | W (4, 20, 72) n_in 80 H 72 | RAM W 5.1 GB
+06:58:28 model: 0.63M params (+ AAM 1.56M), 72 tokens x 161 features
+06:58:39   37 ms/step -> ~1.1 min per full-data epoch (1724 steps)
+06:58:48   ep 0 step 344/1724 loss 9.012 acc 0.004
+06:59:00   ep 0 step 688/1724 loss 7.846 acc 0.029
+06:59:13   ep 0 step 1032/1724 loss 7.018 acc 0.069
+06:59:26   ep 0 step 1376/1724 loss 6.365 acc 0.117
+06:59:39   ep 0 step 1720/1724 loss 5.823 acc 0.167
+06:59:42 ep 0: loss 5.818 acc 0.168 | vox1 EER 0.1275 (leaky 0.1261) rank1 0.582  *best* | train 1.1 min, eval 0.0 min
+06:59:55   ep 1 step 344/1724 loss 3.665 acc 0.486
+07:00:08   ep 1 step 688/1724 loss 3.438 acc 0.521
+07:00:22   ep 1 step 1032/1724 loss 3.258 acc 0.547
+07:00:35   ep 1 step 1376/1724 loss 3.117 acc 0.567
+07:00:49   ep 1 step 1720/1724 loss 2.998 acc 0.585
+07:00:51 ep 1: loss 2.997 acc 0.585 | vox1 EER 0.1022 (leaky 0.1010) rank1 0.711  *best* | train 1.1 min, eval 0.0 min
+07:01:05   ep 2 step 344/1724 loss 2.716 acc 0.724
+07:01:18   ep 2 step 688/1724 loss 2.749 acc 0.717
+07:01:31   ep 2 step 1032/1724 loss 2.748 acc 0.717
+[heartbeat] 2026-11-22T07:01:37Z up 0.08 h
+07:01:45   ep 2 step 1376/1724 loss 2.731 acc 0.719
+07:01:59   ep 2 step 1720/1724 loss 2.708 acc 0.721
+07:02:01 ep 2: loss 2.708 acc 0.721 | vox1 EER 0.0923 (leaky 0.0912) rank1 0.759  *best* | train 1.1 min, eval 0.0 min
+07:02:14   ep 3 step 344/1724 loss 2.902 acc 0.785
+07:02:28   ep 3 step 688/1724 loss 2.955 acc 0.776
+07:02:41   ep 3 step 1032/1724 loss 2.979 acc 0.772
+07:02:55   ep 3 step 1376/1724 loss 2.986 acc 0.770
+07:03:08   ep 3 step 1720/1724 loss 2.988 acc 0.769
+07:03:10 ep 3: loss 2.989 acc 0.769 | vox1 EER 0.0853 (leaky 0.0842) rank1 0.783  *best* | train 1.1 min, eval 0.0 min
+07:03:24   ep 4 step 344/1724 loss 3.301 acc 0.812
+07:03:37   ep 4 step 688/1724 loss 3.388 acc 0.803
+07:03:51   ep 4 step 1032/1724 loss 3.423 acc 0.798
+07:04:04   ep 4 step 1376/1724 loss 3.439 acc 0.796
+07:04:18   ep 4 step 1720/1724 loss 3.449 acc 0.794
+07:04:20 ep 4: loss 3.449 acc 0.794 | vox1 EER 0.0822 (leaky 0.0812) rank1 0.801  *best* | train 1.1 min, eval 0.0 min
+07:04:34   ep 5 step 344/1724 loss 3.857 acc 0.828
+07:04:47   ep 5 step 688/1724 loss 3.953 acc 0.818
+07:05:01   ep 5 step 1032/1724 loss 3.994 acc 0.812
+07:05:14   ep 5 step 1376/1724 loss 4.012 acc 0.809
+07:05:28   ep 5 step 1720/1724 loss 4.025 acc 0.807
+07:05:30 ep 5: loss 4.025 acc 0.807 | vox1 EER 0.0786 (leaky 0.0777) rank1 0.811  *best* | train 1.1 min, eval 0.0 min
+07:05:43   ep 6 step 344/1724 loss 3.649 acc 0.835
+07:05:57   ep 6 step 688/1724 loss 3.725 acc 0.828
+07:06:10   ep 6 step 1032/1724 loss 3.779 acc 0.824
+07:06:24   ep 6 step 1376/1724 loss 3.814 acc 0.820
+[heartbeat] 2026-11-22T07:06:37Z up 0.17 h
+07:06:37   ep 6 step 1720/1724 loss 3.830 acc 0.819
+07:06:39 ep 6: loss 3.830 acc 0.819 | vox1 EER 0.0758 (leaky 0.0749) rank1 0.819  *best* | train 1.1 min, eval 0.0 min
+07:06:53   ep 7 step 344/1724 loss 3.501 acc 0.843
+07:07:06   ep 7 step 688/1724 loss 3.583 acc 0.838
+07:07:20   ep 7 step 1032/1724 loss 3.635 acc 0.834
+07:07:33   ep 7 step 1376/1724 loss 3.671 acc 0.830
+07:07:47   ep 7 step 1720/1724 loss 3.701 acc 0.827
+07:07:49 ep 7: loss 3.701 acc 0.827 | vox1 EER 0.0748 (leaky 0.0739) rank1 0.821  *best* | train 1.1 min, eval 0.0 min
+07:08:02   ep 8 step 344/1724 loss 3.396 acc 0.852
+07:08:16   ep 8 step 688/1724 loss 3.477 acc 0.845
+07:08:29   ep 8 step 1032/1724 loss 3.538 acc 0.839
+07:08:43   ep 8 step 1376/1724 loss 3.573 acc 0.836
+07:08:56   ep 8 step 1720/1724 loss 3.601 acc 0.834
+07:08:58 ep 8: loss 3.601 acc 0.834 | vox1 EER 0.0756 (leaky 0.0746) rank1 0.826 | train 1.1 min, eval 0.0 min
+07:09:12   ep 9 step 344/1724 loss 3.302 acc 0.857
+07:09:25   ep 9 step 688/1724 loss 3.390 acc 0.851
+07:09:39   ep 9 step 1032/1724 loss 3.447 acc 0.846
+07:09:52   ep 9 step 1376/1724 loss 3.481 acc 0.843
+07:10:06   ep 9 step 1720/1724 loss 3.508 acc 0.841
+07:10:08 ep 9: loss 3.508 acc 0.840 | vox1 EER 0.0740 (leaky 0.0731) rank1 0.826  *best* | train 1.1 min, eval 0.0 min
+07:10:22   ep 10 step 344/1724 loss 3.224 acc 0.862
+07:10:35   ep 10 step 688/1724 loss 3.298 acc 0.857
+07:10:49   ep 10 step 1032/1724 loss 3.361 acc 0.851
+07:11:02   ep 10 step 1376/1724 loss 3.403 acc 0.848
+07:11:16   ep 10 step 1720/1724 loss 3.432 acc 0.845
+07:11:18 ep 10: loss 3.432 acc 0.845 | vox1 EER 0.0728 (leaky 0.0719) rank1 0.827  *best* | train 1.1 min, eval 0.0 min
+07:11:31   ep 11 step 344/1724 loss 3.137 acc 0.869
+[heartbeat] 2026-11-22T07:11:37Z up 0.25 h
+07:11:45   ep 11 step 688/1724 loss 3.236 acc 0.861
+07:11:58   ep 11 step 1032/1724 loss 3.290 acc 0.857
+07:12:12   ep 11 step 1376/1724 loss 3.332 acc 0.853
+07:12:25   ep 11 step 1720/1724 loss 3.359 acc 0.850
+07:12:28 ep 11: loss 3.359 acc 0.850 | vox1 EER 0.0742 (leaky 0.0733) rank1 0.829 | train 1.1 min, eval 0.0 min
+07:12:41   ep 12 step 344/1724 loss 3.092 acc 0.870
+07:12:55   ep 12 step 688/1724 loss 3.180 acc 0.864
+07:13:08   ep 12 step 1032/1724 loss 3.227 acc 0.860
+07:13:22   ep 12 step 1376/1724 loss 3.265 acc 0.857
+07:13:35   ep 12 step 1720/1724 loss 3.294 acc 0.854
+07:13:37 ep 12: loss 3.295 acc 0.854 | vox1 EER 0.0732 (leaky 0.0723) rank1 0.828 | train 1.1 min, eval 0.0 min
+07:13:51   ep 13 step 344/1724 loss 3.033 acc 0.874
+07:14:04   ep 13 step 688/1724 loss 3.108 acc 0.869
+07:14:18   ep 13 step 1032/1724 loss 3.157 acc 0.865
+07:14:31   ep 13 step 1376/1724 loss 3.198 acc 0.862
+07:14:45   ep 13 step 1720/1724 loss 3.231 acc 0.859
+07:14:47 ep 13: loss 3.231 acc 0.859 | vox1 EER 0.0721 (leaky 0.0711) rank1 0.827  *best* | train 1.1 min, eval 0.0 min
+07:15:01   ep 14 step 344/1724 loss 2.954 acc 0.880
+07:15:14   ep 14 step 688/1724 loss 3.033 acc 0.874
+07:15:28   ep 14 step 1032/1724 loss 3.100 acc 0.869
+07:15:41   ep 14 step 1376/1724 loss 3.146 acc 0.865
+07:15:55   ep 14 step 1720/1724 loss 3.170 acc 0.863
+07:15:57 ep 14: loss 3.170 acc 0.863 | vox1 EER 0.0707 (leaky 0.0699) rank1 0.831  *best* | train 1.1 min, eval 0.0 min
+07:16:10   ep 15 step 344/1724 loss 2.920 acc 0.883
+07:16:24   ep 15 step 688/1724 loss 3.000 acc 0.876
+[heartbeat] 2026-11-22T07:16:37Z up 0.33 h
+07:16:37   ep 15 step 1032/1724 loss 3.049 acc 0.873
+07:16:51   ep 15 step 1376/1724 loss 3.086 acc 0.869
+07:17:04   ep 15 step 1720/1724 loss 3.112 acc 0.867
+07:17:07 ep 15: loss 3.113 acc 0.867 | vox1 EER 0.0716 (leaky 0.0707) rank1 0.831 | train 1.1 min, eval 0.0 min
+07:17:20   ep 16 step 344/1724 loss 2.865 acc 0.885
+07:17:34   ep 16 step 688/1724 loss 2.934 acc 0.880
+07:17:47   ep 16 step 1032/1724 loss 2.991 acc 0.876
+07:18:01   ep 16 step 1376/1724 loss 3.027 acc 0.873
+07:18:14   ep 16 step 1720/1724 loss 3.057 acc 0.871
+07:18:16 ep 16: loss 3.057 acc 0.871 | vox1 EER 0.0721 (leaky 0.0712) rank1 0.832 | train 1.1 min, eval 0.0 min
+07:18:30   ep 17 step 344/1724 loss 2.815 acc 0.888
+07:18:43   ep 17 step 688/1724 loss 2.893 acc 0.883
+07:18:57   ep 17 step 1032/1724 loss 2.942 acc 0.880
+07:19:10   ep 17 step 1376/1724 loss 2.974 acc 0.877
+07:19:24   ep 17 step 1720/1724 loss 3.002 acc 0.874
+07:19:26 ep 17: loss 3.002 acc 0.874 | vox1 EER 0.0713 (leaky 0.0705) rank1 0.831 | train 1.1 min, eval 0.0 min
+07:19:40   ep 18 step 344/1724 loss 2.761 acc 0.892
+07:19:53   ep 18 step 688/1724 loss 2.830 acc 0.887
+07:20:07   ep 18 step 1032/1724 loss 2.887 acc 0.883
+07:20:20   ep 18 step 1376/1724 loss 2.923 acc 0.880
+07:20:34   ep 18 step 1720/1724 loss 2.949 acc 0.878
+07:20:36 ep 18: loss 2.949 acc 0.878 | vox1 EER 0.0708 (leaky 0.0699) rank1 0.832 | train 1.1 min, eval 0.0 min
+07:20:49   ep 19 step 344/1724 loss 2.709 acc 0.895
+07:21:03   ep 19 step 688/1724 loss 2.780 acc 0.890
+07:21:16   ep 19 step 1032/1724 loss 2.830 acc 0.887
+07:21:30   ep 19 step 1376/1724 loss 2.866 acc 0.884
+[heartbeat] 2026-11-22T07:21:37Z up 0.42 h
+07:21:43   ep 19 step 1720/1724 loss 2.894 acc 0.881
+07:21:46 ep 19: loss 2.894 acc 0.881 | vox1 EER 0.0718 (leaky 0.0709) rank1 0.834 | train 1.1 min, eval 0.0 min
+07:21:59   ep 20 step 344/1724 loss 2.662 acc 0.899
+07:22:13   ep 20 step 688/1724 loss 2.723 acc 0.894
+07:22:26   ep 20 step 1032/1724 loss 2.775 acc 0.890
+07:22:40   ep 20 step 1376/1724 loss 2.816 acc 0.887
+07:22:53   ep 20 step 1720/1724 loss 2.840 acc 0.885
+07:22:55 ep 20: loss 2.840 acc 0.885 | vox1 EER 0.0707 (leaky 0.0699) rank1 0.833  *best* | train 1.1 min, eval 0.0 min
+07:23:09   ep 21 step 344/1724 loss 2.622 acc 0.901
+07:23:23   ep 21 step 688/1724 loss 2.670 acc 0.897
+07:23:36   ep 21 step 1032/1724 loss 2.723 acc 0.894
+07:23:50   ep 21 step 1376/1724 loss 2.758 acc 0.891
+07:24:03   ep 21 step 1720/1724 loss 2.786 acc 0.889
+07:24:05 ep 21: loss 2.787 acc 0.889 | vox1 EER 0.0717 (leaky 0.0709) rank1 0.833 | train 1.1 min, eval 0.0 min
+07:24:19   ep 22 step 344/1724 loss 2.569 acc 0.905
+07:24:32   ep 22 step 688/1724 loss 2.633 acc 0.899
+07:24:46   ep 22 step 1032/1724 loss 2.675 acc 0.897
+07:24:59   ep 22 step 1376/1724 loss 2.706 acc 0.894
+07:25:13   ep 22 step 1720/1724 loss 2.733 acc 0.892
+07:25:15 ep 22: loss 2.733 acc 0.892 | vox1 EER 0.0706 (leaky 0.0698) rank1 0.835  *best* | train 1.1 min, eval 0.0 min
+07:25:29   ep 23 step 344/1724 loss 2.528 acc 0.907
+07:25:42   ep 23 step 688/1724 loss 2.587 acc 0.902
+07:25:56   ep 23 step 1032/1724 loss 2.623 acc 0.900
+07:26:09   ep 23 step 1376/1724 loss 2.654 acc 0.898
+07:26:23   ep 23 step 1720/1724 loss 2.677 acc 0.896
+07:26:25 ep 23: loss 2.677 acc 0.896 | vox1 EER 0.0712 (leaky 0.0703) rank1 0.833 | train 1.1 min, eval 0.0 min
+[heartbeat] 2026-11-22T07:26:37Z up 0.50 h
+07:26:39   ep 24 step 344/1724 loss 2.482 acc 0.909
+07:26:52   ep 24 step 688/1724 loss 2.530 acc 0.906
+07:27:05   ep 24 step 1032/1724 loss 2.569 acc 0.904
+07:27:19   ep 24 step 1376/1724 loss 2.600 acc 0.901
+07:27:32   ep 24 step 1720/1724 loss 2.626 acc 0.899
+07:27:35 ep 24: loss 2.626 acc 0.899 | vox1 EER 0.0704 (leaky 0.0695) rank1 0.833  *best* | train 1.1 min, eval 0.0 min
+07:27:48   ep 25 step 344/1724 loss 2.436 acc 0.912
+07:28:02   ep 25 step 688/1724 loss 2.490 acc 0.909
+07:28:15   ep 25 step 1032/1724 loss 2.525 acc 0.906
+07:28:29   ep 25 step 1376/1724 loss 2.552 acc 0.904
+07:28:42   ep 25 step 1720/1724 loss 2.574 acc 0.903
+07:28:44 ep 25: loss 2.574 acc 0.903 | vox1 EER 0.0705 (leaky 0.0697) rank1 0.834 | train 1.1 min, eval 0.0 min
+07:28:58   ep 26 step 344/1724 loss 2.402 acc 0.914
+07:29:12   ep 26 step 688/1724 loss 2.447 acc 0.911
+07:29:25   ep 26 step 1032/1724 loss 2.474 acc 0.910
+07:29:39   ep 26 step 1376/1724 loss 2.502 acc 0.907
+07:29:52   ep 26 step 1720/1724 loss 2.521 acc 0.906
+07:29:54 ep 26: loss 2.521 acc 0.906 | vox1 EER 0.0701 (leaky 0.0692) rank1 0.834  *best* | train 1.1 min, eval 0.0 min
+07:30:08   ep 27 step 344/1724 loss 2.344 acc 0.918
+07:30:21   ep 27 step 688/1724 loss 2.387 acc 0.915
+07:30:35   ep 27 step 1032/1724 loss 2.423 acc 0.913
+07:30:48   ep 27 step 1376/1724 loss 2.447 acc 0.911
+07:31:02   ep 27 step 1720/1724 loss 2.469 acc 0.910
+07:31:04 ep 27: loss 2.469 acc 0.909 | vox1 EER 0.0707 (leaky 0.0698) rank1 0.833 | train 1.1 min, eval 0.0 min
+07:31:18   ep 28 step 344/1724 loss 2.322 acc 0.920
+07:31:31   ep 28 step 688/1724 loss 2.354 acc 0.917
+[heartbeat] 2026-11-22T07:31:37Z up 0.58 h
+07:31:45   ep 28 step 1032/1724 loss 2.373 acc 0.916
+07:31:58   ep 28 step 1376/1724 loss 2.396 acc 0.914
+07:32:12   ep 28 step 1720/1724 loss 2.421 acc 0.913
+07:32:14 ep 28: loss 2.421 acc 0.913 | vox1 EER 0.0698 (leaky 0.0689) rank1 0.835  *best* | train 1.1 min, eval 0.0 min
+07:32:27   ep 29 step 344/1724 loss 2.288 acc 0.921
+07:32:41   ep 29 step 688/1724 loss 2.314 acc 0.919
+07:32:54   ep 29 step 1032/1724 loss 2.331 acc 0.919
+07:33:08   ep 29 step 1376/1724 loss 2.351 acc 0.918
+07:33:21   ep 29 step 1720/1724 loss 2.371 acc 0.916
+07:33:24 ep 29: loss 2.372 acc 0.916 | vox1 EER 0.0705 (leaky 0.0697) rank1 0.834 | train 1.1 min, eval 0.0 min
+07:33:37   ep 30 step 344/1724 loss 2.240 acc 0.924
+07:33:51   ep 30 step 688/1724 loss 2.269 acc 0.922
+07:34:04   ep 30 step 1032/1724 loss 2.295 acc 0.921
+07:34:18   ep 30 step 1376/1724 loss 2.311 acc 0.920
+07:34:31   ep 30 step 1720/1724 loss 2.328 acc 0.918
+07:34:34 ep 30: loss 2.328 acc 0.919 | vox1 EER 0.0704 (leaky 0.0695) rank1 0.833 | train 1.1 min, eval 0.0 min
+07:34:47   ep 31 step 344/1724 loss 2.225 acc 0.924
+07:35:01   ep 31 step 688/1724 loss 2.246 acc 0.924
+07:35:14   ep 31 step 1032/1724 loss 2.260 acc 0.923
+07:35:28   ep 31 step 1376/1724 loss 2.275 acc 0.922
+07:35:41   ep 31 step 1720/1724 loss 2.286 acc 0.921
+07:35:43 ep 31: loss 2.287 acc 0.921 | vox1 EER 0.0702 (leaky 0.0693) rank1 0.834 | train 1.1 min, eval 0.0 min
+07:35:57   ep 32 step 344/1724 loss 2.206 acc 0.926
+07:36:10   ep 32 step 688/1724 loss 2.215 acc 0.926
+07:36:24   ep 32 step 1032/1724 loss 2.227 acc 0.925
+[heartbeat] 2026-11-22T07:36:37Z up 0.67 h
+07:36:37   ep 32 step 1376/1724 loss 2.235 acc 0.924
+07:36:51   ep 32 step 1720/1724 loss 2.247 acc 0.924
+07:36:53 ep 32: loss 2.247 acc 0.924 | vox1 EER 0.0703 (leaky 0.0694) rank1 0.834 | train 1.1 min, eval 0.0 min
+07:37:07   ep 33 step 344/1724 loss 2.175 acc 0.929
+07:37:20   ep 33 step 688/1724 loss 2.183 acc 0.928
+07:37:34   ep 33 step 1032/1724 loss 2.197 acc 0.927
+07:37:47   ep 33 step 1376/1724 loss 2.204 acc 0.927
+07:38:01   ep 33 step 1720/1724 loss 2.211 acc 0.926
+07:38:03 ep 33: loss 2.212 acc 0.926 | vox1 EER 0.0701 (leaky 0.0693) rank1 0.834 | train 1.1 min, eval 0.0 min
+07:38:16   ep 34 step 344/1724 loss 2.149 acc 0.930
+07:38:30   ep 34 step 688/1724 loss 2.165 acc 0.929
+07:38:43   ep 34 step 1032/1724 loss 2.163 acc 0.929
+07:38:57   ep 34 step 1376/1724 loss 2.173 acc 0.928
+07:39:10   ep 34 step 1720/1724 loss 2.181 acc 0.928
+07:39:12 ep 34: loss 2.181 acc 0.928 | vox1 EER 0.0704 (leaky 0.0695) rank1 0.834 | train 1.1 min, eval 0.0 min
+07:39:26   ep 35 step 344/1724 loss 2.127 acc 0.932
+07:39:39   ep 35 step 688/1724 loss 2.137 acc 0.931
+07:39:53   ep 35 step 1032/1724 loss 2.145 acc 0.930
+07:40:06   ep 35 step 1376/1724 loss 2.149 acc 0.930
+07:40:20   ep 35 step 1720/1724 loss 2.155 acc 0.930
+07:40:22 ep 35: loss 2.155 acc 0.930 | vox1 EER 0.0700 (leaky 0.0692) rank1 0.835 | train 1.1 min, eval 0.0 min
+07:40:36   ep 36 step 344/1724 loss 2.121 acc 0.931
+07:40:49   ep 36 step 688/1724 loss 2.122 acc 0.931
+07:41:03   ep 36 step 1032/1724 loss 2.127 acc 0.931
+07:41:16   ep 36 step 1376/1724 loss 2.131 acc 0.931
+07:41:30   ep 36 step 1720/1724 loss 2.133 acc 0.930
+07:41:32 ep 36: loss 2.133 acc 0.930 | vox1 EER 0.0703 (leaky 0.0694) rank1 0.834 | train 1.1 min, eval 0.0 min
+[heartbeat] 2026-11-22T07:41:37Z up 0.75 h
+07:41:45   ep 37 step 344/1724 loss 2.104 acc 0.932
+07:41:59   ep 37 step 688/1724 loss 2.113 acc 0.932
+07:42:12   ep 37 step 1032/1724 loss 2.117 acc 0.932
+07:42:26   ep 37 step 1376/1724 loss 2.118 acc 0.932
+07:42:39   ep 37 step 1720/1724 loss 2.115 acc 0.932
+07:42:42 ep 37: loss 2.115 acc 0.932 | vox1 EER 0.0701 (leaky 0.0692) rank1 0.834 | train 1.1 min, eval 0.0 min
+07:42:55   ep 38 step 344/1724 loss 2.095 acc 0.934
+07:43:09   ep 38 step 688/1724 loss 2.106 acc 0.933
+07:43:22   ep 38 step 1032/1724 loss 2.106 acc 0.933
+07:43:36   ep 38 step 1376/1724 loss 2.101 acc 0.933
+07:43:49   ep 38 step 1720/1724 loss 2.103 acc 0.933
+07:43:51 ep 38: loss 2.103 acc 0.933 | vox1 EER 0.0703 (leaky 0.0694) rank1 0.834 | train 1.1 min, eval 0.0 min
+07:44:05   ep 39 step 344/1724 loss 2.085 acc 0.934
+07:44:18   ep 39 step 688/1724 loss 2.095 acc 0.933
+07:44:32   ep 39 step 1032/1724 loss 2.100 acc 0.933
+07:44:45   ep 39 step 1376/1724 loss 2.098 acc 0.933
+07:44:59   ep 39 step 1720/1724 loss 2.097 acc 0.933
+07:45:01 ep 39: loss 2.097 acc 0.933 | vox1 EER 0.0703 (leaky 0.0694) rank1 0.834 | train 1.1 min, eval 0.0 min
+07:45:01 peak RAM 7.2 GB
+07:45:01 done. best epoch 28: vox1 EER 0.0698 rank1 0.835
+history_F_sparse24_join3.json best: {'epoch': 28, 'eer': 0.06977561837637344, 'eer_leaky': 0.0688778915498498, 'rank1': 0.8347602480713961}
+  ep  0 loss 5.818 acc 0.168 EER 0.1275 leaky 0.1261 rank1 0.582
+  ep  1 loss 2.997 acc 0.585 EER 0.1022 leaky 0.1010 rank1 0.711
+  ep  2 loss 2.708 acc 0.721 EER 0.0923 leaky 0.0912 rank1 0.759
+  ep  3 loss 2.989 acc 0.769 EER 0.0853 leaky 0.0842 rank1 0.783
+  ep  4 loss 3.449 acc 0.794 EER 0.0822 leaky 0.0812 rank1 0.801
+  ep  5 loss 4.025 acc 0.807 EER 0.0786 leaky 0.0777 rank1 0.811
+  ep  6 loss 3.830 acc 0.819 EER 0.0758 leaky 0.0749 rank1 0.819
+  ep  7 loss 3.701 acc 0.827 EER 0.0748 leaky 0.0739 rank1 0.821
+  ep  8 loss 3.601 acc 0.834 EER 0.0756 leaky 0.0746 rank1 0.826
+  ep  9 loss 3.508 acc 0.840 EER 0.0740 leaky 0.0731 rank1 0.826
+  ep 10 loss 3.432 acc 0.845 EER 0.0728 leaky 0.0719 rank1 0.827
+  ep 11 loss 3.359 acc 0.850 EER 0.0742 leaky 0.0733 rank1 0.829
+  ep 12 loss 3.295 acc 0.854 EER 0.0732 leaky 0.0723 rank1 0.828
+  ep 13 loss 3.231 acc 0.859 EER 0.0721 leaky 0.0711 rank1 0.827
+  ep 14 loss 3.170 acc 0.863 EER 0.0707 leaky 0.0699 rank1 0.831
+  ep 15 loss 3.113 acc 0.867 EER 0.0716 leaky 0.0707 rank1 0.831
+  ep 16 loss 3.057 acc 0.871 EER 0.0721 leaky 0.0712 rank1 0.832
+  ep 17 loss 3.002 acc 0.874 EER 0.0713 leaky 0.0705 rank1 0.831
+  ep 18 loss 2.949 acc 0.878 EER 0.0708 leaky 0.0699 rank1 0.832
+  ep 19 loss 2.894 acc 0.881 EER 0.0718 leaky 0.0709 rank1 0.834
+  ep 20 loss 2.840 acc 0.885 EER 0.0707 leaky 0.0699 rank1 0.833
+  ep 21 loss 2.787 acc 0.889 EER 0.0717 leaky 0.0709 rank1 0.833
+  ep 22 loss 2.733 acc 0.892 EER 0.0706 leaky 0.0698 rank1 0.835
+  ep 23 loss 2.677 acc 0.896 EER 0.0712 leaky 0.0703 rank1 0.833
+  ep 24 loss 2.626 acc 0.899 EER 0.0704 leaky 0.0695 rank1 0.833
+  ep 25 loss 2.574 acc 0.903 EER 0.0705 leaky 0.0697 rank1 0.834
+  ep 26 loss 2.521 acc 0.906 EER 0.0701 leaky 0.0692 rank1 0.834
+  ep 27 loss 2.469 acc 0.909 EER 0.0707 leaky 0.0698 rank1 0.833
+  ep 28 loss 2.421 acc 0.913 EER 0.0698 leaky 0.0689 rank1 0.835
+  ep 29 loss 2.372 acc 0.916 EER 0.0705 leaky 0.0697 rank1 0.834
+  ep 30 loss 2.328 acc 0.919 EER 0.0704 leaky 0.0695 rank1 0.833
+  ep 31 loss 2.287 acc 0.921 EER 0.0702 leaky 0.0693 rank1 0.834
+  ep 32 loss 2.247 acc 0.924 EER 0.0703 leaky 0.0694 rank1 0.834
+  ep 33 loss 2.212 acc 0.926 EER 0.0701 leaky 0.0693 rank1 0.834
+  ep 34 loss 2.181 acc 0.928 EER 0.0704 leaky 0.0695 rank1 0.834
+  ep 35 loss 2.155 acc 0.930 EER 0.0700 leaky 0.0692 rank1 0.835
+  ep 36 loss 2.133 acc 0.930 EER 0.0703 leaky 0.0694 rank1 0.834
+  ep 37 loss 2.115 acc 0.932 EER 0.0701 leaky 0.0692 rank1 0.834
+  ep 38 loss 2.103 acc 0.933 EER 0.0703 leaky 0.0694 rank1 0.834
+  ep 39 loss 2.097 acc 0.933 EER 0.0703 leaky 0.0694 rank1 0.834
+/usr/local/lib/python3.12/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+[NbConvertApp] Writing 96939 bytes to __notebook__.ipynb
+[NbConvertApp] Converting notebook __notebook__.ipynb to html
+[NbConvertApp] Writing 576619 bytes to __results__.html

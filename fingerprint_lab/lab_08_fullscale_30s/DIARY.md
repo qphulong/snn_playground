@@ -101,3 +101,33 @@ steps; lab 6 1.5 min) -> 40 epochs well under 1.5 h per run. Smoke EERs (2 epoch
 0.1736, shuffled 0.2110 (lab 6 smoke: 0.1806 / 0.2179). Output: scratchpad only.
 
 Next: step 8, real and `--shuffle-weights` 40 epochs, settings = v86 / v87, needs the user's go.
+
+## 2026-11-22 — full backend on 30 s windows: real 0.0698, shuffled 0.1519, gap 0.0821 (user: "push the 2 full be runs")
+
+v90 / v91 sat QUEUED, the user stopped them; repushed unchanged as qphulong `ann-backend-triplet-fingerprints` **v92**
+(real) / **v93** (`--shuffle-weights`), code@0a05107, settings = v86 / v87, 40 epochs each, both COMPLETE in 57 min,
+peak RAM 7.2 / 7.2 GB. Logs pulled per version with `watch_sessions.read_log` (`kaggle kernels output <slug>/<N>` ignores
+N and returns the latest version's files): `results/logs/backend_v92_real.log`, `backend_v93_shuffled.log`.
+
+| run | best (epoch) | mean ep10-39 | final | rank-1 best |
+|---|---|---|---|---|
+| **v92 real, 30 s windows (mean 20.8 s)** | **0.0698** (28) | **0.0710** | **0.0703** | **0.835** |
+| v93 shuffled, 30 s windows | 0.1519 (5) | 0.1633 | 0.1701 | 0.460 |
+| lab 6 v86 real, 15 s windows (mean 12.6 s) | 0.0721 (22) | 0.0733 | 0.0723 | 0.806 |
+| lab 6 v87 shuffled, 15 s windows | 0.1608 (5) | 0.1719 | 0.1783 | 0.427 |
+
+Rules (PLAN.md, proposed before the runs; the user had not fixed them):
+- real best < 0.0721, mean < 0.0733, final < 0.0723: **YES** on all three (-0.0023 / -0.0023 / -0.0020). Small: one
+  backend seed per arm, seed noise at full scale not measured.
+- gap shuffled - real (best) > 0.0887: **NO**, 0.0821 (-0.0066). Mean-gap 0.0923 (lab 6 0.0986), final-gap 0.0998
+  (lab 6 0.1060): lower on every measure.
+- leak check: not run yet.
+
+Reading: 1.65x the audio per fingerprint lowered the real EER a little (-0.0023) and the rates-only control more
+(0.1608 -> 0.1519, -0.0089). Real / shuffled best 0.45 -> 0.46: the weights' share relative to the control is about the
+same. Real still improves until about epoch 28 and is flat after (0.0700-0.0705 over ep 26-39); shuffled peaks at ep 5
+and overfits, as in lab 6. 0.70x training rows (441k vs 635k) worked against the 30 s run. Test clips are longer than
+lab 6's, so the EER drop is partly the easier test, not only a better fingerprint.
+
+Checkpoints: v92's `best_*.pt` cannot be fetched by the CLI (latest only = v93); the leak check needs a way to get it
+(per-version output API, or a rerun) before step 9.
