@@ -82,3 +82,10 @@ Next: step 6, the user uploads `outputs_w6/` as a new version of the fingerprint
 Flattened for upload (user: "flattern the files so i can upload them in 1 go"): the 114 npz hard-linked into
 `outputs_w6_flat/` (gitignored, no extra disk), as lab 6's `outputs_w3_flat/`: 38 per seed, 21 vox1 + 93 vox2; file names
 already unique (`fp_<version>__<corpus>__<shard>.npz`), the backend globs `fp_<version>__<corpus>__*.npz`.
+
+## 2026-11-22 — dataset uploaded (user: "i uploaded them, please check")
+
+The user uploaded the 114 npz of `outputs_w6_flat/` as a NEW VERSION of `qphulong/vox1and2-fingerprints-tripletstdp`
+(03:01 UTC). Checked: status ready, 114 files, names and byte sizes equal to the local files, 6.15 GB. The latest version
+holds only the 30 s window files; lab 6's 15 s files (same names) live in the previous version (pin it for option B /
+reruns of v86 / v87).
