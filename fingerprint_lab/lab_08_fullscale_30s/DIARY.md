@@ -146,3 +146,17 @@ Checkpoints fetched per version with `ApiListKernelSessionOutputRequest(version_
   cross-shard 0.0696; shuffled 0.1517 / 0.1536 / 0.1514 -> cross-shard pairs are not easier: no leak. Per shard (real)
   0.065-0.077.
 So the 30 s system's 0.0698 stands as clean. `leak_data/` (gitignored, 2 checkpoints, 18 MB) kept until the user says.
+
+## 2026-11-22 — option B launched, unattended (user: "ok push option B, can you do it without me watching")
+
+2 more backend seeds (1235, 1236; v86 / v92 used 1234) for the 15 s and the 30 s systems, settings otherwise = v86 / v92.
+- 15 s data = dataset version 29 (8.85 GB, lab 6's upload; version 30 = 30 s). Kernel metadata cannot pin a version
+  (`/versions/29` refused at push), and kagglehub's in-Kaggle attach refuses new versions in pushed sessions (test
+  `fp-dataset-pin-test` v1 ERROR). Working path (`fp-dataset-pin-test-http` v1): `DISABLE_KAGGLE_CACHE=true` ->
+  kagglehub downloads the public dataset over HTTP (6.42 GB zip, 178 s), then **every one of the 114 file sizes is checked
+  against `kernels/dataset_v29_sizes.json`** (listed by the API), else the notebook stops. `build_ann_notebook.py
+  --data-version 29`; unpinned builds unchanged (diff = label only).
+- `option_b.py push` + `watch` (nohup, log `results/logs/option_b_run.log`, state `kernels/option_b.json`): never
+  cancels; when all have ended, pulls each log per version (also v86 and v92 as seed 1234) -> `results/option_b.json`.
+- Pushed 16:46-16:50: phlongquan `ann-backend-triplet-fingerprints` v8 (15 s, seed 1235), v9 (15 s, 1236); qphulong
+  v94 (30 s, 1235), v95 (30 s, 1236). All QUEUED at 16:51.

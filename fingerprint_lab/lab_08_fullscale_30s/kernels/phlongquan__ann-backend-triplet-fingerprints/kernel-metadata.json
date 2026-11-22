@@ -1,0 +1,19 @@
+{
+  "id": "phlongquan/ann-backend-triplet-fingerprints",
+  "title": "ANN backend Triplet Fingerprints",
+  "code_file": "ann-backend-triplet-fingerprints.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "gpu"
+  ],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

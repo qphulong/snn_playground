@@ -49,3 +49,7 @@
 | 2026-11-22 13:57 | qphulong | ann-backend-triplet-fingerprints | 93 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --shuffle-weights code@0a05107 2026-11-22 13:57 | lab_08 30 s: shuffled, 40 epochs, repush (v91 queued, stopped by user) (approved) |
 | 2026-11-22 16:28 | phlongquan | fp-dataset-pin-test | 1 | kagglehub fetch of dataset v29 + size check (CPU) | lab_08 option B: pin test |
 | 2026-11-22 16:42 | phlongquan | fp-dataset-pin-test-http | 1 | pin test (CPU) | lab_08 option B: dataset v29 fetch test |
+| 2026-11-22 16:46 | phlongquan | ann-backend-triplet-fingerprints | 8 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --seed 1235 data v29 code@765c771 2026-11-22 16:46 | lab_08 option B w3_seed1235 (approved) |
+| 2026-11-22 16:47 | phlongquan | ann-backend-triplet-fingerprints | 9 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --seed 1236 data v29 code@765c771 2026-11-22 16:47 | lab_08 option B w3_seed1236 (approved) |
+| 2026-11-22 16:49 | qphulong | ann-backend-triplet-fingerprints | 94 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --seed 1235 code@765c771 2026-11-22 16:48 | lab_08 option B w6_seed1235 (approved) |
+| 2026-11-22 16:50 | qphulong | ann-backend-triplet-fingerprints | 95 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --seed 1236 code@765c771 2026-11-22 16:50 | lab_08 option B w6_seed1236 (approved) |
