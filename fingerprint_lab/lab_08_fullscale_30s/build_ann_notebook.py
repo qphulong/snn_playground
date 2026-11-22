@@ -30,15 +30,36 @@ def git_rev():
     return rev + ("+dirty" if run("git", "status", "--porcelain", "--", "ann_backend.py") else "")
 
 
+def pinned_data(version):
+    """Notebook code that fetches an older dataset version with kagglehub (kernel metadata can only attach the latest)
+    and stops unless every file's size equals kernels/dataset_v<version>_sizes.json (listed by the Kaggle API)."""
+    sizes = json.load(open(os.path.join(HERE, "kernels", f"dataset_v{version}_sizes.json")))
+    return (f"import json, kagglehub\n"
+            f"SIZES = json.loads({json.dumps(json.dumps(sizes, sort_keys=True))})\n"
+            f"for attempt in range(1, 6):\n"
+            f"    try:\n"
+            f"        DATA = kagglehub.dataset_download(\"{DATA_OWNER}/{DATASET}/versions/{version}\")\n"
+            f"        break\n"
+            f"    except Exception as e:   # noqa: BLE001\n"
+            f"        print('kagglehub try', attempt, 'failed:', repr(e)[:300], flush=True)\n"
+            f"        if attempt == 5:\n"
+            f"            raise\n"
+            f"        time.sleep(60 * attempt)\n"
+            f"print('kagglehub', kagglehub.__version__, '->', DATA, flush=True)\n"
+            f"bad = [n for n, s in SIZES.items() if not os.path.exists(f'{{DATA}}/{{n}}') or os.path.getsize(f'{{DATA}}/{{n}}') != s]\n"
+            f"assert not bad, ('dataset version mismatch', len(bad), bad[:5])\n"
+            f"print('dataset v{version}:', len(SIZES), 'file sizes match', flush=True)\n")
+
+
 def lines(s):
     return s.splitlines(keepends=True)
 
 
-def build(family, smoke, epochs, extra="", runs=None, owner=OWNER):
+def build(family, smoke, epochs, extra="", runs=None, owner=OWNER, data_version=None):
     runs = runs if runs else [extra]                          # one ann_backend.py call per entry, in order
     extra = " | ".join(x or "(default)" for x in runs) if len(runs) > 1 else runs[0]
     label = (f"ANN attn {family} {'smoke' if smoke else f'e{epochs}'}{' ' + extra if extra else ''} "
-             f"code@{git_rev()} {time.strftime('%Y-%m-%d %H:%M')}")
+             f"{f'data v{data_version} ' if data_version else ''}code@{git_rev()} {time.strftime('%Y-%m-%d %H:%M')}")
     src = open(os.path.join(HERE, "ann_backend.py")).read()
     doc = src.split('"""')[1].strip()
     base = f"--family {family} " + ("--smoke" if smoke else f"--epochs {epochs}")
@@ -70,8 +91,8 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER):
                  "        if os.path.isdir(f\"{base}/{rel}\"):\n"
                  "            return f\"{base}/{rel}\"\n"
                  "    raise FileNotFoundError((rel, os.listdir(\"/kaggle/input\")))\n"
-                 f"DATA = find(\"{DATASET}\")\n"
-                 "for v in VERSIONS:\n"
+                 + (pinned_data(data_version) if data_version else f"DATA = find(\"{DATASET}\")\n")
+                 + "for v in VERSIONS:\n"
                  "    print(DATA, len([f for f in os.listdir(DATA) if f.startswith(f'fp_{v}__')]), 'files for', v)\n"),
         ("code", "%%writefile ann_backend.py\n" + src),
         *[("code", f"FL = FLAGS[{i}]\n"
@@ -96,7 +117,7 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER):
     json.dump(nb, open(os.path.join(kd, f"{SLUG}.ipynb"), "w"), indent=1)
     json.dump(dict(id=f"{owner}/{SLUG}", title=TITLE, code_file=f"{SLUG}.ipynb", language="python",
                    kernel_type="notebook", is_private=False, enable_gpu=True, enable_tpu=False,
-                   enable_internet=True, keywords=["gpu"], dataset_sources=[f"{DATA_OWNER}/{DATASET}"],
+                   enable_internet=True, keywords=["gpu"], dataset_sources=[] if data_version else [f"{DATA_OWNER}/{DATASET}"],
                    kernel_sources=[], competition_sources=[], model_sources=[],
                    machine_shape="NvidiaTeslaT4"),
               open(os.path.join(kd, "kernel-metadata.json"), "w"), indent=2)
@@ -112,7 +133,8 @@ if __name__ == "__main__":
     ap.add_argument("--owner", default=OWNER, help="account that owns the notebook (token in ~/.kaggle/accounts)")
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--extra", default="", help="more ann_backend.py flags, e.g. '--batch 512'")
+    ap.add_argument("--data-version", type=int, help="pin an older dataset version (fetched with kagglehub)")
     ap.add_argument("--runs", nargs="+", help="several runs in one session: one flag string each ('' = default)")
     a = ap.parse_args()
     assert not (a.runs and a.extra), "--runs or --extra, not both"
-    build(a.family, a.smoke, a.epochs, a.extra, a.runs, a.owner)
+    build(a.family, a.smoke, a.epochs, a.extra, a.runs, a.owner, a.data_version)
