@@ -1,18 +1,1 @@
-{
- "w6_seed1235": {
-  "owner": "qphulong",
-  "version": 100,
-  "seed": 1235,
-  "data_version": 30,
-  "last": "CANCEL_ACKNOWLEDGED",
-  "end": "CANCEL_ACKNOWLEDGED"
- },
- "w6_seed1236": {
-  "owner": "qphulong",
-  "version": 101,
-  "seed": 1236,
-  "data_version": 30,
-  "last": "CANCEL_ACKNOWLEDGED",
-  "end": "CANCEL_ACKNOWLEDGED"
- }
-}
+{}

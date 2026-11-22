@@ -169,3 +169,6 @@ qphulong v94/v95, v96/v97 (30 s, seeds 1235/1236: cancelled in queue); v98 queue
 (EER 0.1244; v92 ep 0 was 0.1275) before being cancelled. All recorded in kernels/option_b_cancelled.json.
 State reset (kernels/option_b.json empty): to resume, `option_b.py push && option_b.py watch` relaunches all 4 runs
 unchanged (needs the user's go).
+
+### 2026-11-22 20:54 — option B 30 s retry, cancelled again in queue
+Repushed only the 30 s runs (`option_b.py push w6`, new name filter): qphulong v100 (seed 1235), v101 (seed 1236). Both stuck in QUEUED; user cancelled them. Added to kernels/option_b_cancelled.json, state reset to `{}`. No option B results yet. Resume: `option_b.py push w6 && option_b.py watch` (30 s only) or `option_b.py push && option_b.py watch` (all 4), on the user's go.
