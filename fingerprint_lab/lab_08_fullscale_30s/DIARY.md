@@ -131,3 +131,18 @@ lab 6's, so the EER drop is partly the easier test, not only a better fingerprin
 
 Checkpoints: v92's `best_*.pt` cannot be fetched by the CLI (latest only = v93); the leak check needs a way to get it
 (per-version output API, or a rerun) before step 9.
+
+## 2026-11-22 — leak check on 30 s windows: CLEAN (user: "leak check")
+
+Checkpoints fetched per version with `ApiListKernelSessionOutputRequest(version_label="v92"/"v93")` (the CLI's
+`<slug>/<N>` form returns the latest only); v92's history says best ep 28, 0.0698 = the real run. Data: the 21 vox1 npz of
+`outputs_w6_flat/` (bytes = the uploaded files). `leak_check.py --data outputs_w6_flat --join F_sparse24_s1,F_sparse24_s2
+--real v92_... --shuffled v93_...` (CPU, 7 min) -> `results/leak_check_w6.json`, log `results/logs/leak_check_w6.log`.
+33,055 rows, 1,251 speakers, chance 0.162.
+- A. shard decoding on held-out speakers: input rates 0.174, hidden rates 0.173, weights 0.171, input+hidden 0.172,
+  embeddings 0.165 (real and shuffled) -> weights not above the input's own level, embeddings at chance: no session
+  signature.
+- B. re-scoring reproduces Kaggle (real 0.0698, shuffled 0.1517 vs 0.1519). Real: all 0.0698, same-shard impostors 0.0706,
+  cross-shard 0.0696; shuffled 0.1517 / 0.1536 / 0.1514 -> cross-shard pairs are not easier: no leak. Per shard (real)
+  0.065-0.077.
+So the 30 s system's 0.0698 stands as clean. `leak_data/` (gitignored, 2 checkpoints, 18 MB) kept until the user says.
