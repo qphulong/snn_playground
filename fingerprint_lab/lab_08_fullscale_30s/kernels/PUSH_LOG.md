@@ -41,3 +41,5 @@
 | 2026-11-20 09:40 | longquanph | prepare-fingerprint-tripletstdp | 60 | vox1 s05 k=2 w=6 aug=0 F+s1+s2 code@66eec97 2026-11-20 09:39 | scheduled 09:40:00, pushed 09:39:59 |
 | 2026-11-20 09:41 | longquanph | prepare-fingerprint-tripletstdp | 61 | vox1 s06 k=2 w=6 aug=0 F+s1+s2 code@66eec97 2026-11-20 09:40 | scheduled 09:41:00, pushed 09:41:00 |
 | 2026-11-20 09:42 | longquanph | prepare-fingerprint-tripletstdp | 62 | vox1 s07 k=2 w=6 aug=0 F+s1+s2 code@66eec97 2026-11-20 09:41 | scheduled 09:42:00, pushed 09:42:00 |
+| 2026-11-22 13:09 | qphulong | ann-backend-triplet-fingerprints | 88 | ANN attn F smoke --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 | --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --shuffle-weights code@b8813b8 2026-11-22 13:09 | lab_08 30 s windows backend smoke, real + shuffled (approved) |
+| 2026-11-22 13:30 | qphulong | ann-backend-triplet-fingerprints | 89 | ANN attn F smoke --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 | --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --shuffle-weights code@b8813b8 2026-11-22 13:09 | lab_08 backend smoke, repush (v88 queued 20 min, cancelled by user) (approved) |

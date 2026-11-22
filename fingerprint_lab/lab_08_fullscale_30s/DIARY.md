@@ -89,3 +89,15 @@ The user uploaded the 114 npz of `outputs_w6_flat/` as a NEW VERSION of `qphulon
 (03:01 UTC). Checked: status ready, 114 files, names and byte sizes equal to the local files, 6.15 GB. The latest version
 holds only the 30 s window files; lab 6's 15 s files (same names) live in the previous version (pin it for option B /
 reruns of v86 / v87).
+
+## 2026-11-22 — backend smoke on 30 s windows passed (user: "smoke test go", then "push smoke test again")
+
+v88 (code@b8813b8) sat QUEUED 20 min with no T4; the user cancelled it. Repushed unchanged as qphulong
+`ann-backend-triplet-fingerprints` **v89** (real + shuffled `--smoke` in one T4 session): RUNNING at once, COMPLETE in
+6 min. 38 files per network found, all rows match across the 3 networks (vox2 and vox1); first load 241 s (cold
+mount; second run 14 s); train 441,344 rows (smoke: 40,000, 5,920 speakers), eval 33,055 rows / 1,251 speakers / 22,496
+sessions; W (4, 20, 72). **Peak RAM 6.6 GB** (lab 6: 9.0). **37 ms/step, about 1.1 min per full-data epoch** (1,724
+steps; lab 6 1.5 min) -> 40 epochs well under 1.5 h per run. Smoke EERs (2 epochs on 40k rows, not a result): real
+0.1736, shuffled 0.2110 (lab 6 smoke: 0.1806 / 0.2179). Output: scratchpad only.
+
+Next: step 8, real and `--shuffle-weights` 40 epochs, settings = v86 / v87, needs the user's go.
