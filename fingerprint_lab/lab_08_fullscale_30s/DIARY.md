@@ -160,3 +160,12 @@ So the 30 s system's 0.0698 stands as clean. `leak_data/` (gitignored, 2 checkpo
   cancels; when all have ended, pulls each log per version (also v86 and v92 as seed 1234) -> `results/option_b.json`.
 - Pushed 16:46-16:50: phlongquan `ann-backend-triplet-fingerprints` v8 (15 s, seed 1235), v9 (15 s, 1236); qphulong
   v94 (30 s, 1235), v95 (30 s, 1236). All QUEUED at 16:51.
+
+## 2026-11-22 evening — option B paused (Kaggle queue trouble)
+
+No option B run finished. Pushed and cancelled by the user while queued (or just started):
+phlongquan v8/v9 (15 s, seeds 1235/1236, data v29: queued 16:46–19:50, never started);
+qphulong v94/v95, v96/v97 (30 s, seeds 1235/1236: cancelled in queue); v98 queued, v99 started and reached ep 0
+(EER 0.1244, same as earlier runs' ep 0 range) before being cancelled. All recorded in kernels/option_b_cancelled.json.
+State reset (kernels/option_b.json empty): to resume, `option_b.py push && option_b.py watch` relaunches all 4 runs
+unchanged (needs the user's go).
