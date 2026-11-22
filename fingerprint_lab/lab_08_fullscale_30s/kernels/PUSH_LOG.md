@@ -55,3 +55,5 @@
 | 2026-11-22 16:50 | qphulong | ann-backend-triplet-fingerprints | 95 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --seed 1236 code@765c771 2026-11-22 16:50 | lab_08 option B w6_seed1236 (approved) |
 | 2026-11-22 19:37 | qphulong | ann-backend-triplet-fingerprints | 96 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --seed 1235 code@afa910f 2026-11-22 19:37 | lab_08 option B w6_seed1235 (approved) |
 | 2026-11-22 19:38 | qphulong | ann-backend-triplet-fingerprints | 97 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --seed 1236 code@afa910f 2026-11-22 19:38 | lab_08 option B w6_seed1236 (approved) |
+| 2026-11-22 19:44 | qphulong | ann-backend-triplet-fingerprints | 98 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --seed 1235 code@8d23d7d 2026-11-22 19:44 | lab_08 option B w6_seed1235 (approved) |
+| 2026-11-22 19:45 | qphulong | ann-backend-triplet-fingerprints | 99 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --seed 1236 code@8d23d7d 2026-11-22 19:45 | lab_08 option B w6_seed1236 (approved) |
