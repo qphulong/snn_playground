@@ -1,7 +1,7 @@
 """option_b.py — lab_08 option B, unattended: 2 more backend seeds for the 15 s system (dataset v29, lab 6 v86) and
 for the 30 s system (dataset v30 = latest, v92). Same settings as v86 / v92 except --seed (default 1234 -> 1235, 1236).
 
-  python option_b.py push            # build + push the 4 runs (retries on network errors), writes kernels/option_b.json
+  python option_b.py push [w6]       # build + push the 4 runs (or only names starting with w6) (retries on network errors), writes kernels/option_b.json
   python option_b.py watch           # poll every version until all have ended (never cancels), then summarize
   python option_b.py summarize       # logs per version -> results/option_b.json + results/logs/backend_v*_*.log
 
@@ -53,9 +53,11 @@ def save(st):
     json.dump(st, open(STATE, "w"), indent=1)
 
 
-def push():
+def push(only=""):
     st = load()
     for name, owner, dv, seed in RUNS:
+        if not name.startswith(only):
+            continue
         if name in st:
             log(f"{name}: already pushed as {owner} v{st[name]['version']}")
             continue
@@ -152,4 +154,4 @@ def summarize():
 
 
 if __name__ == "__main__":
-    {"push": push, "watch": watch, "summarize": summarize}[sys.argv[1]]()
+    {"push": push, "watch": watch, "summarize": summarize}[sys.argv[1]](*sys.argv[2:])
