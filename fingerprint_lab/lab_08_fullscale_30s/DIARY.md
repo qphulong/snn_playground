@@ -166,6 +166,6 @@ So the 30 s system's 0.0698 stands as clean. `leak_data/` (gitignored, 2 checkpo
 No option B run finished. Pushed and cancelled by the user while queued (or just started):
 phlongquan v8/v9 (15 s, seeds 1235/1236, data v29: queued 16:46–19:50, never started);
 qphulong v94/v95, v96/v97 (30 s, seeds 1235/1236: cancelled in queue); v98 queued, v99 started and reached ep 0
-(EER 0.1244, same as earlier runs' ep 0 range) before being cancelled. All recorded in kernels/option_b_cancelled.json.
+(EER 0.1244; v92 ep 0 was 0.1275) before being cancelled. All recorded in kernels/option_b_cancelled.json.
 State reset (kernels/option_b.json empty): to resume, `option_b.py push && option_b.py watch` relaunches all 4 runs
 unchanged (needs the user's go).
