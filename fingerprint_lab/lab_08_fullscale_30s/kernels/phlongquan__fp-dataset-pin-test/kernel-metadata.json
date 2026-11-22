@@ -8,7 +8,9 @@
   "enable_gpu": false,
   "enable_tpu": false,
   "enable_internet": true,
-  "dataset_sources": [],
+  "dataset_sources": [
+    "qphulong/vox1and2-fingerprints-tripletstdp/versions/29"
+  ],
   "kernel_sources": [],
   "competition_sources": [],
   "model_sources": []

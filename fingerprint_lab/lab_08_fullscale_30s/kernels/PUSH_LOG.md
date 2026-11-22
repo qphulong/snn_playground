@@ -47,3 +47,5 @@
 | 2026-11-22 13:47 | qphulong | ann-backend-triplet-fingerprints | 91 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --shuffle-weights code@b32f02c 2026-11-22 13:47 | lab_08 30 s windows: shuffled, 40 epochs (settings as v87) (approved) |
 | 2026-11-22 13:56 | qphulong | ann-backend-triplet-fingerprints | 92 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 code@0a05107 2026-11-22 13:56 | lab_08 30 s: real, 40 epochs, repush (v90 queued, stopped by user) (approved) |
 | 2026-11-22 13:57 | qphulong | ann-backend-triplet-fingerprints | 93 | ANN attn F e40 --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2 --shuffle-weights code@0a05107 2026-11-22 13:57 | lab_08 30 s: shuffled, 40 epochs, repush (v91 queued, stopped by user) (approved) |
+| 2026-11-22 16:28 | phlongquan | fp-dataset-pin-test | 1 | kagglehub fetch of dataset v29 + size check (CPU) | lab_08 option B: pin test |
+| 2026-11-22 16:42 | phlongquan | fp-dataset-pin-test-http | 1 | pin test (CPU) | lab_08 option B: dataset v29 fetch test |

@@ -1,0 +1,15 @@
+{
+  "id": "phlongquan/fp-dataset-pin-test-http",
+  "title": "FP Dataset Pin Test Http",
+  "code_file": "fp-dataset-pin-test-http.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}

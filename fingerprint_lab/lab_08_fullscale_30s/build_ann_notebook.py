@@ -31,24 +31,36 @@ def git_rev():
 
 
 def pinned_data(version):
-    """Notebook code that fetches an older dataset version with kagglehub (kernel metadata can only attach the latest)
-    and stops unless every file's size equals kernels/dataset_v<version>_sizes.json (listed by the Kaggle API)."""
+    """Notebook code for an older dataset version (kernel metadata cannot pin one: `/versions/N` is refused at push).
+    A mounted copy with the right sizes is used if any; otherwise kagglehub downloads it over HTTP (DISABLE_KAGGLE_CACHE: the in-Kaggle attach path
+    refuses new versions in pushed sessions). Stops unless every file's size equals kernels/dataset_v<version>_sizes.json."""
     sizes = json.load(open(os.path.join(HERE, "kernels", f"dataset_v{version}_sizes.json")))
-    return (f"import json, kagglehub\n"
+    return (f"import json, glob\n"
             f"SIZES = json.loads({json.dumps(json.dumps(sizes, sort_keys=True))})\n"
-            f"for attempt in range(1, 6):\n"
-            f"    try:\n"
-            f"        DATA = kagglehub.dataset_download(\"{DATA_OWNER}/{DATASET}/versions/{version}\")\n"
-            f"        break\n"
-            f"    except Exception as e:   # noqa: BLE001\n"
-            f"        print('kagglehub try', attempt, 'failed:', repr(e)[:300], flush=True)\n"
-            f"        if attempt == 5:\n"
-            f"            raise\n"
-            f"        time.sleep(60 * attempt)\n"
-            f"print('kagglehub', kagglehub.__version__, '->', DATA, flush=True)\n"
-            f"bad = [n for n, s in SIZES.items() if not os.path.exists(f'{{DATA}}/{{n}}') or os.path.getsize(f'{{DATA}}/{{n}}') != s]\n"
-            f"assert not bad, ('dataset version mismatch', len(bad), bad[:5])\n"
-            f"print('dataset v{version}:', len(SIZES), 'file sizes match', flush=True)\n")
+            f"def size_ok(d):\n"
+            f"    return [n for n, s in SIZES.items() if not os.path.exists(f'{{d}}/{{n}}') or os.path.getsize(f'{{d}}/{{n}}') != s]\n"
+            f"DATA = None\n"
+            f"for d in sorted({{os.path.dirname(p) for p in glob.glob('/kaggle/input/**/fp_F_sparse24__vox1__dev_01.npz', recursive=True)}}):\n"
+            f"    bad = size_ok(d)\n"
+            f"    print('mounted', d, 'mismatching files:', len(bad), flush=True)\n"
+            f"    if not bad:\n"
+            f"        DATA = d\n"
+            f"if DATA is None:\n"
+            f"    os.environ['DISABLE_KAGGLE_CACHE'] = 'true'\n"
+            f"    import kagglehub\n"
+            f"    for attempt in range(1, 6):\n"
+            f"        try:\n"
+            f"            DATA = kagglehub.dataset_download(\"{DATA_OWNER}/{DATASET}/versions/{version}\")\n"
+            f"            break\n"
+            f"        except Exception as e:   # noqa: BLE001\n"
+            f"            print('kagglehub try', attempt, 'failed:', repr(e)[:400], flush=True)\n"
+            f"            if attempt == 5:\n"
+            f"                raise\n"
+            f"            time.sleep(60 * attempt)\n"
+            f"    print('kagglehub', kagglehub.__version__, '->', DATA, flush=True)\n"
+            f"    bad = size_ok(DATA)\n"
+            f"    assert not bad, ('dataset version mismatch', len(bad), bad[:5])\n"
+            f"print('dataset v{version}:', len(SIZES), 'file sizes match in', DATA, flush=True)\n")
 
 
 def lines(s):
