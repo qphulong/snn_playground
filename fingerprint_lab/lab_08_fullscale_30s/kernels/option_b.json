@@ -1,30 +1,14 @@
 {
- "w3_seed1235": {
-  "owner": "phlongquan",
-  "version": 8,
-  "seed": 1235,
-  "data_version": 29,
-  "last": "QUEUED"
- },
- "w3_seed1236": {
-  "owner": "phlongquan",
-  "version": 9,
-  "seed": 1236,
-  "data_version": 29,
-  "last": "QUEUED"
- },
  "w6_seed1235": {
   "owner": "qphulong",
-  "version": 96,
+  "version": 100,
   "seed": 1235,
-  "data_version": 30,
-  "last": "QUEUED"
+  "data_version": 30
  },
  "w6_seed1236": {
   "owner": "qphulong",
-  "version": 97,
+  "version": 101,
   "seed": 1236,
-  "data_version": 30,
-  "last": "QUEUED"
+  "data_version": 30
  }
 }
