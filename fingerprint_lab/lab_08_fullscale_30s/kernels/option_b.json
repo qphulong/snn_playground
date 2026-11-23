@@ -4,27 +4,31 @@
   "version": 102,
   "seed": 1235,
   "data_version": 30,
-  "last": "RUNNING"
+  "last": "COMPLETE",
+  "end": "COMPLETE"
  },
  "w6_seed1236": {
   "owner": "qphulong",
   "version": 103,
   "seed": 1236,
   "data_version": 30,
-  "last": "RUNNING"
+  "last": "COMPLETE",
+  "end": "COMPLETE"
  },
  "w3_seed1235": {
   "owner": "phlongquan",
   "version": 10,
   "seed": 1235,
   "data_version": 29,
-  "last": "RUNNING"
+  "last": "COMPLETE",
+  "end": "COMPLETE"
  },
  "w3_seed1236": {
   "owner": "phlongquan",
   "version": 11,
   "seed": 1236,
   "data_version": 29,
-  "last": "RUNNING"
+  "last": "COMPLETE",
+  "end": "COMPLETE"
  }
 }

@@ -172,3 +172,19 @@ unchanged (needs the user's go).
 
 ### 2026-11-22 20:54 — option B 30 s retry, cancelled again in queue
 Repushed only the 30 s runs (`option_b.py push w6`, new name filter): qphulong v100 (seed 1235), v101 (seed 1236). Both stuck in QUEUED; user cancelled them. Added to kernels/option_b_cancelled.json, state reset to `{}`. No option B results yet. Resume: `option_b.py push w6 && option_b.py watch` (30 s only) or `option_b.py push && option_b.py watch` (all 4), on the user's go.
+
+### 2026-11-23 10:41 — option B result: seed noise, 15 s vs 30 s
+Runs: 15 s (dataset v29, size check 114/114 OK) phlongquan v10 (seed 1235), v11 (1236) + lab 6 v86 (1234);
+30 s (dataset v30 = current latest) qphulong v102 (1235), v103 (1236) + v92 (1234). Same settings otherwise, 40 epochs, all COMPLETE.
+
+| vox1 EER | 15 s (1234 / 1235 / 1236) | mean ± sd | 30 s (1234 / 1235 / 1236) | mean ± sd | diff |
+|---|---|---|---|---|---|
+| best epoch | 0.0721 / 0.0715 / 0.0717 | 0.0718 ± 0.0003 | 0.0698 / 0.0701 / 0.0690 | 0.0696 ± 0.0006 | 0.0021 (3.0 %) |
+| mean ep 10-39 | 0.0733 / 0.0730 / 0.0732 | 0.0732 ± 0.0001 | 0.0710 / 0.0712 / 0.0704 | 0.0709 ± 0.0004 | 0.0023 (3.1 %) |
+| final (ep 39) | 0.0723 / 0.0718 / 0.0721 | 0.0721 ± 0.0003 | 0.0703 / 0.0707 / 0.0699 | 0.0703 ± 0.0004 | 0.0018 (2.5 %) |
+
+- Backend seed noise is small: sd 0.0003-0.0006 on best EER (range ≤ 0.0011).
+- 30 s beats 15 s on every metric with no overlap: worst 30 s seed (0.0701) < best 15 s seed (0.0715).
+  Welch t 5.7 (best), 9.2 (mean 10-39); exact permutation p = 1/20 = 0.05 one-sided (the minimum possible with 3 vs 3).
+- Caveat: seeds vary only the backend; each system has one fingerprint dataset (one STDP run), so this is backend noise, not STDP-run noise.
+- Logs: results/logs/backend_<run>_<owner>_v<N>.log; numbers: results/option_b.json.
