@@ -65,3 +65,28 @@ then `run_night.sh results/logs/cs_phase1.txt`).
 
 Cache `cache_j6x8000` rebuild started 2026-11-23 (log `results/logs/cache_j6x8000.log`); phase 1 (CS4, CS16, CS64, CS256)
 starts automatically after it (heartbeat `results/logs/night_heartbeat.log`).
+
+## 2026-11-23 — phase 1 results: NO PASS (every arm ties L30)
+
+Ran 12:23-14:56 (`results/logs/cs_phase1.txt`, logs `results/logs/CS*.log`), all exit 0, about 38 min each. Every arm
+calibrated to L30's exc_scale 23.896 (shuffling keeps the drive), healthy: hidden 20.0 Hz, silent 0.000.
+
+| arm (pieces, mean piece on 22 s) | weights mlp | weights lda | input mlp | input lda | full mlp | full lda | weights vs input (mlp) | dist. same session / speaker |
+|---|---|---|---|---|---|---|---|---|
+| L30_s0 (lab_07, no shuffle) | 0.1422 | 0.1539 | 0.1933 | 0.2258 | 0.1397 | 0.1544 | +0.051 | 0.189 / 0.810 |
+| CS4 (5.6 s) | 0.1433 ± 0.0046 | 0.1515 | 0.1922 | 0.2269 | 0.1389 | 0.1531 | +0.049 | 0.175 / 0.809 |
+| CS16 (1.4 s) | 0.1406 ± 0.0064 | 0.1527 | 0.1938 | 0.2262 | 0.1405 | 0.1524 | +0.053 | 0.169 / 0.809 |
+| CS64 (0.35 s) | 0.1421 ± 0.0026 | 0.1500 | 0.1917 | 0.2283 | 0.1412 | 0.1506 | +0.050 | 0.165 / 0.808 |
+| CS256 (0.09 s) | 0.1431 ± 0.0022 | 0.1496 | 0.1924 | 0.2217 | 0.1423 | 0.1481 | +0.049 | 0.164 / 0.807 |
+
+- **Sieve (>= 0.01 better than L30_s0 on BOTH readers): no arm passes.** mlp moves -0.002 to +0.001 (noise); lda is
+  0.001-0.004 better in every arm, at most 0.0043 (CS256), under half the bar and inside the lda's ±0.005.
+  => NO PASS by the fixed rule; no trio, no full-scale plan.
+- Predictions: ties at small n were right; "CS256 hurts" was WRONG — even 0.09 s pieces (near STDP's ~0.1 s memory)
+  leave the speaker identity intact. The weights depend on which short stretches of sound the clip contains, not on their
+  order, down to about 0.1 s pieces; the fake timing at the joins (255 per pass) costs nothing measurable.
+- Only consistent movement: the same-session distance falls with n (0.189 -> 0.164), the speaker distance does not
+  (0.810 -> 0.807). Shuffling removes order-specific detail that two clips of a session do not share; it does not bring
+  clips of the same speaker in other sessions closer. Same-session pairs are never scored, so it does not show in EER.
+- Plain: cut-and-shuffle before every pass gives the same fingerprint as playing the clip as it is. As augmentation it
+  adds nothing for the fingerprint.
