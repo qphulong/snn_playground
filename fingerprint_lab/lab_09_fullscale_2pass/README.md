@@ -13,4 +13,4 @@ Network = F_sparse24x3 unchanged (user agreed); only the pass count and the amou
   - `build_kaggle_notebook.py` (labels, time per fingerprint placeholder), `verify_outputs.py` (expected shapes).
 - `kernels/schedule_W6.json`: lab_08's account / shard map (the start point of this lab's schedule).
 
-Status: open. Step 1 and 3 done (local); step 2 running on Kaggle (qphulong v106, `--no-aug` on lab_08 fingerprints).
+Status: open. Steps 1-3 done: no augmented copies = worse (0.0725 vs 0.0696) -> 2 copies per window. Next = step 4 Kaggle smoke (user's go).

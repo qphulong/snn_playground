@@ -54,3 +54,17 @@ unchanged (rebuilt at 96a6c89, default path = lab_08 exactly, checked) as **v105
 
 **For step 7:** arm A relies on every window of a session being in the data. A failed fingerprint on Kaggle would shift
 that session's pick. Check before arm A runs: the arm-A clean count per vox2 shard must equal lab_08's (220,672 in all).
+
+## 2026-11-23 — step 2 result: the augmented copies help -> lab_09 makes 2 copies per VoxCeleb2 window
+
+qphulong v106 (21:50-22:50, dataset v30 sizes checked, 220,672 clean train rows of 441,344, 80 epochs; log
+`results/logs/backend_noaug_qphulong_v106.log`, `results/noaug_v106.json`):
+
+| | best | epoch | final | curve every 10 epochs |
+|---|---|---|---|---|
+| lab_08, with 1 copy (3 seeds, 40 ep) | 0.0696 ± 0.0006 (0.0690-0.0701) | 20-28 | 0.0703 ± 0.0004 | |
+| **no copies (v106, 80 ep = same updates)** | **0.0725** | 29 | **0.0781** | 0.151, 0.076, 0.074, 0.073, 0.074, 0.075, 0.077, 0.078 |
+
+Without the copies the best EER is 0.0029 worse (about 5 backend-seed sd; one seed) and the run over-fits after epoch
+~30 (final 0.0781 vs 0.0703): the copies act as the backend's regulariser. By the plan: **2 copies per window** in the
+wave (cost about 1.1x lab_08; largest session about 9.9 h by the local timing, to be measured in the step 4 smoke).
