@@ -102,6 +102,9 @@ DEFAULTS = dict(
     #  "rot" = cut at a random point and swap the two parts; "crop" = a random contiguous window of crop_frac of the clip.
     #  The random draws are seeded by the clip's seed and the pass index (a function of the clip).
     pass_order="same", crop_frac=0.6,
+    # lab_08_cut_shuffle: "cutshuf" = before EVERY pass (pass 0 included) cut the clip at n_cut-1 random points and
+    #  play the n_cut pieces in a random order (same length as the clip); n_cut 1 = the clip as it is.
+    n_cut=1,
 )
 
 
@@ -488,7 +491,16 @@ class Network:
                g.hpre_ptr, g.hpre_ids, g.hpost_ptr, g.hpost_ids, g.hpre, g.hpost, g.jac)
 
         def play(e):
-            if P.pass_order == "same" or e == 0 or raster is not None:
+            if P.pass_order == "cutshuf" and raster is None:
+                n = int(P.n_cut)
+                if n <= 1:
+                    return I, T
+                rng = np.random.default_rng([int(seed) & 0x7FFFFFFF, e, 11])
+                cuts = np.sort(rng.choice(np.arange(1, T), size=min(n - 1, T - 1), replace=False))
+                bounds = np.concatenate([[0], cuts, [T]])
+                order = rng.permutation(len(bounds) - 1)
+                return np.ascontiguousarray(np.concatenate([I[:, bounds[k]:bounds[k + 1]] for k in order], 1)), T
+            if P.pass_order in ("same", "cutshuf") or e == 0 or raster is not None:
                 return I, T
             rng = np.random.default_rng([int(seed) & 0x7FFFFFFF, e, 7])
             if P.pass_order == "perm3":

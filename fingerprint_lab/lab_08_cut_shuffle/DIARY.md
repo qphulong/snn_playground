@@ -1,4 +1,4 @@
-# lab_09 diary
+# lab_08_cut_shuffle diary
 
 ## 2026-11-23 — lab opened; cut-and-shuffle screen protocol (waiting for the user's approval)
 
@@ -46,3 +46,22 @@ from shuffled passes). The input layer runs on the shuffled current, so the inpu
 
 **Cost:** cache rebuild about 1.5 h; each single about 40 min alone (L30: 33 min of simulation for 6,000 clips + readers),
 4 singles about 2.7 h one after another (two at a time on 4 cores is not faster). Nothing on Kaggle.
+
+## 2026-11-23 — approved, renamed, code + checks done, screen queued (user: "rename to lab 8 something ... then you are freely to act on the new lab 8")
+
+Renamed lab_09_cut_shuffle -> lab_08_cut_shuffle (a second lab_08 next to lab_08_fullscale_30s).
+
+**Code.** `snnfp/network.py`: `pass_order="cutshuf"`, `n_cut` (default 1): before every pass (pass 0 included) n_cut-1
+distinct cut points drawn uniformly over the clip's frames, pieces played in a random order, seeded by (clip seed, pass).
+New `test_cutshuf.py`, `check_cache30.py` (copy of check_cache15.py for the 30 s cache), `chain_cs.sh` (waits for the cache,
+then `run_night.sh results/logs/cs_phase1.txt`).
+
+**Checks (all pass):**
+1. `test_cutshuf.py`: default kernel = lab_07's (e1b556a) bit for bit; cutshuf n_cut 1 = default bit for bit; n_cut 4 / 64:
+   all 16 passes play a reordering of the clip's own frames (same columns, same length), every pass different, weights
+   differ from the default. ALL OK.
+2. `check_cache30.py` (on the first clips of the rebuilding cache): input spike counts equal lab_07's stored L30_s0 on 4/4
+   clips (lengths 27.8-30.0 s); snapmean weights equal up to float16 storage (max diff 9e-5).
+
+Cache `cache_j6x8000` rebuild started 2026-11-23 (log `results/logs/cache_j6x8000.log`); phase 1 (CS4, CS16, CS64, CS256)
+starts automatically after it (heartbeat `results/logs/night_heartbeat.log`).

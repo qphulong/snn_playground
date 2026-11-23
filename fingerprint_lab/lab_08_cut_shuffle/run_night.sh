@@ -1,5 +1,5 @@
 #!/bin/bash
-# lab_07 night 2026-11-17: the 4 STDP-rule ideas on the 5 s screen. Usage: run_night.sh ARMFILE
+# lab_07 resumable queue of screen arms (lab_08_cut_shuffle: phase files results/logs/cs_phase*.txt). Usage: run_night.sh ARMFILE
 # ARMFILE lines: NAME|extra params (seed 0 = init=sparse; NAME_s1/_s2 = init=sparse1/2 added automatically when the
 # line says trio). An arm whose results json exists is skipped (resumable).
 cd "$(dirname "$0")"

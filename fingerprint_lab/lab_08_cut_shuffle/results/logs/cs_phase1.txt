@@ -1,0 +1,5 @@
+# lab_08_cut_shuffle phase 1: fresh random cut + shuffle of the 30 s clip before every pass, singles routing 0, vs L30_s0 0.1422 / 0.1539
+CS4|single|alpha=0.75 cache=cache_j6x8000/zca20 pass_order=cutshuf n_cut=4
+CS16|single|alpha=0.75 cache=cache_j6x8000/zca20 pass_order=cutshuf n_cut=16
+CS64|single|alpha=0.75 cache=cache_j6x8000/zca20 pass_order=cutshuf n_cut=64
+CS256|single|alpha=0.75 cache=cache_j6x8000/zca20 pass_order=cutshuf n_cut=256

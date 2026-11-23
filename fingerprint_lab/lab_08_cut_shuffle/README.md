@@ -1,7 +1,7 @@
-# lab_09_cut_shuffle
+# lab_08_cut_shuffle
 
-Opened 2026-11-23 by the user ("open a lab 8 for this, screen first"; named lab_09 because lab_08_fullscale_30s
-exists). Starting point = the best system, F_sparse24x3 on 30 s windows (full-scale vox1 EER 0.0698).
+Opened 2026-11-23 by the user ("open a lab 8 for this, screen first", then "rename to lab 8 something"; a second
+lab_08 next to lab_08_fullscale_30s). Starting point = the best system, F_sparse24x3 on 30 s windows (full-scale vox1 EER 0.0698).
 Question: does a fresh random cut-and-shuffle of the 30 s clip on every STDP pass make a better fingerprint?
 Screen first (local, 30 s sessions); full scale only if the screen passes.
 
