@@ -1,0 +1,2 @@
+# lab_08_cut_shuffle phase 2 (user: "run the CS16 trio"): CS16 routing 1, 2 + join vs joinL30 0.1385 / 0.1367 (s0 = the phase-1 CS16 run)
+CS16|trio|alpha=0.75 cache=cache_j6x8000/zca20 pass_order=cutshuf n_cut=16

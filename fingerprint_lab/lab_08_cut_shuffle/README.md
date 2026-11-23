@@ -16,4 +16,4 @@ Screen first (local, 30 s sessions); full scale only if the screen passes.
 
 ## Status
 
-Open. Phase 1 (CS4/16/64/256, singles at 30 s) NO PASS: every arm ties L30 (weights mlp 0.1406-0.1433 vs 0.1422, lda 0.1496-0.1527 vs 0.1539). Next: the user's call.
+Open. Phase 1 (CS4/16/64/256, singles at 30 s) NO PASS: every arm ties L30 (weights mlp 0.1406-0.1433 vs 0.1422, lda 0.1496-0.1527 vs 0.1539). Phase 2: CS16 trio 0.1407 / 0.1359 vs joinL30 0.1385 / 0.1367, NO PASS. Next: the user's call.

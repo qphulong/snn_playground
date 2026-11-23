@@ -90,3 +90,16 @@ calibrated to L30's exc_scale 23.896 (shuffling keeps the drive), healthy: hidde
   clips of the same speaker in other sessions closer. Same-session pairs are never scored, so it does not show in EER.
 - Plain: cut-and-shuffle before every pass gives the same fingerprint as playing the clip as it is. As augmentation it
   adds nothing for the fingerprint.
+
+## 2026-11-23 — phase 2: CS16 trio, NO PASS (user: "i see 16 seem a little better, no?", then "run the CS16 trio")
+
+CS16 routing 1 / 2 (`results/logs/cs_phase2.txt`; s0 = the phase-1 CS16 run, copied to CS16_s0), joined with join_heads.py.
+
+| | s0 mlp / lda | s1 mlp / lda | s2 mlp / lda | trio mlp | trio lda |
+|---|---|---|---|---|---|
+| L30 (no shuffle) | 0.1422 / 0.1539 | 0.1502 / 0.1471 | 0.1398 / 0.1539 | 0.1385 ± 0.0033 | 0.1367 |
+| CS16 | 0.1406 / 0.1527 | 0.1499 / 0.1453 | 0.1410 / 0.1485 | 0.1407 ± 0.0022 | 0.1359 |
+
+Rule (trio >= 0.01 better on both readers): mlp +0.0022 (worse), lda -0.0008 -> **NO PASS**. Per seed the mlp moves
+-0.0016 / -0.0003 / +0.0012 (noise); lda is 0.001-0.005 better per seed but the join erases it. CS16's phase-1 lead was
+noise. Cut-and-shuffle closed as an idea (lab stays open until the user closes it).
