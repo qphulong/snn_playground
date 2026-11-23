@@ -46,7 +46,7 @@ a long session shows all its windows. Speaker-level imbalance (sessions per spea
 | step | what | where | who |
 |---|---|---|---|
 | 1 (done) | folder, P2 versions, local smoke + timing (2.3x faster end to end, not 8x; DIARY) | local | |
-| 2 (running: qphulong v105; v104 stopped in the queue) | backend `--no-aug` on lab_08's fingerprints (decides 1 or 2 copies) | Kaggle T4, about 1.5 h | **user's go** |
+| 2 (running: qphulong v106; v104, v105 stopped in the queue) | backend `--no-aug` on lab_08's fingerprints (decides 1 or 2 copies) | Kaggle T4, about 1.5 h | **user's go** |
 | 3 (done) | backend: `--per-session-epoch` + `--k-subset` (`ann_backend.py`), `test_backend_sampling.py` ALL OK | local | |
 | 4 | Kaggle smoke: vox2 s31 with `--per-session 0`, P2 x3: Kaggle time per window + the shard's window count | Kaggle CPU | **user's go** |
 | 5 | schedule (shards split where a session would pass the 11.3 h stop) + extraction wave, 38+ sessions | Kaggle CPU | **user's go** |

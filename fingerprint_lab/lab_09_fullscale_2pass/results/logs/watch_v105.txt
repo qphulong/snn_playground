@@ -1,0 +1,2 @@
+21:45:39 v105 KernelWorkerStatus.QUEUED
+21:49 v105 cancelled by the user in the queue; relaunched as v106
