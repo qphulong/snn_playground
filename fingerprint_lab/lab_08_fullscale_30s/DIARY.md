@@ -188,3 +188,27 @@ Runs: 15 s (dataset v29, size check 114/114 OK) phlongquan v10 (seed 1235), v11 
   Welch t 5.7 (best), 9.2 (mean 10-39); exact permutation p = 1/20 = 0.05 one-sided (the minimum possible with 3 vs 3).
 - Caveat: seeds vary only the backend; each system has one fingerprint dataset (one STDP run), so this is backend noise, not STDP-run noise.
 - Logs: results/logs/backend_<run>_<owner>_v<N>.log; numbers: results/option_b.json.
+
+## 2026-11-23 — lab_08 CLOSED (user: "commit, clean up and close lab 8 30s fullscale")
+
+Verdict: **POSITIVE on EER, gap rule missed.** Best system is now F_sparse24x3 on 30 s windows (w6 k2), full scale.
+
+| vox1 EER | best | mean ep 10-39 | final | shuffled best | gap |
+|---|---|---|---|---|---|
+| **30 s windows, real (v92; 3 backend seeds 0.0696 ± 0.0006)** | **0.0698** | **0.0710** | **0.0703** | 0.1519 (v93) | 0.0821 |
+| 15 s windows, real (lab 6 v86; 3 seeds 0.0718 ± 0.0003) | 0.0721 | 0.0733 | 0.0723 | 0.1608 (v87) | 0.0887 |
+
+- Rules (proposed before the runs): beat 0.0721 / 0.0733 / 0.0723: YES on all three. Gap > 0.0887: NO (0.0821).
+  Leak check: CLEAN. As in lab 6, the improvement is accepted and the gap rule lets slide: the shuffled control
+  improves too (0.1608 -> 0.1519), real / shuffled stays about the same (0.45 -> 0.46).
+- Option B: across 3 backend seeds the 30 s and 15 s sets do not overlap on best, mean ep 10-39 or final
+  (permutation p = 1/20, the minimum for 3 vs 3). The gain is small (about 3 %).
+- Limits: one STDP run (one fingerprint dataset) per system, so STDP-run variation is not measured; windows are
+  about 21 s of speech on average, not 30 (48 % full); test-clip length is part of the gain and is not separated.
+- Open (for later, user decides): ablations of the best system; STDP-run repeats; whether still longer windows help.
+
+Cleanup: deleted the local fingerprint npz (outputs_w6/**/*.npz and the hard-linked outputs_w6_flat/, 5.8 GB;
+all 114 files checked equal in size to Kaggle dataset qphulong/vox1and2-fingerprints-tripletstdp v30 first),
+leak_data/ (v92/v93 checkpoints, 17 MB), __pycache__, two empty logs of the cancelled v100/v101.
+Kept: outputs_w6/ calibration + summary JSON and fullscale.py per wave (2.6 MB), outputs_smoke_w6/ (5 MB), results/.
+New: kernels/dataset_v30_sizes.json, so v30 can be pinned later with `build_ann_notebook.py --data-version 30`.
