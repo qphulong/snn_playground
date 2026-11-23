@@ -1,0 +1,19 @@
+# lab_09_cut_shuffle
+
+Opened 2026-11-23 by the user ("open a lab 8 for this, screen first"; named lab_09 because lab_08_fullscale_30s
+exists). Starting point = the best system, F_sparse24x3 on 30 s windows (full-scale vox1 EER 0.0698).
+Question: does a fresh random cut-and-shuffle of the 30 s clip on every STDP pass make a better fingerprint?
+Screen first (local, 30 s sessions); full scale only if the screen passes.
+
+## Contents
+
+- Code = lab_07 @ e1b556a (screen tools, `snnfp/`, full-scale tools, `calibration/`, docs). lab_07's diary, results,
+  kernels and one-off run scripts were not copied.
+- `results/baseline_lab07/`: the 30 s screen runs L30_s0/1/2 and their trio join joinL30 (the reference).
+- `runs/` (gitignored): copies of lab_07's `wta_L30_s{0,1,2}.npz`.
+- `results/split.json` (the screen split), `cache` -> `../lab_01/cache`.
+- 30 s cache `cache_j6x8000/` (gitignored): rebuilt with `build_cache_join.py 6 8000` (about 1.5 h).
+
+## Status
+
+Open. Protocol written (DIARY.md), waiting for the user's approval before any code or run.
