@@ -23,4 +23,4 @@ and when do the weights converge?
 
 ## Status
 
-Open. Phase 1 (seed 0, 32 passes): converged by pass 2 (pass-to-pass step flat at 0.070 of a stranger from pass 2 on); no window wins; cheapest tie = 2 passes ([2, 2] 0.1448 / 0.1529 vs [9, 16] 0.1414 / 0.1539). Phase 2: 2-pass trio confirmation.
+Open. Phase 1 (seed 0, 32 passes): converged by pass 2 (pass-to-pass step flat at 0.070 of a stranger from pass 2 on); no window wins; cheapest tie = 2 passes ([2, 2] 0.1448 / 0.1529 vs [9, 16] 0.1414 / 0.1539). Phase 2: 2-pass trio CONFIRMED TIE (joinP2 0.1402 / 0.1363 vs joinL30 0.1385 / 0.1367). Next: the user's call.

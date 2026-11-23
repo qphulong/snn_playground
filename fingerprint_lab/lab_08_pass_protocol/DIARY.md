@@ -92,3 +92,22 @@ distances are fixed from pass 2. "Epoch 8 vs 9" = "epoch 2 vs 3": already conver
 - **Cheapest tie by the rule: 2 passes, fingerprint = pass 2's mean weights** ([2, 2]: +0.0034 mlp, -0.0011 lda);
   8x fewer passes than today. Next (rule): confirm as a trio, P2_s0/1/2 = 2-pass runs (snap_from 1), joined, within 0.005 of
   joinL30 (0.1385 / 0.1367) on both readers. P2_s0 must also reproduce [2, 2].
+
+## 2026-11-23 — phase 2: the 2-pass fingerprint confirmed as a trio — TIE with today's 16-pass protocol
+
+`run_P2.sh`: P2_s0/1/2 = 2 passes, snap_from 1 (fingerprint = pass 2's mean weights), exc fixed at L30's per seed;
+about 6 min of simulation per network (16 passes: about 38 min). P2_s0 reproduces window [2, 2] exactly (0.1448 / 0.1529).
+
+| | s0 mlp / lda | s1 mlp / lda | s2 mlp / lda | trio mlp | trio lda |
+|---|---|---|---|---|---|
+| L30, 16 passes, avg 9-16 | 0.1422 / 0.1539 | 0.1502 / 0.1471 | 0.1398 / 0.1539 | 0.1385 ± 0.0033 | 0.1367 |
+| P2, 2 passes, pass 2 | 0.1448 / 0.1529 | 0.1501 / 0.1495 | 0.1418 / 0.1562 | 0.1402 ± 0.0063 [0.1352, 0.1381, 0.1473] | 0.1363 |
+
+Rule (cheapest tie confirmed when the trio is within 0.005 of joinL30 on both readers): mlp +0.0017, lda -0.0004 ->
+**CONFIRMED TIE.** Distances same session / speaker 0.204 / 0.812 (L30 trio: 0.189 / 0.810). Input rates identical.
+
+Plain: on the 30 s screen, 2 passes per clip make as good a fingerprint as 16. The weights reach their fixed point in
+2 passes; the other 14 only average out a small pass-to-pass jitter that the readers do not need. For full scale this
+would cut the SNN extraction to about 1/8 of the passes (lab_08_fullscale_30s's wave: 38 Kaggle sessions of up to ~8 h).
+Not yet shown: that it holds at full scale (the backend there has ~10x the speakers and may use finer detail) — a
+full-scale check would be one wave at 2 passes, or a vox1-only extraction compared on the same backend. User's call.
