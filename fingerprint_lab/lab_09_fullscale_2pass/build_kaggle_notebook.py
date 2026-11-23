@@ -109,6 +109,8 @@ ESTIMATE = """# ── Census + time estimate (file listing only) ──
 import fullscale as F
 S_PER_FP = {s_per_fp!r}
 ents = F.enumerate_shard(ROOT, PER_SESSION, WINDOW)
+print(f"census of the whole shard (before --limit / --split): {{len(ents)}} rows, "
+      f"{{sum(len(e.get('paths', [e['path']])) for e in ents)}} pieces, {{len({{(e['person_id'], e['session_id']) for e in ents}})}} sessions")
 if LIMIT: ents = ents[:LIMIT]
 _si, _sn = (int(x) for x in SPLIT.split("/"))
 _spk = set(sorted({{e["person_id"] for e in ents}})[_si - 1::_sn])
