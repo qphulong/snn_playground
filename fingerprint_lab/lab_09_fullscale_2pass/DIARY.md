@@ -68,3 +68,28 @@ qphulong v106 (21:50-22:50, dataset v30 sizes checked, 220,672 clean train rows 
 Without the copies the best EER is 0.0029 worse (about 5 backend-seed sd; one seed) and the run over-fits after epoch
 ~30 (final 0.0781 vs 0.0703): the copies act as the backend's regulariser. By the plan: **2 copies per window** in the
 wave (cost about 1.1x lab_08; largest session about 9.9 h by the local timing, to be measured in the step 4 smoke).
+
+## 2026-11-23 — step 4 Kaggle smoke: healthy; but on Kaggle 2 passes save only ~8% -> lab_09 costs about 2.4x lab_08
+
+qphulong `snnfp-vox2-s31-k0w6-smoke` v1 (code@ after 03330dc; vox2 s31, `--per-session 0`, 2 copies, first 200 windows,
+P2 x3 together, exc shipped): COMPLETE 0.21 h; 600 / 600 per network, 0 failed; hidden 19.66 / 19.54 / 19.82 Hz (lab_08
+smoke 20.10 / 19.73 / 20.03); every augmentation kind (babble 97, noise 107, reverb 99, reverb+noise 97). Log
+`results/logs/smoke_k0w6_qphulong_v1.log` (output not downloaded).
+
+**Census of shard 31:** 5,548 windows (all), 25,868 pieces, 2,389 sessions; lab_08 had 3,371 windows there (k <= 2):
+1.65x the windows.
+
+**Time on Kaggle:** chunk 2 (no start-up) 305 s for 300 fp on 4 workers = 4.07 s per fp per worker at 4.39 pieces
+per window = **0.93 s per piece**; lab_08's 16-pass smoke on the same shard: 3.62 s at 3.58 pieces = 1.01 s per piece.
+So on Kaggle the 2-pass network makes a fingerprint only ~8% faster, not 2.3x as locally.
+
+**Why** (local profile of one 28 s window, 1 thread): decode 0.30 s, augmentation <= 0.05 s, cochlea features 1.53 s
+(gammatone filterbank 0.67 s + frame power 0.45 s), currents 0.04 s, 3 networks: 2 passes 0.31 s vs 16 passes 2.46 s.
+Locally the network is ~55% of a 16-pass fingerprint; on Kaggle (solved from the two smokes) only ~8%: the cochlea
+step dominates there. The screen's "8x" and the local "2.3x" do not transfer to Kaggle.
+
+**Wave cost** (lab_08 wave per shard x 1.72 audio x 3/2 fingerprints per window x 0.92) = **about 2.4x lab_08**:
+shard 31 about 8 h (lab_08 3.34 h), the largest vox2 shard about 21 h (lab_08 8.9 h) -> vox2 shards must be split
+(`--split`, exact since lab_05): in 3 -> <= ~7-8 h per session, about 93 vox2 + 7 vox1 = ~100 sessions on 8 accounts.
+Options for the user: split in 3 (2 copies, as decided); 1 copy (about 1.6x, split in 2, ~69 sessions); or first speed
+up the cochlea step locally (would change floats, needs a check vs lab_08's fingerprints).
