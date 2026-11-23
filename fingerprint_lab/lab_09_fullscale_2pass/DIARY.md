@@ -32,7 +32,8 @@ could pass it; chunks are resumable and `--split` exists).
 (dataset v30, pinned, file sizes checked in the notebook), `--version F_sparse24 --join F_sparse24_s1,F_sparse24_s2
 --no-aug --warmup 2 --margin-warmup 10`, 80 epochs (clean rows only = half the steps per epoch, so 80 epochs = the
 updates of lab_08's 40), seed 1234 as v92. Compare with lab_08's 3 seeds: best 0.0696 ± 0.0006 (v92 0.0698).
-Status poll: `watch_v104.sh` -> `results/logs/watch_v104.txt`.
+Status poll: `watch_v104.sh` -> `results/logs/watch_v104.txt`. v104 was stopped in the queue by the user; relaunched
+unchanged (rebuilt at 96a6c89, default path = lab_08 exactly, checked) as **v105** (`watch_v105.sh`).
 
 **Step 3 code** (`ann_backend.py`; the loader also keeps each row's label):
 - `--per-session-epoch K`: each epoch <= K windows per session drawn at random (fresh, own seeded stream), each with
