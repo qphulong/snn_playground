@@ -44,3 +44,51 @@ stops shrinking.
 - Otherwise: today's protocol stays.
 
 **Cost:** one 32-pass run about 70 min (2x the passes), scoring about 1 h (26 windows); trio +2 runs. Nothing on Kaggle.
+
+## 2026-11-23 — phase 1 (routing seed 0, 32 passes): converged by pass 2; no window wins; cheapest tie = 2 passes
+
+`PP32_s0` (exc 23.896 fixed, 32 passes, snap_pass): 4,757 s for 6,000 clips, healthy (hidden 20.13 Hz, silent 0.000; =
+L30). Its own snapmean (passes 9-32): weights 0.1478 ± 0.0107 mlp / 0.1550 lda, input 0.1933 / 0.2258 (= L30 exactly).
+`pp_score.py PP32_s0` (`results/pp_PP32_s0.json`, log `results/logs/pp_PP32_s0.log`).
+
+**Reference reproduced:** window [9, 16] lda 0.1539 (= L30_s0 exactly), mlp 0.1414 (L30_s0 0.1422; float32 rounding moves
+the mlp within its noise). Below, differences are against this window (0.1414 / 0.1539).
+
+**Convergence** (clean test clips, Euclidean distance as a share of the stranger distance at the same pass):
+
+| pass k | to pass k+1 | to the end state (mean of passes 17-32) | same session | same speaker, other session |
+|---|---|---|---|---|
+| 1 | 0.476 | 0.489 | 0.268 | 0.832 |
+| 2 | 0.078 | 0.066 | 0.204 | 0.812 |
+| 3 | 0.071 | 0.056 | 0.203 | 0.811 |
+| 4-16 | 0.070 | 0.054 | 0.203 | 0.811 |
+| 17-31 | 0.070 | 0.050 (inside the average) | 0.203 | 0.811 |
+
+Plain: pass 1 -> 2 is a big jump (half a stranger); from pass 2 on every step is the same size (0.070) and never
+shrinks: the weights reach their fixed point within 2 passes and then jitter around it from pass to pass (about a third
+of the same-session distance; most likely the hidden-noise timing, which differs every pass). The session and speaker
+distances are fixed from pass 2. "Epoch 8 vs 9" = "epoch 2 vs 3": already converged; only epoch 1 vs 2 differs.
+
+**Windows** (weights block; tie = within 0.005 of [9, 16] on both readers):
+
+| passes run | window | mlp | lda | |
+|---|---|---|---|---|
+| 1 | [1, 1] | 0.1471 (+0.006) | 0.1623 (+0.008) | worse |
+| 2 | [2, 2] | 0.1448 (+0.003) | 0.1529 (-0.001) | tie |
+| 3 | [3, 3] | 0.1446 (+0.003) | 0.1544 (+0.000) | tie |
+| 4 | [4, 4] / [3, 4] / [1, 4] | 0.1433 / 0.1449 / 0.1430 | 0.1544 / 0.1525 / 0.1548 | ties |
+| 6 | [6, 6] | 0.1438 | 0.1529 | tie |
+| 8 | [8, 8] / [7, 8] / [5, 8] | 0.1438 / 0.1405 / 0.1410 | 0.1563 / 0.1544 / 0.1533 | ties |
+| 12 | [12, 12] / [11, 12] / [9, 12] / [7, 12] | 0.1422 / 0.1417 / 0.1476* / 0.1413 | 0.1531 / 0.1548 / 0.1560 / 0.1544 | ties (* mlp ± 0.008) |
+| 16 | [16, 16] / [15, 16] / [13, 16] / [9, 16] / [1, 16] | 0.1487* / 0.1443 / 0.1435 / 0.1414 / 0.1413 | 0.1546 / 0.1559 / 0.1546 / 0.1539 / 0.1535 | ties (* mlp ± 0.008) |
+| 24 | [24, 24] / [17, 24] / [13, 24] | 0.1426 / 0.1447 / 0.1436 | 0.1552 / 0.1544 / 0.1549 | ties |
+| 32 | [32, 32] / [25, 32] / [17, 32] / [9, 32] | 0.1430 / 0.1426 / 0.1431 / 0.1476* | 0.1558 / 0.1534 / 0.1538 / 0.1550 | ties (* mlp ± 0.011) |
+
+- **No window wins** (>= 0.01 better on both readers): the best are 0.0009 better on mlp ([7, 8]) and 0.0014 on lda ([3, 4]).
+- The three windows outside the tie band ([9, 12], [16, 16], [9, 32]) are out only on the mlp, each with a large mlp
+  seed spread (± 0.008-0.011) and lda in the band: one unstable mlp seed, not a worse fingerprint.
+- Averaging more passes adds little: single passes from pass 2 on tie the 8-pass average; 2-8 passes averaged pull the
+  mlp in by about 0.002-0.003.
+- **Cheapest tie by the rule: 2 passes, fingerprint = pass 2's mean weights** ([2, 2]: +0.0034 mlp, -0.0011 lda);
+  8x fewer passes than today. Next (rule): confirm as a trio, P2_s0/1/2 = 2-pass runs (snap_from 1), joined, within 0.005 of
+  joinL30 (0.1385 / 0.1367) on both readers. P2_s0 must also reproduce [2, 2].

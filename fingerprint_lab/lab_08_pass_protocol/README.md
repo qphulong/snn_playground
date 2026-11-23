@@ -23,4 +23,4 @@ and when do the weights converge?
 
 ## Status
 
-Open. Protocol in DIARY.md; phase 1 (routing seed 0, 32 passes) running.
+Open. Phase 1 (seed 0, 32 passes): converged by pass 2 (pass-to-pass step flat at 0.070 of a stranger from pass 2 on); no window wins; cheapest tie = 2 passes ([2, 2] 0.1448 / 0.1529 vs [9, 16] 0.1414 / 0.1539). Phase 2: 2-pass trio confirmation.
