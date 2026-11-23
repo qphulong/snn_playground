@@ -25,3 +25,31 @@ the simulation itself is 8x cheaper (0.06 s per pass per window). The 8x figure 
 all windows (1.72x the audio of k <= 2) x 0.43 x (1 + c) / 2 -> c = 1: about 0.74x lab_08 (largest session about
 6.6 h); c = 2: about 1.1x (about 9.9 h; tight against the 11.3 h stop; a shard with more long sessions than average
 could pass it; chunks are resumable and `--split` exists).
+
+## 2026-11-23 — step 2 launched; step 3 (local): per-session resampling + arm-A subset in the backend, checks ALL OK
+
+**Step 2 (user: "go for step 2"):** qphulong `ann-backend-triplet-fingerprints` **v104** = lab_08's 30 s fingerprints
+(dataset v30, pinned, file sizes checked in the notebook), `--version F_sparse24 --join F_sparse24_s1,F_sparse24_s2
+--no-aug --warmup 2 --margin-warmup 10`, 80 epochs (clean rows only = half the steps per epoch, so 80 epochs = the
+updates of lab_08's 40), seed 1234 as v92. Compare with lab_08's 3 seeds: best 0.0696 ± 0.0006 (v92 0.0698).
+Status poll: `watch_v104.sh` -> `results/logs/watch_v104.txt`.
+
+**Step 3 code** (`ann_backend.py`; the loader also keeps each row's label):
+- `--per-session-epoch K`: each epoch <= K windows per session drawn at random (fresh, own seeded stream), each with
+  its clean row + one augmented copy at random; epoch size constant; LR schedule counts these steps.
+- `--k-subset K` (arm A): only the windows a `--per-session K` extraction picks (first K of the crc32 permutation,
+  recomputed from the labels) and only clean + `#aug1`.
+- `--family F` accepts the `P2_*` versions; `build_ann_notebook.py`'s pinned-data finder accepts any version's files.
+
+**Checks** (`test_backend_sampling.py`, all 7 local VoxCeleb1 shards as label lists with 2 fake copies; ALL OK):
+- k-subset = exactly the windows `fullscale.enumerate_shard` picks with `--per-session` 1 / 2 / 3, on every shard;
+  rows = clean + #aug1 only. Sum over the 7 shards at k = 2: 33,055 = lab_08's VoxCeleb1 count exactly.
+- 40 epochs of resampling: exactly min(2, windows) windows per session, each with its clean row and one copy, no repeats;
+  constant size (66,110 of 160,545 rows); a fresh draw every epoch; 99.5% of all windows seen in 40 epochs; copy #1 / #2
+  used 50.0 / 50.0%.
+- End to end on CPU (local P2 extraction, vox1 dev_06 as fake train: 150 windows x clean + 2 copies; eval dev_07):
+  both options train and score; `--per-session-epoch 2` 172 of 450 rows per epoch; `--k-subset 2` 86 of 150 windows.
+- Without the new flags the changed backend = lab_08's backend exactly (same losses and EERs, 2 epochs, same data).
+
+**For step 7:** arm A relies on every window of a session being in the data. A failed fingerprint on Kaggle would shift
+that session's pick. Check before arm A runs: the arm-A clean count per vox2 shard must equal lab_08's (220,672 in all).

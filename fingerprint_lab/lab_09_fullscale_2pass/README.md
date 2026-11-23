@@ -13,4 +13,4 @@ Network = F_sparse24x3 unchanged (user agreed); only the pass count and the amou
   - `build_kaggle_notebook.py` (labels, time per fingerprint placeholder), `verify_outputs.py` (expected shapes).
 - `kernels/schedule_W6.json`: lab_08's account / shard map (the start point of this lab's schedule).
 
-Status: open. Step 1 (local: versions, smoke, timing) done; next = the user's go on step 2 (see PLAN.md).
+Status: open. Step 1 and 3 done (local); step 2 running on Kaggle (qphulong v104, `--no-aug` on lab_08 fingerprints).

@@ -56,6 +56,16 @@ e.g. --version F_sparse24 --join F_sparse24_s1,F_sparse24_s2: independent networ
 by label. One token per hidden neuron of every network (72), each with its own identity. Rates of the inputs come from
 --version; every file's are checked against it. --shuffle-weights takes all networks' weights from the same other row.
 
+lab_09 (all 30 s windows of every vox2 session, 2-pass versions P2_s0/1/2 under --family F):
+--per-session-epoch K: each epoch draws <= K windows per session at random, fresh every epoch; each drawn window brings
+its clean row and ONE of its augmented copies (at random if it has more). Epoch size = sum over sessions of min(K, its
+windows), the same every epoch. Long sessions then weigh as much per epoch as with <= K windows extracted, and over the
+epochs show all their windows. Eval unchanged.
+--k-subset K (arm A): keep only the train windows that a `--per-session K` extraction would have picked (the first K of
+the session's crc32(person/session) permutation over its windows, recomputed from the labels, as fullscale.py's
+enumerate_shard) and only the clean row + copy #aug1: the lab_08 training set, from an all-windows extraction.
+Both need the session's FULL window list in the data (an all-windows extraction).
+
   python ann_backend.py --family A --data <dir with fp_*.npz> --out <dir> [--smoke]
 """
 import argparse
@@ -64,6 +74,7 @@ import json
 import math
 import os
 import time
+import zlib
 
 import numpy as np
 import torch
@@ -114,7 +125,7 @@ def load(files, heads=(), extra_h=0, mmap=None):
         np.lib.format.open_memmap(mmap, mode="w+", dtype=np.float16, shape=wfull)
     d = dict(W=W, IR=np.empty((N, n_in), np.float16),
              HR=np.empty((N, H + extra_h), np.float16), PID=np.empty(N, object), SID=np.empty(N, object),
-             AUG=np.empty(N, object))
+             AUG=np.empty(N, object), LBL=np.empty(N, object))
     for h in heads:
         d[f"W_{h}"] = np.empty((N, *hshape[h]), np.float16)
         d[f"HR_{h}"] = np.empty((N, hshape[h][-1]), np.float16)
@@ -135,6 +146,7 @@ def load(files, heads=(), extra_h=0, mmap=None):
             d["PID"][o:o + n] = pid
             d["SID"][o:o + n] = np.char.add(np.char.add(pid, "/"), z["session_ids"][sl].astype(str))
             d["AUG"][o:o + n] = z["aug_kind"][sl].astype(str)
+            d["LBL"][o:o + n] = z["labels"][sl].astype(str)
         o += n
         log(f"  {os.path.basename(f)}: {n} rows")
     if mmap is not None:
@@ -210,6 +222,68 @@ def ROW_KEYS(d):
 def codes(x):
     u, inv = np.unique(x.astype(str), return_inverse=True)
     return inv.astype(np.int64), len(u)
+
+
+def window_table(lbl):
+    """lab_09. Rows -> windows. Label = person/session/w<first>-<last>[#aug<c>]. Returns
+    win (n_rows,) window code, copy (n_rows,) 0 = clean else c, wkey (n_win,) window label, wsess (n_win,) session code,
+    wrank (n_win,) position of the window in its session's file order (= enumerate_shard's unit index), clean (n_win,) clean row (-1 if none), augs (n_win, C) augmented rows (-1 = none)."""
+    lbl = lbl.astype(str)
+    base, copy = np.empty(len(lbl), object), np.zeros(len(lbl), np.int64)
+    for i, x in enumerate(lbl):
+        b, _, c = x.partition("#aug")
+        base[i], copy[i] = b, int(c) if c else 0
+    wkey, win = np.unique(base.astype(str), return_inverse=True)
+    sess = np.array([k.rsplit("/", 1)[0] for k in wkey])
+    first = np.array([k.rsplit("/", 1)[1][1:].split("-")[0] for k in wkey])
+    skey, wsess = np.unique(sess, return_inverse=True)
+    o = np.lexsort((first, wsess))                         # session, then first piece name (file order)
+    wrank = np.empty(len(wkey), np.int64)
+    start = np.r_[0, np.flatnonzero(np.diff(wsess[o])) + 1]
+    cnt = np.diff(np.r_[start, len(o)])
+    wrank[o] = np.arange(len(o)) - np.repeat(start, cnt)
+    C = int(copy.max()) if len(copy) else 0
+    clean, augs = -np.ones(len(wkey), np.int64), -np.ones((len(wkey), max(C, 1)), np.int64)
+    for r in range(len(lbl)):
+        if copy[r] == 0:
+            clean[win[r]] = r
+        else:
+            augs[win[r], copy[r] - 1] = r
+    return dict(win=win, copy=copy, wkey=wkey, wsess=wsess, skey=skey, wrank=wrank, clean=clean, augs=augs)
+
+
+def k_subset_rows(t, k):
+    """lab_09 arm A: rows of the windows a --per-session k extraction picks (first k of
+    default_rng(crc32(person/session)).permutation(n windows)), clean + copy #aug1 only."""
+    keep = np.zeros(len(t["wkey"]), bool)
+    o = np.argsort(t["wsess"], kind="stable")
+    bounds = np.r_[0, np.flatnonzero(np.diff(t["wsess"][o])) + 1, len(o)]
+    for b0, b1 in zip(bounds[:-1], bounds[1:]):
+        ws = o[b0:b1]
+        n = len(ws)
+        pick = np.random.default_rng(zlib.crc32(t["skey"][t["wsess"][ws[0]]].encode())).permutation(n)[:k]
+        by_rank = ws[np.argsort(t["wrank"][ws])]
+        keep[by_rank[pick]] = True
+    rows_ = np.flatnonzero(keep[t["win"]] & (t["copy"] <= 1))
+    return rows_, keep
+
+
+def epoch_rows(t, k, rng):
+    """lab_09 --per-session-epoch k: <= k windows per session at random (fresh draw), each with its clean row and one
+    of its augmented copies at random. Same number of rows every epoch."""
+    u = rng.random(len(t["wkey"]))
+    o = np.lexsort((u, t["wsess"]))
+    start = np.r_[0, np.flatnonzero(np.diff(t["wsess"][o])) + 1]
+    rank = np.arange(len(o)) - np.repeat(start, np.diff(np.r_[start, len(o)]))
+    w = np.sort(o[rank < k])
+    out = [t["clean"][w]]
+    na = (t["augs"][w] >= 0).sum(1)
+    has = na > 0
+    if has.any():
+        j = (rng.random(int(has.sum())) * na[has]).astype(np.int64)
+        out.append(t["augs"][w[has], j])
+    r = np.concatenate(out)
+    return r[r >= 0]
 
 
 # ═══════════════════════════════ model ═══════════════════════════════
@@ -537,6 +611,10 @@ def main():
     ap.add_argument("--cpu", action="store_true", help="force CPU (local tests)")
     ap.add_argument("--mmap", default="",
                     help="lab_05: .npy path; the TRAIN weights live there as a memory map, not in RAM (F_sparse120)")
+    ap.add_argument("--per-session-epoch", type=int, default=0,
+                    help="lab_09: each epoch <= K windows per session (fresh draw), clean + 1 aug copy each")
+    ap.add_argument("--k-subset", type=int, default=0,
+                    help="lab_09 arm A: train only on the windows a --per-session K extraction picks, clean + #aug1")
     a = ap.parse_args()
     stack = a.stack.split("+")
     heads = [g for g in stack if g != "l1"]
@@ -550,7 +628,10 @@ def main():
     reg = a.w_noise > 0 or a.neuron_drop > 0
     assert not (reg and a.features == "rates"), "--w-noise/--neuron-drop are moot with --features rates"
     a.version = a.version or f"{a.family}_final"
-    assert a.version.startswith(a.family), "--version must belong to --family (geometry)"   # B_*, B2_*
+    assert a.version.startswith(a.family) or (a.family == "F" and a.version.startswith("P2_")), \
+        "--version must belong to --family (geometry)"   # B_*, B2_*; lab_09: P2_* are F networks
+    assert not (a.mmap and (a.per_session_epoch or a.k_subset)), "--mmap: not with --per-session-epoch / --k-subset"
+    assert not (a.smoke and a.per_session_epoch), "--smoke: not with --per-session-epoch"
     if a.smoke:
         a.epochs = 2
     os.makedirs(a.out, exist_ok=True)
@@ -558,7 +639,8 @@ def main():
            + ("" if a.features == "all" else f"_{a.features}only")
            + (f"_spk{a.speaker_frac:g}" if a.speaker_frac < 1 else "")
            + (f"_wn{a.w_noise:g}" if a.w_noise else "") + (f"_nd{a.neuron_drop:g}" if a.neuron_drop else "")
-           + ("" if plain else "_" + a.stack.replace("+", "-")) + (f"_join{len(join) + 1}" if join else ""))
+           + ("" if plain else "_" + a.stack.replace("+", "-")) + (f"_join{len(join) + 1}" if join else "")
+           + (f"_k{a.k_subset}" if a.k_subset else "") + (f"_pse{a.per_session_epoch}" if a.per_session_epoch else ""))
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     dev = torch.device("cpu" if a.cpu or not torch.cuda.is_available() else "cuda")
@@ -585,6 +667,13 @@ def main():
             if n in ROW_KEYS(tr):
                 tr[n] = tr[n][k]                                  # one array at a time: peak RAM ~ 1.5x W
         assert (tr["AUG"] == "").all()
+    if a.k_subset:
+        k, keep = k_subset_rows(window_table(tr["LBL"]), a.k_subset)
+        log(f"arm A: windows of a --per-session {a.k_subset} extraction: {int(keep.sum())} of {len(keep)} windows, "
+            f"{len(k)} of {len(tr['LBL'])} train rows (clean + #aug1)")
+        for n in list(tr):
+            if n in ROW_KEYS(tr):
+                tr[n] = tr[n][k]
     if a.speaker_frac < 1:
         u = np.unique(tr["PID"].astype(str))
         order = np.random.default_rng(a.seed + 2).permutation(len(u))   # own stream: rest of the run = main runs
@@ -642,7 +731,13 @@ def main():
         + (f"{net.H} tokens x {net.n_feat} features" if a.model == "attn"
            else f"{net.n_in} input + {net.H} hidden nodes, {net.n_edges} edges"))
 
-    steps_ep = len(y) // a.batch
+    if a.per_session_epoch:
+        wt = window_table(tr["LBL"])
+        srng = np.random.default_rng(a.seed + 3)                 # own stream
+        n_ep = len(epoch_rows(wt, a.per_session_epoch, np.random.default_rng(0)))
+        log(f"per-session resampling: <= {a.per_session_epoch} windows per session per epoch: {n_ep} of {len(y)} rows "
+            f"per epoch ({len(wt['wkey'])} windows, {len(wt['skey'])} sessions)")
+    steps_ep = (n_ep if a.per_session_epoch else len(y)) // a.batch
     total, warm = steps_ep * a.epochs, int(steps_ep * a.warmup)
     opt = torch.optim.AdamW([{"params": [p for p in net.parameters() if p.ndim > 1], "weight_decay": a.wd},
                              {"params": [p for p in net.parameters() if p.ndim <= 1], "weight_decay": 0.0},
@@ -660,7 +755,12 @@ def main():
         te0 = time.time()
         net.train(); aam.train()
         m = aam.m * min(1.0, ep / max(a.margin_warmup, 1))
-        perm = rng.permutation(len(y))
+        if a.per_session_epoch:
+            er = epoch_rows(wt, a.per_session_epoch, srng)
+            assert len(er) == n_ep
+            perm = er[rng.permutation(len(er))]
+        else:
+            perm = rng.permutation(len(y))
         lsum = asum = 0.0
         for i in range(steps_ep):
             idx = np.sort(perm[i * a.batch:(i + 1) * a.batch])

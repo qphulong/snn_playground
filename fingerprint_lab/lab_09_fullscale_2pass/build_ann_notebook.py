@@ -40,7 +40,7 @@ def pinned_data(version):
             f"def size_ok(d):\n"
             f"    return [n for n, s in SIZES.items() if not os.path.exists(f'{{d}}/{{n}}') or os.path.getsize(f'{{d}}/{{n}}') != s]\n"
             f"DATA = None\n"
-            f"for d in sorted({{os.path.dirname(p) for p in glob.glob('/kaggle/input/**/fp_F_sparse24__vox1__dev_01.npz', recursive=True)}}):\n"
+            f"for d in sorted({{os.path.dirname(p) for p in glob.glob('/kaggle/input/**/fp_*__vox1__dev_01.npz', recursive=True)}}):\n"
             f"    bad = size_ok(d)\n"
             f"    print('mounted', d, 'mismatching files:', len(bad), flush=True)\n"
             f"    if not bad:\n"
