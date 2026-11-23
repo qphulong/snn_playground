@@ -10,10 +10,10 @@ Screen first (local, 30 s sessions); full scale only if the screen passes.
 - Code = lab_07 @ e1b556a (screen tools, `snnfp/`, full-scale tools, `calibration/`, docs). lab_07's diary, results,
   kernels and one-off run scripts were not copied.
 - `results/baseline_lab07/`: the 30 s screen runs L30_s0/1/2 and their trio join joinL30 (the reference).
-- `runs/` (gitignored): copies of lab_07's `wta_L30_s{0,1,2}.npz`.
+- `runs/` (gitignored): `wta_CS*.npz` (the L30 copies were deleted at close; originals in lab_07/runs).
 - `results/split.json` (the screen split), `cache` -> `../lab_01/cache`.
-- 30 s cache `cache_j6x8000/` (gitignored): rebuilt with `build_cache_join.py 6 8000` (about 1.5 h).
+- 30 s cache `cache_j6x8000/`: deleted at close (rebuild with `build_cache_join.py 6 8000`, about 1.5 h).
 
 ## Status
 
-Open. Phase 1 (CS4/16/64/256, singles at 30 s) NO PASS: every arm ties L30 (weights mlp 0.1406-0.1433 vs 0.1422, lda 0.1496-0.1527 vs 0.1539). Phase 2: CS16 trio 0.1407 / 0.1359 vs joinL30 0.1385 / 0.1367, NO PASS. Next: the user's call.
+CLOSED 2026-11-23, NO PASS: cut-and-shuffle every pass (4-256 pieces) ties the unshuffled 30 s run (phase 1 singles; CS16 trio 0.1407 / 0.1359 vs joinL30 0.1385 / 0.1367). The fingerprint depends on which sounds a clip holds, not their order. Today's protocol stays.

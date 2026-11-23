@@ -103,3 +103,13 @@ CS16 routing 1 / 2 (`results/logs/cs_phase2.txt`; s0 = the phase-1 CS16 run, cop
 Rule (trio >= 0.01 better on both readers): mlp +0.0022 (worse), lda -0.0008 -> **NO PASS**. Per seed the mlp moves
 -0.0016 / -0.0003 / +0.0012 (noise); lda is 0.001-0.005 better per seed but the join erases it. CS16's phase-1 lead was
 noise. Cut-and-shuffle closed as an idea (lab stays open until the user closes it).
+
+## 2026-11-23 — CLOSED (user: "close both labs and clean up and commit")
+
+**Conclusion: NO PASS.** A fresh random cut-and-shuffle of the 30 s clip before every STDP pass (4-256 pieces, down to
+about 0.1 s) gives the same fingerprint as playing the clip straight: singles tie L30_s0, CS16 trio 0.1407 / 0.1359 vs
+joinL30 0.1385 / 0.1367. The fingerprint depends on which short sounds a clip holds, not their order; as augmentation
+it adds nothing. Today's protocol stays.
+
+**Cleanup:** deleted `cache_j6x8000/` (10 GB; rebuild with `build_cache_join.py 6 8000`, about 1.5 h) and the copies
+`runs/wta_L30_s{0,1,2}.npz` (originals in lab_07/runs). Kept: `runs/wta_CS*.npz` (27 MB each), all results and logs.

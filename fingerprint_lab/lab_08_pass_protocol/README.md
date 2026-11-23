@@ -9,8 +9,8 @@ and when do the weights converge?
 
 - Code = lab_08_cut_shuffle @ 542c520. lab_08_cut_shuffle's diary, results and run scripts were not copied.
 - `results/baseline_lab07/`: the 30 s screen runs L30_s0/1/2 and their trio join joinL30 (the reference).
-- `runs/` (gitignored): copies of lab_07's `wta_L30_s{0,1,2}.npz`; `wpass_<name>.npy` = per-pass weights (n, 32, 80, 24) float32.
-- `cache_j6x8000` -> `../lab_08_cut_shuffle/cache_j6x8000` (gitignored link; the 30 s cache, rebuilt there).
+- `runs/` (gitignored): `wta_PP32_s0.npz`, `wta_P2_s{0,1,2}.npz`; `wpass_<name>.npy` = per-pass weights (n, 32, 80, 24) float32 (`wpass_PP32_s0.npy` and the L30 copies deleted at close).
+- `cache_j6x8000`: link to lab_08_cut_shuffle's 30 s cache; both deleted at close (rebuild with `build_cache_join.py 6 8000`).
 - `results/split.json` (the screen split), `cache` -> `../lab_01/cache`.
 
 ## lab_08_pass_protocol code
@@ -23,4 +23,4 @@ and when do the weights converge?
 
 ## Status
 
-Open. Phase 1 (seed 0, 32 passes): converged by pass 2 (pass-to-pass step flat at 0.070 of a stranger from pass 2 on); no window wins; cheapest tie = 2 passes ([2, 2] 0.1448 / 0.1529 vs [9, 16] 0.1414 / 0.1539). Phase 2: 2-pass trio CONFIRMED TIE (joinP2 0.1402 / 0.1363 vs joinL30 0.1385 / 0.1367). Next: the user's call.
+CLOSED 2026-11-23, TIE at 1/8 of the cost: weights converge by pass 2 (pass-to-pass step flat at 0.070 of a stranger from pass 2 on); no window beats 16 passes ([9, 16]); the 2-pass fingerprint ties it as a trio (joinP2 0.1402 / 0.1363 vs joinL30 0.1385 / 0.1367), about 8x cheaper extraction. Screen only: a full-scale check is the user's call.

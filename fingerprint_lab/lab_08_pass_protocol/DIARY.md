@@ -111,3 +111,15 @@ Plain: on the 30 s screen, 2 passes per clip make as good a fingerprint as 16. T
 would cut the SNN extraction to about 1/8 of the passes (lab_08_fullscale_30s's wave: 38 Kaggle sessions of up to ~8 h).
 Not yet shown: that it holds at full scale (the backend there has ~10x the speakers and may use finer detail) — a
 full-scale check would be one wave at 2 passes, or a vox1-only extraction compared on the same backend. User's call.
+
+## 2026-11-23 — CLOSED (user: "close both labs and clean up and commit")
+
+**Conclusion: TIE at 1/8 of the cost.** Per-clip STDP weights converge by pass 2 (pass 1 -> 2 = 0.476 of a stranger,
+then a flat 0.070 pass-to-pass jitter). No pass window beats today's [9, 16] by 0.01; 2 passes (fingerprint = pass 2's
+mean weights) tie it on a trio (joinP2 0.1402 / 0.1363 vs joinL30 0.1385 / 0.1367), about 6 vs 38 min of simulation per
+network. Shown on the 30 s screen only: a full-scale check (Kaggle, user's call) is needed before the full-scale
+extraction switches to 2 passes. Supports converge + snapmean: convergence is fast and measurable.
+
+**Cleanup:** deleted `runs/wpass_PP32_s0.npy` (1.4 GB; rerun = one 32-pass run, about 80 min, then `pp_score.py`),
+the `cache_j6x8000` link and the copies `runs/wta_L30_s{0,1,2}.npz` (originals in lab_07/runs). Kept:
+`runs/wta_PP32_s0.npz`, `runs/wta_P2_s{0,1,2}.npz`, `results/pp_PP32_s0.json`, all results and logs.
