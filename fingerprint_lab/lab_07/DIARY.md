@@ -513,3 +513,20 @@ Plain: the 30 s trio beats the 15 s trio by −0.0096 mlp / −0.0162 lda: lda p
 spread) -> formally no pass, but consistent with the single-vs-single win. Designed routing at 30 s (idea 3) ties random:
 lda −0.0046, mlp +0.0027 with one unstable mlp seed (0.155; other two 0.134). Best lab_07 numbers: joinL30 (mlp) / jLD3 (lda).
 Nothing queued after this.
+
+## 2026-11-23 — lab_07 CLOSED (user: "ok close lab 7 and clean up the caches")
+
+Verdict: **screen lab; only longer sessions passed**, and that was taken to full scale in lab_08 (30 s windows,
+vox1 EER 0.0698 vs 15 s 0.0721; POSITIVE on EER, see lab_08_fullscale_30s/DIARY.md).
+
+- NO PASS / stopped: C0 no-learning co-activation control (stopped after 5 s, outside the paper's claim); B; C (E/I,
+  plastic and fixed recurrent weights); persist vs reset between passes (persist loses the trio gain; the speaker scaling
+  test did not change that); the 4 STDP-rule ideas; the anchor with the champion's update shape; pass order / crop;
+  designed routing (x3 / x5 / x8 tie random; at 30 s designed ties random too).
+- PASS: 30 s sessions. Single L30 vs J15: -0.014 mlp / -0.022 lda; trio joinL30 0.1385 mlp / 0.1367 lda vs J15
+  0.1481 / 0.1529 (lda passes, mlp misses the 0.01 rule by 0.0004, inside seed spread).
+- Parked for a future lab (user, 2026-11-17): weight-dependence exponent mu (Gütig 2003); plan in the 2026-11-17 entry.
+
+Cleanup: deleted cache_j3x8000 (5.9 GB) and cache_j6x8000 (10 GB), __pycache__. Rebuild with
+`build_cache_join.py 3 8000` / `build_cache_join.py 6 8000` (as data_chain.sh). Kept: runs/ (2.8 GB), results/,
+the `cache` link to lab_01.
