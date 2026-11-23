@@ -1,1 +1,16 @@
-{}
+{
+ "w6_seed1235": {
+  "owner": "qphulong",
+  "version": 102,
+  "seed": 1235,
+  "data_version": 30,
+  "last": "RUNNING"
+ },
+ "w6_seed1236": {
+  "owner": "qphulong",
+  "version": 103,
+  "seed": 1236,
+  "data_version": 30,
+  "last": "RUNNING"
+ }
+}
