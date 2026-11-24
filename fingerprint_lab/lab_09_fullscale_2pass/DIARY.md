@@ -115,3 +115,16 @@ part <= 9.8 h (1.5 h margin).
   (k=2, aug=0, 1/1); all private, no tokens; stop 11.3 h.
 
 Next: the wave 1 launch needs the user's go.
+
+## 2026-11-24 — wave 1 launched (user: "wave 1  go")
+
+`launch.py --schedule kernels/schedule_L9_w1.json --window 6 --together --versions P2_s0 P2_s1 P2_s2 --calibration
+calibration/exc_p2/calibration_P2_s{0,1,2}.json`, code@9db6c05, pushed 22:23-23:00 one per minute, none late, no halt
+(log `kernels/launch_L9_w1.log`). Versions: qphulong vox2 01-05 v123-127 · phlongquan 06-10 v104-108 · phulongquan02
+11-15 v103-107 · quanphulong03 16-20 v96-100 · selenajexin 21-25 v94-98 · jexinselena 26-30 v98-102 · jselena vox2 31
+v88, vox1 01-04 v89-92 · longquanph vox1 05-07 v63-65.
+
+`watch_sessions.py --log kernels/launch_L9_w1.log` (after the last push): **38 / 38 RUNNING, all printing, 0 failed
+fingerprints.** Each session's own eta after its first 2-6 chunks: vox2 halves 2.3-5.4 h left, thirds 2.8-3.5 h,
+shard 31 whole 3.7 h, vox1 0.2-1.3 h -> the largest about 6 h in all, well under the 9.6 h estimate (early etas;
+the estimate used lab_08's whole-session hours).
