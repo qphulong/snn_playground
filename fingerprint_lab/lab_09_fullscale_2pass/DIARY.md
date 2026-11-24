@@ -93,3 +93,25 @@ shard 31 about 8 h (lab_08 3.34 h), the largest vox2 shard about 21 h (lab_08 8.
 (`--split`, exact since lab_05): in 3 -> <= ~7-8 h per session, about 93 vox2 + 7 vox1 = ~100 sessions on 8 accounts.
 Options for the user: split in 3 (2 copies, as decided); 1 copy (about 1.6x, split in 2, ~69 sessions); or first speed
 up the cochlea step locally (would change floats, needs a check vs lab_08's fingerprints).
+
+## 2026-11-24 — step 5: two waves, wave 1 schedule built + dry run (user: "do twice for every shard ... first half, download, update the dataset, then the second half"; "ok agree, build the wave 1 schedule")
+
+User's plan, with one change agreed: split by estimated time, not exact halves (exact halves of the largest shards
+would be about 10.5 h against the 11.3 h stop). `make_schedule.py`: estimated hours = lab_08 W6 `session_h` per shard
+(from `lab_08_fullscale_30s/outputs_w6/*/summary.json`) x 2.37 for vox2 (1.72 audio x 3/2 rows x 0.92 for 2 passes)
+or x 0.92 for vox1; each vox2 shard in the fewest parts (1-3, `--split i/n` by speaker, exact since lab_05) that keep a
+part <= 9.8 h (1.5 h margin).
+
+- **Wave 1** (`kernels/schedule_L9_w1.json`, 38 sessions, lab_08's account map): part 1 of every vox2 shard (k=all,
+  2 copies) + the 7 vox1 shards whole (k=2, clean, same 33,055 windows as lab_08). Shards 09 / 13 / 16 / 25 (lab_08
+  8.6-8.9 h) in 3 parts (~7 h each); shard 31 whole (~7.9 h); the other 26 in halves (5.5-9.6 h). vox1 0.7-2.6 h.
+  Longest estimate 9.6 h (shard 08 half).
+- **Wave 2** (`kernels/schedule_L9_w2_draft.json`, draft, 34 sessions): the other parts. Every wave 1 session prints its
+  shard's whole census (windows), so wave 2 can be re-split from real counts before it launches.
+- `launch.py`: a row's `aug_copies` now overrides `--aug-copies` (vox2 2, vox1 0 in one wave).
+- Dry run: `launch.py --schedule kernels/schedule_L9_w1.json --window 6 --together --versions P2_s0 P2_s1 P2_s2
+  --calibration calibration/exc_p2/calibration_P2_s{0,1,2}.json --dry-run`: 38 notebooks built, nothing pushed.
+  Checked vox2 s05 (k=all, w=6, aug=2, split 1/2, P2 x3, calibration shipped, only its shard mounted), vox1 s04 / s07
+  (k=2, aug=0, 1/1); all private, no tokens; stop 11.3 h.
+
+Next: the wave 1 launch needs the user's go.

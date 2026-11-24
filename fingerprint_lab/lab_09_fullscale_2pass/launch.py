@@ -1,6 +1,6 @@
 """launch.py — push sessions at scheduled times (kernels/schedule_draft.json).
 
-Each row (optional "per_session" overrides --per-session for that row): build that account's Prepare_fingerprint notebook for the shard (new version), wait
+Each row (optional "per_session" / "aug_copies" / "split" override the flags for that row): build that account's Prepare_fingerprint notebook for the shard (new version), wait
 until the row's time, push via push.py (which logs to kernels/PUSH_LOG.md), and record the
 actual push time; a push more than 10 s late is flagged.
 
@@ -55,7 +55,8 @@ def main():
         subprocess.run([PY, os.path.join(HERE, "build_kaggle_notebook.py"), "--corpus", r["corpus"],
                         "--shard", str(r["shard"]), "--per-session", str(r.get("per_session", a.per_session)),
                         "--account", r["account"], "--kernel", slug, title, "--versions", *a.versions]
-                       + (["--aug-copies", str(a.aug_copies)] if a.aug_copies is not None else [])
+                       + (["--aug-copies", str(r.get("aug_copies", a.aug_copies))]       # lab_09: per-row copies
+                          if r.get("aug_copies", a.aug_copies) is not None else [])
                        + (["--calibration", *a.calibration] if a.calibration else [])
                        + (["--together"] if a.together else [])
                        + (["--window", str(a.window)] if a.window else [])
