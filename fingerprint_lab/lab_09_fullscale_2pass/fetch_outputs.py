@@ -126,9 +126,24 @@ SESSIONS_L9_W1 = [
     ('jselena', 'vox1', 3, 91, ''), ('jselena', 'vox1', 4, 92, ''), ('longquanph', 'vox1', 5, 63, ''),
     ('longquanph', 'vox1', 6, 64, ''), ('longquanph', 'vox1', 7, 65, ''),
 ]
+# wave 2 (kernels/schedule_L9_w2.json, kernels/launch_L9_w2.log, 2026-11-25 09:35-10:08): the other vox2 parts
+SESSIONS_L9_W2 = [
+    ('qphulong', 'vox2', 1, 128, '-h2of2'), ('qphulong', 'vox2', 2, 129, '-h2of2'), ('qphulong', 'vox2', 3, 130, '-h2of2'),
+    ('qphulong', 'vox2', 4, 131, '-h2of2'), ('qphulong', 'vox2', 5, 132, '-h2of2'), ('phlongquan', 'vox2', 6, 109, '-h2of2'),
+    ('phlongquan', 'vox2', 7, 110, '-h2of2'), ('phlongquan', 'vox2', 8, 111, '-h2of2'), ('phlongquan', 'vox2', 9, 112, '-h2of3'),
+    ('phlongquan', 'vox2', 9, 113, '-h3of3'), ('phulongquan02', 'vox2', 10, 108, '-h2of2'), ('phulongquan02', 'vox2', 11, 109, '-h2of2'),
+    ('phulongquan02', 'vox2', 12, 110, '-h2of2'), ('phulongquan02', 'vox2', 13, 111, '-h2of3'), ('phulongquan02', 'vox2', 13, 112, '-h3of3'),
+    ('quanphulong03', 'vox2', 14, 101, '-h2of2'), ('quanphulong03', 'vox2', 15, 102, '-h2of2'), ('quanphulong03', 'vox2', 16, 103, '-h2of3'),
+    ('quanphulong03', 'vox2', 16, 104, '-h3of3'), ('quanphulong03', 'vox2', 17, 105, '-h2of2'), ('selenajexin', 'vox2', 18, 99, '-h2of2'),
+    ('selenajexin', 'vox2', 19, 100, '-h2of2'), ('selenajexin', 'vox2', 20, 101, '-h2of2'), ('selenajexin', 'vox2', 21, 102, '-h2of2'),
+    ('selenajexin', 'vox2', 22, 103, '-h2of2'), ('jexinselena', 'vox2', 23, 103, '-h2of2'), ('jexinselena', 'vox2', 24, 104, '-h2of2'),
+    ('jexinselena', 'vox2', 25, 105, '-h2of3'), ('jexinselena', 'vox2', 25, 106, '-h3of3'), ('jexinselena', 'vox2', 26, 107, '-h2of2'),
+    ('jselena', 'vox2', 27, 93, '-h2of2'), ('jselena', 'vox2', 28, 94, '-h2of2'), ('jselena', 'vox2', 29, 95, '-h2of2'),
+    ('jselena', 'vox2', 30, 96, '-h2of2'),
+]
 SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20, "B2": SESSIONS_B2,
         "F": SESSIONS_F, "F3": SESSIONS_F3, "F120_w1": SESSIONS_F120_W1, "F120_w2": SESSIONS_F120_W2,
-        "W3": SESSIONS_W3, "W6": SESSIONS_W6, "L9_w1": SESSIONS_L9_W1}
+        "W3": SESSIONS_W3, "W6": SESSIONS_W6, "L9_w1": SESSIONS_L9_W1, "L9_w2": SESSIONS_L9_W2}
 HALF = {"F120_w1": "-h1of2", "F120_w2": "-h2of2"}   # file / folder suffix of a split set
 
 

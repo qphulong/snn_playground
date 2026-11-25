@@ -1,0 +1,111 @@
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+qphulong/prepare-fingerprint-triplet-stdp@v128: COMPLETE | up 668 min | silent 428 min | no progress 428 min | 149 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894489 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v129: COMPLETE | up 667 min | silent 430 min | no progress 430 min | 143 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894010 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v130: COMPLETE | up 666 min | silent 445 min | no progress 445 min | 140 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893841 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v131: COMPLETE | up 665 min | silent 368 min | no progress 368 min | 171 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895867 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v132: COMPLETE | up 664 min | silent 432 min | no progress 432 min | 142 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893934 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+phlongquan/prepare-fingerprint-triplet-stdp@v109: COMPLETE | up 663 min | silent 394 min | no progress 394 min | 159 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895091 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v110: COMPLETE | up 662 min | silent 364 min | no progress 364 min | 167 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895527 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v111: COMPLETE | up 661 min | silent 386 min | no progress 386 min | 162 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895309 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v112: COMPLETE | up 660 min | silent 492 min | no progress 492 min | 115 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 892148 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v113: COMPLETE | up 657 min | silent 469 min | no progress 469 min | 126 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 892930 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+phulongquan02/prepare-fingerprint-triplet-stdp@v108: COMPLETE | up 658 min | silent 430 min | no progress 430 min | 142 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893958 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v109: COMPLETE | up 657 min | silent 357 min | no progress 357 min | 168 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895605 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v110: COMPLETE | up 656 min | silent 396 min | no progress 396 min | 152 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894573 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v111: COMPLETE | up 655 min | silent 456 min | no progress 456 min | 129 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893100 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v112: COMPLETE | up 654 min | silent 428 min | no progress 428 min | 140 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893801 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+quanphulong03/prepare-fingerprint-triplet-stdp@v101: COMPLETE | up 653 min | silent 389 min | no progress 389 min | 157 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894940 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v102: COMPLETE | up 653 min | silent 365 min | no progress 365 min | 156 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894655 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v103: COMPLETE | up 652 min | silent 437 min | no progress 437 min | 130 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893058 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v104: COMPLETE | up 651 min | silent 412 min | no progress 412 min | 140 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893711 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v105: COMPLETE | up 647 min | silent 355 min | no progress 355 min | 165 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895397 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+selenajexin/prepare-fingerprint-triplet-stdp@v99: COMPLETE | up 649 min | silent 427 min | no progress 427 min | 139 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893744 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v100: COMPLETE | up 648 min | silent 382 min | no progress 382 min | 160 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895175 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v101: COMPLETE | up 647 min | silent 335 min | no progress 335 min | 170 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895670 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v102: COMPLETE | up 646 min | silent 388 min | no progress 388 min | 150 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894403 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v103: COMPLETE | up 645 min | silent 366 min | no progress 366 min | 161 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895201 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+jexinselena/prepare-fingerprint-triplet-stdp@v103: COMPLETE | up 644 min | silent 335 min | no progress 335 min | 170 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895678 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v104: COMPLETE | up 641 min | silent 374 min | no progress 374 min | 160 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895158 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v105: COMPLETE | up 642 min | silent 459 min | no progress 459 min | 125 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 892869 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v106: COMPLETE | up 638 min | silent 439 min | no progress 439 min | 126 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 892827 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v107: COMPLETE | up 640 min | silent 393 min | no progress 393 min | 154 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894830 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+jselena/prepare-fingerprint-tripletstdp@v93: COMPLETE | up 639 min | silent 460 min | no progress 460 min | 137 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893936 bytes to __results__.html
+jselena/prepare-fingerprint-tripletstdp@v94: COMPLETE | up 636 min | silent 309 min | no progress 309 min | 175 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895940 bytes to __results__.html
+jselena/prepare-fingerprint-tripletstdp@v95: COMPLETE | up 637 min | silent 305 min | no progress 305 min | 178 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 896157 bytes to __results__.html
+jselena/prepare-fingerprint-tripletstdp@v96: COMPLETE | up 636 min | silent 322 min | no progress 322 min | 172 lines | complete
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895830 bytes to __results__.html
+summary: 34 complete

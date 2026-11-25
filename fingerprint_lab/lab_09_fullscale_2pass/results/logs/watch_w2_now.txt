@@ -1,0 +1,239 @@
+qphulong/prepare-fingerprint-triplet-stdp@v128: COMPLETE | up 312 min | silent 72 min | no progress 72 min | 149 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 181183 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894489 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v129: COMPLETE | up 311 min | silent 74 min | no progress 74 min | 143 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 180638 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894010 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v130: COMPLETE | up 310 min | silent 89 min | no progress 89 min | 140 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 180435 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893841 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v131: COMPLETE | up 309 min | silent 11 min | no progress 11 min | 171 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 182817 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895867 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v132: COMPLETE | up 308 min | silent 75 min | no progress 75 min | 142 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 180552 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893934 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v109: COMPLETE | up 307 min | silent 38 min | no progress 38 min | 159 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 181905 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895091 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v110: COMPLETE | up 306 min | silent 8 min | no progress 8 min | 167 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 182427 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895527 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v111: COMPLETE | up 305 min | silent 30 min | no progress 30 min | 162 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 182154 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895309 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v112: COMPLETE | up 304 min | silent 135 min | no progress 135 min | 115 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 178451 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 892148 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v113: COMPLETE | up 301 min | silent 113 min | no progress 113 min | 126 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 179362 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 892930 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v108: COMPLETE | up 302 min | silent 73 min | no progress 73 min | 142 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 180574 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893958 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v109: COMPLETE | up 301 min | silent 1 min | no progress 1 min | 168 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 182518 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895605 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v110: COMPLETE | up 300 min | silent 40 min | no progress 40 min | 152 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 181301 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894573 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v111: COMPLETE | up 299 min | silent 99 min | no progress 99 min | 129 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 179568 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893100 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v112: COMPLETE | up 298 min | silent 72 min | no progress 72 min | 140 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 180396 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893801 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v101: COMPLETE | up 297 min | silent 33 min | no progress 33 min | 157 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 181728 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894940 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v102: COMPLETE | up 296 min | silent 8 min | no progress 8 min | 156 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 181427 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894655 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v103: COMPLETE | up 295 min | silent 80 min | no progress 80 min | 130 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 179533 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893058 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v104: COMPLETE | up 294 min | silent 55 min | no progress 55 min | 140 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 180301 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893711 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v105: RUNNING | up 291 min | silent 1 min | no progress 5 min | 148 lines | ok
+    07:16:32 [vox2-voices-200person-shard17-h2of2] chunk 50/56 370s (0 failed) eta 1852s
+    07:22:07 [vox2-voices-200person-shard17-h2of2] chunk 51/56 335s (0 failed) eta 1545s
+    07:27:08 [vox2-voices-200person-shard17-h2of2] chunk 52/56 302s (0 failed) eta 1235s
+    07:32:00 [vox2-voices-200person-shard17-h2of2] chunk 53/56 291s (0 failed) eta 925s
+    07:36:51 [vox2-voices-200person-shard17-h2of2] chunk 54/56 292s (0 failed) eta 615s
+    07:42:22 [vox2-voices-200person-shard17-h2of2] chunk 55/56 330s (0 failed) eta 306s
+selenajexin/prepare-fingerprint-triplet-stdp@v99: COMPLETE | up 292 min | silent 71 min | no progress 71 min | 139 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 180327 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893744 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v100: COMPLETE | up 292 min | silent 26 min | no progress 26 min | 160 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 182000 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895175 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v101: RUNNING | up 291 min | silent 1 min | no progress 6 min | 145 lines | ok
+    07:12:36 [vox2-voices-200person-shard20-h2of2] chunk 47/57 306s (0 failed) eta 3090s
+    07:18:41 [vox2-voices-200person-shard20-h2of2] chunk 48/57 365s (0 failed) eta 2775s
+    07:25:05 [vox2-voices-200person-shard20-h2of2] chunk 49/57 384s (0 failed) eta 2462s
+    07:31:17 [vox2-voices-200person-shard20-h2of2] chunk 50/57 372s (0 failed) eta 2145s
+    07:36:18 [vox2-voices-200person-shard20-h2of2] chunk 51/57 301s (0 failed) eta 1818s
+    07:42:20 [vox2-voices-200person-shard20-h2of2] chunk 52/57 362s (0 failed) eta 1497s
+selenajexin/prepare-fingerprint-triplet-stdp@v102: COMPLETE | up 290 min | silent 32 min | no progress 32 min | 150 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 181108 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894403 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v103: COMPLETE | up 289 min | silent 10 min | no progress 10 min | 161 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 182033 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895201 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v103: RUNNING | up 288 min | silent 3 min | no progress 4 min | 145 lines | ok
+    07:16:50 [vox2-voices-200person-shard23-h2of2] chunk 48/58 351s (0 failed) eta 2907s
+    07:23:09 [vox2-voices-200person-shard23-h2of2] chunk 49/58 379s (0 failed) eta 2599s
+    07:28:12 [vox2-voices-200person-shard23-h2of2] chunk 50/58 302s (0 failed) eta 2278s
+    07:33:35 [vox2-voices-200person-shard23-h2of2] chunk 51/58 323s (0 failed) eta 1960s
+    07:38:56 [vox2-voices-200person-shard23-h2of2] chunk 52/58 321s (0 failed) eta 1641s
+    07:44:03 [vox2-voices-200person-shard23-h2of2] chunk 53/58 307s (0 failed) eta 1321s
+jexinselena/prepare-fingerprint-triplet-stdp@v104: COMPLETE | up 285 min | silent 18 min | no progress 18 min | 160 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 181980 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 895158 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v105: COMPLETE | up 286 min | silent 104 min | no progress 104 min | 125 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 179291 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 892869 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v106: COMPLETE | up 283 min | silent 83 min | no progress 83 min | 126 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 179257 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 892827 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v107: COMPLETE | up 284 min | silent 37 min | no progress 37 min | 154 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 181587 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 894830 bytes to __results__.html
+jselena/prepare-fingerprint-tripletstdp@v93: COMPLETE | up 283 min | silent 104 min | no progress 104 min | 137 lines | complete
+    /usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+    text = re.sub(r'_', '\_', text) # Escape underscores in display text
+    [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+    [NbConvertApp] Writing 180503 bytes to __notebook__.ipynb
+    [NbConvertApp] Converting notebook __notebook__.ipynb to html
+    [NbConvertApp] Writing 893936 bytes to __results__.html
+jselena/prepare-fingerprint-tripletstdp@v94: RUNNING | up 280 min | silent 0 min | no progress 5 min | 141 lines | ok
+    07:14:52 [vox2-voices-200person-shard28-h2of2] chunk 45/59 355s (0 failed) eta 4454s
+    07:21:23 [vox2-voices-200person-shard28-h2of2] chunk 46/59 391s (0 failed) eta 4148s
+    07:26:11 [vox2-voices-200person-shard28-h2of2] chunk 47/59 288s (0 failed) eta 3812s
+    07:31:30 [vox2-voices-200person-shard28-h2of2] chunk 48/59 319s (0 failed) eta 3486s
+    07:37:06 [vox2-voices-200person-shard28-h2of2] chunk 49/59 336s (0 failed) eta 3163s
+    07:43:23 [vox2-voices-200person-shard28-h2of2] chunk 50/59 377s (0 failed) eta 2846s
+jselena/prepare-fingerprint-tripletstdp@v95: RUNNING | up 282 min | silent 0 min | no progress 0 min | 143 lines | ok
+    07:19:48 [vox2-voices-200person-shard29-h2of2] chunk 47/61 369s (0 failed) eta 4433s
+    07:25:19 [vox2-voices-200person-shard29-h2of2] chunk 48/61 331s (0 failed) eta 4118s
+    07:31:16 [vox2-voices-200person-shard29-h2of2] chunk 49/61 357s (0 failed) eta 3809s
+    07:35:58 [vox2-voices-200person-shard29-h2of2] chunk 50/61 282s (0 failed) eta 3481s
+    07:42:41 [vox2-voices-200person-shard29-h2of2] chunk 51/61 403s (0 failed) eta 3178s
+    07:48:57 [vox2-voices-200person-shard29-h2of2] chunk 52/61 376s (0 failed) eta 2868s
+jselena/prepare-fingerprint-tripletstdp@v96: RUNNING | up 281 min | silent 1 min | no progress 2 min | 143 lines | ok
+    07:19:56 [vox2-voices-200person-shard30-h2of2] chunk 47/59 299s (0 failed) eta 3623s
+    07:25:17 [vox2-voices-200person-shard30-h2of2] chunk 48/59 321s (0 failed) eta 3305s
+    07:30:04 [vox2-voices-200person-shard30-h2of2] chunk 49/59 287s (0 failed) eta 2981s
+    07:36:29 [vox2-voices-200person-shard30-h2of2] chunk 50/59 385s (0 failed) eta 2674s
+    07:42:24 [vox2-voices-200person-shard30-h2of2] chunk 51/59 355s (0 failed) eta 2360s
+    07:47:51 [vox2-voices-200person-shard30-h2of2] chunk 52/59 326s (0 failed) eta 2041s
+summary: 28 complete, 6 ok

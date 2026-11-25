@@ -191,3 +191,25 @@ quanphulong03 14-15 2/2, 16 2/3 + 3/3, 17 2/2 v101-105 · selenajexin 18-22 2/2 
 + 3/3, 26 2/2 v103-107 · jselena 27-30 2/2 v93-96.
 `watch_sessions.py --log kernels/launch_L9_w2.log` after the last push (`results/logs/watch_w2_start.txt`): **34 / 34
 RUNNING, all printing, 0 failed**; own etas 2.5-5.7 h left.
+
+## 2026-11-25 — wave 2 complete, downloaded + verified ALL OK (user: "they done, please check and download")
+
+`watch_sessions.py --log kernels/launch_L9_w2.log` (`results/logs/watch_w2_done.txt`): **34 / 34 COMPLETE**, 0 failed.
+`fetch_outputs.py --set L9_w2 --out outputs_w2` (new set from `kernels/schedule_L9_w2.json` + `kernels/launch_L9_w2.log`,
+log `kernels/fetch_L9_w2.log`): 34 complete, 0 problems, 102 npz, 6.9 GB (gitignored).
+`verify_outputs.py outputs_w2/*` (`results/logs/verify_L9_w2.log`): **ALL OK**, 102 / 102 files without problems,
+calibration identical in all 34 folders and byte-identical to wave 1's.
+
+| | rows | clean | sessions | speakers | mean clip | longest | hidden (s0 / s1 / s2) | input |
+|---|---|---|---|---|---|---|---|---|
+| vox2 wave 2 | 563,316 | 187,772 | 77,077 | 3,132 | 23.88 s | 30.85 s | 20.31 / 20.00 / 20.30 Hz | 20.55 Hz |
+| vox2 wave 1 + 2 | 1,101,324 | 367,108 | 150,480 | 6,112 | | | | |
+
+Wave 2 augmented kinds even (babble 94,044 / noise 93,675 / reverb 94,000 / reverb+noise 93,825), 0% silent.
+Whole-shard check (wave 1 + 2): every vox2 shard has a complete part set (h1of2+h2of2 or h1..h3of3; shard 31 whole),
+200 speakers per shard (shard 31: 112). vox2 totals equal lab_08 exactly on speakers (6,112) and sessions (150,480)
+-> every session is present once; clean windows 367,108 = 1.66x lab_08's 220,672 (plan estimate ~357k).
+
+Flattened for upload: the 102 npz hard-linked into `outputs_w2_flat/`; no name collides with v31's 114.
+Next (the user's go): new version of `qphulong/vox1and2-fingerprints-tripletstdp` = v31's 114 files kept + these 102
+(216 files, ~14.3 GB).
