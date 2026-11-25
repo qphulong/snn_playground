@@ -175,3 +175,9 @@ v31 holds only lab_09 wave 1 (P2_s0/1/2); lab_08's 30 s files stay in v30. Sizes
 `kernels/dataset_v31_sizes.json` (pin with `build_ann_notebook.py --data-version 31`).
 
 Next (the user's go): wave 2 launch (`kernels/schedule_L9_w2_draft.json`, 34 sessions).
+
+Local copy cleaned (user: "clean the local dataset first"): the 114 wave 1 npz deleted (`outputs_w1/*/fp_*.npz`
+and the `outputs_w1_flat/` links; 6.9 GB), now on Kaggle as v31 with sizes in `kernels/dataset_v31_sizes.json`.
+Kept: each folder's summary.json, calibration json and fullscale.py (as lab_08's outputs_w6). For the wave 2 upload the
+new version must keep v31's files (Kaggle's "new version" keeps existing files if not removed) or wave 1 is
+re-downloaded.
