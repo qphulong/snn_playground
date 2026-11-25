@@ -9,7 +9,7 @@
  "enable_tpu": false,
  "enable_internet": true,
  "dataset_sources": [
-  "qphulong/vox2-voices-200person-shard30"
+  "qphulong/vox2-voices-200person-shard26"
  ],
  "competition_sources": [],
  "kernel_sources": [],

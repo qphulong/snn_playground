@@ -181,3 +181,13 @@ and the `outputs_w1_flat/` links; 6.9 GB), now on Kaggle as v31 with sizes in `k
 Kept: each folder's summary.json, calibration json and fullscale.py (as lab_08's outputs_w6). For the wave 2 upload the
 new version must keep v31's files (Kaggle's "new version" keeps existing files if not removed) or wave 1 is
 re-downloaded.
+
+## 2026-11-25 — wave 2 launched (user: "wave 2 go")
+
+`launch.py --schedule kernels/schedule_L9_w2.json` (= the draft with push times; same flags as wave 1), pushed
+09:35-10:08 one per minute, none late, no halt (log `kernels/launch_L9_w2.log`). Versions: qphulong vox2 01-05 2/2
+v128-132 · phlongquan 06-08 2/2, 09 2/3 + 3/3 v109-113 · phulongquan02 10-12 2/2, 13 2/3 + 3/3 v108-112 ·
+quanphulong03 14-15 2/2, 16 2/3 + 3/3, 17 2/2 v101-105 · selenajexin 18-22 2/2 v99-103 · jexinselena 23-24 2/2, 25 2/3
++ 3/3, 26 2/2 v103-107 · jselena 27-30 2/2 v93-96.
+`watch_sessions.py --log kernels/launch_L9_w2.log` after the last push (`results/logs/watch_w2_start.txt`): **34 / 34
+RUNNING, all printing, 0 failed**; own etas 2.5-5.7 h left.

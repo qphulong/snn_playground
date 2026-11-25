@@ -1,0 +1,69 @@
+qphulong/prepare-fingerprint-triplet-stdp@v128: RUNNING | up 33 min | silent 3 min | no progress 3 min | 47 lines | ok
+    03:05:06 [vox2-voices-200person-shard01-h2of2] chunk 6/51 265s (0 failed) eta 12413s
+qphulong/prepare-fingerprint-triplet-stdp@v129: RUNNING | up 33 min | silent 2 min | no progress 3 min | 45 lines | ok
+    03:05:25 [vox2-voices-200person-shard02-h2of2] chunk 5/46 357s (0 failed) eta 12747s
+qphulong/prepare-fingerprint-triplet-stdp@v130: RUNNING | up 32 min | silent 2 min | no progress 3 min | 45 lines | ok
+    03:06:08 [vox2-voices-200person-shard03-h2of2] chunk 5/46 292s (0 failed) eta 12044s
+qphulong/prepare-fingerprint-triplet-stdp@v131: RUNNING | up 31 min | silent 0 min | no progress 0 min | 47 lines | ok
+    03:08:59 [vox2-voices-200person-shard04-h2of2] chunk 6/61 309s (0 failed) eta 15564s
+qphulong/prepare-fingerprint-triplet-stdp@v132: RUNNING | up 31 min | silent 0 min | no progress 1 min | 46 lines | ok
+    03:09:02 [vox2-voices-200person-shard05-h2of2] chunk 6/46 305s (0 failed) eta 11016s
+phlongquan/prepare-fingerprint-triplet-stdp@v109: RUNNING | up 30 min | silent 4 min | no progress 4 min | 45 lines | ok
+    03:06:08 [vox2-voices-200person-shard06-h2of2] chunk 5/55 237s (0 failed) eta 13845s
+phlongquan/prepare-fingerprint-triplet-stdp@v110: RUNNING | up 29 min | silent 1 min | no progress 1 min | 45 lines | ok
+    03:08:56 [vox2-voices-200person-shard07-h2of2] chunk 5/57 301s (0 failed) eta 15867s
+phlongquan/prepare-fingerprint-triplet-stdp@v111: RUNNING | up 29 min | silent -0 min | no progress -0 min | 46 lines | ok
+    03:10:52 [vox2-voices-200person-shard08-h2of2] chunk 6/57 325s (0 failed) eta 13177s
+phlongquan/prepare-fingerprint-triplet-stdp@v112: RUNNING | up 28 min | silent 3 min | no progress 4 min | 43 lines | ok
+    03:07:20 [vox2-voices-200person-shard09-h2of3] chunk 4/32 332s (0 failed) eta 8835s
+phlongquan/prepare-fingerprint-triplet-stdp@v113: RUNNING | up 25 min | silent -0 min | no progress 4 min | 43 lines | ok
+    03:07:46 [vox2-voices-200person-shard09-h3of3] chunk 4/39 316s (0 failed) eta 9939s
+phulongquan02/prepare-fingerprint-triplet-stdp@v108: RUNNING | up 27 min | silent 0 min | no progress 0 min | 44 lines | ok
+    03:11:20 [vox2-voices-200person-shard10-h2of2] chunk 5/47 254s (0 failed) eta 12060s
+phulongquan02/prepare-fingerprint-triplet-stdp@v109: RUNNING | up 26 min | silent -0 min | no progress -0 min | 45 lines | ok
+    03:12:09 [vox2-voices-200person-shard11-h2of2] chunk 5/58 313s (0 failed) eta 14867s
+phulongquan02/prepare-fingerprint-triplet-stdp@v110: RUNNING | up 25 min | silent 0 min | no progress 3 min | 44 lines | ok
+    03:09:16 [vox2-voices-200person-shard12-h2of2] chunk 4/50 278s (0 failed) eta 13617s
+phulongquan02/prepare-fingerprint-triplet-stdp@v111: RUNNING | up 25 min | silent 2 min | no progress 2 min | 42 lines | ok
+    03:10:29 [vox2-voices-200person-shard13-h2of3] chunk 4/40 279s (0 failed) eta 10086s
+phulongquan02/prepare-fingerprint-triplet-stdp@v112: RUNNING | up 24 min | silent 4 min | no progress 5 min | 41 lines | ok
+    03:08:27 [vox2-voices-200person-shard13-h3of3] chunk 3/45 299s (0 failed) eta 13364s
+quanphulong03/prepare-fingerprint-triplet-stdp@v101: RUNNING | up 23 min | silent 1 min | no progress 1 min | 43 lines | ok
+    03:12:39 [vox2-voices-200person-shard14-h2of2] chunk 4/54 340s (0 failed) eta 14192s
+quanphulong03/prepare-fingerprint-triplet-stdp@v102: RUNNING | up 23 min | silent 2 min | no progress 6 min | 40 lines | ok
+    03:08:06 [vox2-voices-200person-shard15-h2of2] chunk 2/49 368s (0 failed) eta 19640s
+quanphulong03/prepare-fingerprint-triplet-stdp@v103: RUNNING | up 22 min | silent 2 min | no progress 2 min | 40 lines | ok
+    03:12:04 [vox2-voices-200person-shard16-h2of3] chunk 2/38 340s (0 failed) eta 11033s
+quanphulong03/prepare-fingerprint-triplet-stdp@v104: RUNNING | up 21 min | silent 1 min | no progress 1 min | 41 lines | ok
+    03:13:12 [vox2-voices-200person-shard16-h3of3] chunk 3/43 340s (0 failed) eta 13691s
+quanphulong03/prepare-fingerprint-triplet-stdp@v105: RUNNING | up 18 min | silent 1 min | no progress 1 min | 41 lines | ok
+    03:13:34 [vox2-voices-200person-shard17-h2of2] chunk 3/56 266s (0 failed) eta 15541s
+selenajexin/prepare-fingerprint-triplet-stdp@v99: RUNNING | up 20 min | silent 4 min | no progress 4 min | 40 lines | ok
+    03:11:13 [vox2-voices-200person-shard18-h2of2] chunk 3/45 251s (0 failed) eta 11333s
+selenajexin/prepare-fingerprint-triplet-stdp@v100: RUNNING | up 19 min | silent 3 min | no progress 3 min | 41 lines | ok
+    03:12:19 [vox2-voices-200person-shard19-h2of2] chunk 3/56 259s (0 failed) eta 14302s
+selenajexin/prepare-fingerprint-triplet-stdp@v101: RUNNING | up 19 min | silent 3 min | no progress 4 min | 40 lines | ok
+    03:11:26 [vox2-voices-200person-shard20-h2of2] chunk 2/57 302s (0 failed) eta 17755s
+selenajexin/prepare-fingerprint-triplet-stdp@v102: RUNNING | up 18 min | silent 3 min | no progress 4 min | 39 lines | ok
+    03:11:41 [vox2-voices-200person-shard21-h2of2] chunk 2/49 321s (0 failed) eta 15152s
+selenajexin/prepare-fingerprint-triplet-stdp@v103: RUNNING | up 17 min | silent 2 min | no progress 2 min | 40 lines | ok
+    03:13:58 [vox2-voices-200person-shard22-h2of2] chunk 2/55 321s (0 failed) eta 17091s
+jexinselena/prepare-fingerprint-triplet-stdp@v103: RUNNING | up 17 min | silent 2 min | no progress 3 min | 40 lines | ok
+    03:13:26 [vox2-voices-200person-shard23-h2of2] chunk 2/58 330s (0 failed) eta 18108s
+jexinselena/prepare-fingerprint-triplet-stdp@v104: RUNNING | up 14 min | silent 3 min | no progress 3 min | 39 lines | ok
+    03:13:38 [vox2-voices-200person-shard24-h2of2] chunk 2/56 257s (0 failed) eta 12706s
+jexinselena/prepare-fingerprint-triplet-stdp@v105: RUNNING | up 15 min | silent 0 min | no progress 3 min | 39 lines | ok
+    03:14:40 [vox2-voices-200person-shard25-h2of3] chunk 2/39 283s (0 failed) eta 10840s
+jexinselena/prepare-fingerprint-triplet-stdp@v106: RUNNING | up 12 min | silent 2 min | no progress 3 min | 37 lines | ok
+    03:14:24 [vox2-voices-200person-shard25-h3of3] chunk 1/37 362s (0 failed) eta 13022s
+jexinselena/prepare-fingerprint-triplet-stdp@v107: RUNNING | up 14 min | silent 3 min | no progress 3 min | 39 lines | ok
+    03:15:13 [vox2-voices-200person-shard26-h2of2] chunk 2/54 250s (0 failed) eta 13218s
+jselena/prepare-fingerprint-tripletstdp@v93: RUNNING | up 13 min | silent 1 min | no progress 1 min | 40 lines | ok
+    03:17:50 [vox2-voices-200person-shard27-h2of2] chunk 3/51 210s (0 failed) eta 9704s
+jselena/prepare-fingerprint-tripletstdp@v94: RUNNING | up 10 min | silent 0 min | no progress 2 min | 38 lines | ok
+    03:16:37 [vox2-voices-200person-shard28-h2of2] chunk 1/59 314s (0 failed) eta 18138s
+jselena/prepare-fingerprint-tripletstdp@v95: RUNNING | up 12 min | silent 2 min | no progress 3 min | 38 lines | ok
+    03:16:04 [vox2-voices-200person-shard29-h2of2] chunk 1/61 345s (0 failed) eta 20667s
+jselena/prepare-fingerprint-tripletstdp@v96: RUNNING | up 11 min | silent 1 min | no progress 3 min | 38 lines | ok
+    03:16:15 [vox2-voices-200person-shard30-h2of2] chunk 1/59 344s (0 failed) eta 19739s
+summary: 34 ok
