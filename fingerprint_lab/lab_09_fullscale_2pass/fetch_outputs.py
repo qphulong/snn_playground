@@ -109,9 +109,26 @@ SESSIONS_W6 += [("phulongquan02", "vox2", s, 87 + s) for s in range(11, 16)] + [
 SESSIONS_W6 += [("selenajexin", "vox2", s, 68 + s) for s in range(21, 26)] + [("jexinselena", "vox2", s, 67 + s) for s in range(26, 31)]
 SESSIONS_W6 += [("jselena", "vox2", 31, 83)] + [("jselena", "vox1", d, 83 + d) for d in (1, 2, 3, 4)]
 SESSIONS_W6 += [("longquanph", "vox1", d, 55 + d) for d in (5, 6, 7)]
+# lab_09: P2_s0/1/2 on 30 s windows, two waves (kernels/schedule_L9_w1.json, kernels/launch_L9_w1.log, 2026-11-24
+# 22:23-23:00); 5th item = the split's file / folder suffix (vox2 parts h1of2 / h1of3, shard 31 and vox1 whole)
+SESSIONS_L9_W1 = [
+    ('qphulong', 'vox2', 1, 123, '-h1of2'), ('qphulong', 'vox2', 2, 124, '-h1of2'), ('qphulong', 'vox2', 3, 125, '-h1of2'),
+    ('qphulong', 'vox2', 4, 126, '-h1of2'), ('qphulong', 'vox2', 5, 127, '-h1of2'), ('phlongquan', 'vox2', 6, 104, '-h1of2'),
+    ('phlongquan', 'vox2', 7, 105, '-h1of2'), ('phlongquan', 'vox2', 8, 106, '-h1of2'), ('phlongquan', 'vox2', 9, 107, '-h1of3'),
+    ('phlongquan', 'vox2', 10, 108, '-h1of2'), ('phulongquan02', 'vox2', 11, 103, '-h1of2'), ('phulongquan02', 'vox2', 12, 104, '-h1of2'),
+    ('phulongquan02', 'vox2', 13, 105, '-h1of3'), ('phulongquan02', 'vox2', 14, 106, '-h1of2'), ('phulongquan02', 'vox2', 15, 107, '-h1of2'),
+    ('quanphulong03', 'vox2', 16, 96, '-h1of3'), ('quanphulong03', 'vox2', 17, 97, '-h1of2'), ('quanphulong03', 'vox2', 18, 98, '-h1of2'),
+    ('quanphulong03', 'vox2', 19, 99, '-h1of2'), ('quanphulong03', 'vox2', 20, 100, '-h1of2'), ('selenajexin', 'vox2', 21, 94, '-h1of2'),
+    ('selenajexin', 'vox2', 22, 95, '-h1of2'), ('selenajexin', 'vox2', 23, 96, '-h1of2'), ('selenajexin', 'vox2', 24, 97, '-h1of2'),
+    ('selenajexin', 'vox2', 25, 98, '-h1of3'), ('jexinselena', 'vox2', 26, 98, '-h1of2'), ('jexinselena', 'vox2', 27, 99, '-h1of2'),
+    ('jexinselena', 'vox2', 28, 100, '-h1of2'), ('jexinselena', 'vox2', 29, 101, '-h1of2'), ('jexinselena', 'vox2', 30, 102, '-h1of2'),
+    ('jselena', 'vox2', 31, 88, ''), ('jselena', 'vox1', 1, 89, ''), ('jselena', 'vox1', 2, 90, ''),
+    ('jselena', 'vox1', 3, 91, ''), ('jselena', 'vox1', 4, 92, ''), ('longquanph', 'vox1', 5, 63, ''),
+    ('longquanph', 'vox1', 6, 64, ''), ('longquanph', 'vox1', 7, 65, ''),
+]
 SETS = {"k8": SESSIONS, "allclips_B": SESSIONS_ALL, "hz20_B": SESSIONS_HZ20, "B2": SESSIONS_B2,
         "F": SESSIONS_F, "F3": SESSIONS_F3, "F120_w1": SESSIONS_F120_W1, "F120_w2": SESSIONS_F120_W2,
-        "W3": SESSIONS_W3, "W6": SESSIONS_W6}
+        "W3": SESSIONS_W3, "W6": SESSIONS_W6, "L9_w1": SESSIONS_L9_W1}
 HALF = {"F120_w1": "-h1of2", "F120_w2": "-h2of2"}   # file / folder suffix of a split set
 
 
@@ -173,10 +190,10 @@ def main():
     ap.add_argument("--shards", type=int, nargs="+", help="only these shard numbers")
     a = ap.parse_args()
     done, pending = 0, []
-    for acc, corpus, shard, v in SETS[a.set]:
+    for acc, corpus, shard, v, *suf in SETS[a.set]:
         if (a.only and corpus != a.only) or (a.shards and shard not in a.shards):
             continue
-        tag = shard_tag(corpus, shard) + HALF.get(a.set, "")
+        tag = shard_tag(corpus, shard) + (suf[0] if suf else HALF.get(a.set, ""))
         dst = os.path.join(a.out, f"{corpus}_{tag}")
         name = f"{acc}/{NOTEBOOK[acc][0]} v{v} {corpus} {tag}"
         if os.path.exists(os.path.join(dst, "summary.json")):

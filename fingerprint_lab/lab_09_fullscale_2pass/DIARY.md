@@ -143,3 +143,26 @@ Wave 2 (34 sessions, `schedule_L9_w2_draft.json`) kept as drafted: the second ha
 halves' time (<= ~6.5 h), the thirds 3-4 h each; 34 fit in one wave.
 
 Next (each the user's go): download wave 1, verify, dataset update; then wave 2.
+
+## 2026-11-25 — wave 1 downloaded + verified ALL OK (user: "go download wave 1")
+
+`fetch_outputs.py --set L9_w1 --out outputs_w1` (new set: 5th item = the split's suffix, h1of2 / h1of3 / none; log
+`kernels/fetch_L9_w1.log`): 38 complete, 0 dropped connections, 114 npz, 6.9 GB (gitignored).
+`verify_outputs.py outputs_w1/* --local-root vox1:1..7=../../datasets/vox1/dev_0N` (`results/logs/verify_L9_w1.log`):
+**ALL OK**, 114 / 114 files without problems, calibration identical in all 38 folders for the 3 networks, vox1 picks
+identical to a local enumeration on all 7 dev shards.
+
+| | rows | clean | sessions | speakers | mean clip | longest | hidden (s0 / s1 / s2) | input |
+|---|---|---|---|---|---|---|---|---|
+| vox2 wave 1 | 538,008 | 179,336 | 73,403 | 2,980 | 23.90 s | 30.85 s | 20.32 / 19.98 / 20.30 Hz | 20.54 Hz |
+| vox1 (eval) | 33,055 | 33,055 | 22,496 | 1,251 | 20.78 s | 30.02 s | 20.35 / 19.99 / 20.27 Hz | 20.43 Hz |
+
+vox1 = lab_08's eval set exactly (same rows, sessions, speakers, mean clip; hidden 20.36 / 20.00 / 20.28 in lab_08 ->
+2 passes leave the firing rate unchanged). vox2: augmented kinds even (babble 89,662 / noise 89,270 / reverb 89,677 /
+reverb+noise 90,063), 0% silent. Mean clip 23.90 s vs lab_08's 21.06 s (all windows: more full 30 s windows).
+
+Flattened for upload: the 114 npz hard-linked into `outputs_w1_flat/` (no extra disk). Note for the dataset: a new
+Kaggle dataset version replaces the file list, so the wave 2 update must hold wave 1 + wave 2 together (lab_08's 30 s
+files stay in v30, pinnable via `kernels/dataset_v30_sizes.json`).
+
+Next (the user's go): upload `outputs_w1_flat/` as a new version of `qphulong/vox1and2-fingerprints-tripletstdp`.
