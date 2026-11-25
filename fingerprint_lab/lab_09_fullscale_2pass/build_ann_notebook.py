@@ -32,7 +32,7 @@ def git_rev():
 
 def pinned_data(version):
     """Notebook code for an older dataset version (kernel metadata cannot pin one: `/versions/N` is refused at push).
-    A mounted copy with the right sizes is used if any; otherwise kagglehub downloads it over HTTP (DISABLE_KAGGLE_CACHE: the in-Kaggle attach path
+    The dataset is always attached (mounts the latest version); a mounted copy with the right sizes is used if any (lab_09: the zip of v32, 14.7 GB, is 404 over HTTP); otherwise kagglehub downloads it over HTTP (DISABLE_KAGGLE_CACHE: the in-Kaggle attach path
     refuses new versions in pushed sessions). Stops unless every file's size equals kernels/dataset_v<version>_sizes.json."""
     sizes = json.load(open(os.path.join(HERE, "kernels", f"dataset_v{version}_sizes.json")))
     return (f"import json, glob\n"
@@ -129,7 +129,7 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER, data_version=
     json.dump(nb, open(os.path.join(kd, f"{SLUG}.ipynb"), "w"), indent=1)
     json.dump(dict(id=f"{owner}/{SLUG}", title=TITLE, code_file=f"{SLUG}.ipynb", language="python",
                    kernel_type="notebook", is_private=False, enable_gpu=True, enable_tpu=False,
-                   enable_internet=True, keywords=["gpu"], dataset_sources=[] if data_version else [f"{DATA_OWNER}/{DATASET}"],
+                   enable_internet=True, keywords=["gpu"], dataset_sources=[f"{DATA_OWNER}/{DATASET}"],
                    kernel_sources=[], competition_sources=[], model_sources=[],
                    machine_shape="NvidiaTeslaT4"),
               open(os.path.join(kd, "kernel-metadata.json"), "w"), indent=2)

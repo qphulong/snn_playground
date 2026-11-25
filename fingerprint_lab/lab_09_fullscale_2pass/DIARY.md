@@ -230,3 +230,10 @@ two `--smoke` runs in one session (load everything, 2 epochs on 40k random rows,
    (lab_08: 6.6 GB for 441k rows -> about 17 GB expected), the 3 networks' rows match, time per step.
 `--per-session-epoch` cannot run under `--smoke` (backend assert); its epoch = lab_08's size by construction.
 Status poll: `watch_v107.sh` -> `results/logs/watch_v107.txt`. v107 sat QUEUED, stopped by the user; repushed unchanged as **v108** (`watch_v108.sh`); v108 also stopped in the queue by the user -> **v109** (`watch_v109.sh`), RUNNING at once.
+
+v109 ran (T4) but **ERROR after 10 min, before any training**: the pinned-data path (kagglehub HTTP download of
+`.../versions/32`) got **404** on all 5 tries (`results/logs/backend_smoke_v109.log`). Local API check: the download
+endpoint serves v30 (4.8 GB zip) and v31 (5.8 GB) but 404s v32 (14.7 GB; zip probably too large or not built). Fix in
+`build_ann_notebook.py`: the dataset is now always attached in the kernel metadata (mounts the latest = v32), and the
+pinned-data code uses that mounted copy when all 216 file sizes equal `kernels/dataset_v32_sizes.json` (HTTP only as
+fallback). Rebuilt; repush waits for the user's go.
