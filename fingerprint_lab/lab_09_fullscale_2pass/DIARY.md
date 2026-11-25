@@ -237,4 +237,4 @@ endpoint serves v30 (4.8 GB zip) and v31 (5.8 GB) but 404s v32 (14.7 GB; zip pro
 `build_ann_notebook.py`: the dataset is now always attached in the kernel metadata (mounts the latest = v32), and the
 pinned-data code uses that mounted copy when all 216 file sizes equal `kernels/dataset_v32_sizes.json` (HTTP only as
 fallback). Rebuilt; repush waits for the user's go.
-Pushed (user: "push it") as **v110** (`watch_v110.sh` -> `results/logs/watch_v110.txt`). v110 stopped in the queue by the user -> **v111** (`watch_v111.sh`).
+Pushed (user: "push it") as **v110** (`watch_v110.sh` -> `results/logs/watch_v110.txt`). v110 stopped in the queue by the user -> **v111** (`watch_v111.sh`). v111 stopped in the queue by the user -> **v112** (`watch_v112.sh`).
