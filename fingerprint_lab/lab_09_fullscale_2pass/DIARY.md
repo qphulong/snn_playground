@@ -128,3 +128,18 @@ v88, vox1 01-04 v89-92 · longquanph vox1 05-07 v63-65.
 fingerprints.** Each session's own eta after its first 2-6 chunks: vox2 halves 2.3-5.4 h left, thirds 2.8-3.5 h,
 shard 31 whole 3.7 h, vox1 0.2-1.3 h -> the largest about 6 h in all, well under the 9.6 h estimate (early etas;
 the estimate used lab_08's whole-session hours).
+
+## 2026-11-25 — wave 1 complete (user: "i think they all done, please check")
+
+`watch_sessions.py --log kernels/launch_L9_w1.log` (`results/logs/watch_w1_done.txt`, tails in `watch_w1_tail.txt`):
+**38 / 38 COMPLETE**; every session wrote its 3 npz and printed "done in"; 1,453 chunks, all "(0 failed)"; none hit
+the stop. Session hours: vox2 halves 2.89-6.09 h, thirds 2.94-3.99 h, shard 31 whole 4.30 h, vox1 0.32-1.42 h (the
+plan estimated 5.5-9.6 h for vox2: lab_08's whole-session hours overstated the per-window cost).
+
+Rows: vox2 wave 1 = 538,008 per network (179,336 windows x 3: clean + 2 copies); vox1 = 33,055 (5,140 / 5,347 /
+5,343 / 5,209 / 5,282 / 5,365 / 1,369 = lab_08's count exactly). Output about 7.5 GB in all (3 networks).
+
+Wave 2 (34 sessions, `schedule_L9_w2_draft.json`) kept as drafted: the second halves should take about the first
+halves' time (<= ~6.5 h), the thirds 3-4 h each; 34 fit in one wave.
+
+Next (each the user's go): download wave 1, verify, dataset update; then wave 2.

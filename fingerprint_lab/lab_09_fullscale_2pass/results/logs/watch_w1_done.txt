@@ -1,0 +1,86 @@
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+qphulong/prepare-fingerprint-triplet-stdp@v123: COMPLETE | up 603 min | silent 330 min | no progress 330 min | 161 lines | complete
+    [NbConvertApp] Writing 895238 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v124: COMPLETE | up 606 min | silent 350 min | no progress 350 min | 151 lines | complete
+    [NbConvertApp] Writing 894494 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v125: COMPLETE | up 605 min | silent 306 min | no progress 306 min | 169 lines | complete
+    [NbConvertApp] Writing 895702 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v126: COMPLETE | up 604 min | silent 284 min | no progress 284 min | 171 lines | complete
+    [NbConvertApp] Writing 895700 bytes to __results__.html
+qphulong/prepare-fingerprint-triplet-stdp@v127: COMPLETE | up 603 min | silent 352 min | no progress 352 min | 153 lines | complete
+    [NbConvertApp] Writing 894745 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+phlongquan/prepare-fingerprint-triplet-stdp@v104: COMPLETE | up 602 min | silent 358 min | no progress 358 min | 150 lines | complete
+    [NbConvertApp] Writing 894519 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v105: COMPLETE | up 597 min | silent 373 min | no progress 373 min | 142 lines | complete
+    [NbConvertApp] Writing 894028 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v106: COMPLETE | up 597 min | silent 300 min | no progress 300 min | 166 lines | complete
+    [NbConvertApp] Writing 895441 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v107: COMPLETE | up 599 min | silent 420 min | no progress 420 min | 121 lines | complete
+    [NbConvertApp] Writing 892595 bytes to __results__.html
+phlongquan/prepare-fingerprint-triplet-stdp@v108: COMPLETE | up 598 min | silent 355 min | no progress 355 min | 143 lines | complete
+    [NbConvertApp] Writing 893935 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+phulongquan02/prepare-fingerprint-triplet-stdp@v103: COMPLETE | up 597 min | silent 312 min | no progress 312 min | 158 lines | complete
+    [NbConvertApp] Writing 894876 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v104: COMPLETE | up 596 min | silent 330 min | no progress 330 min | 154 lines | complete
+    [NbConvertApp] Writing 894680 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v105: COMPLETE | up 595 min | silent 397 min | no progress 397 min | 128 lines | complete
+    [NbConvertApp] Writing 893015 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v106: COMPLETE | up 594 min | silent 267 min | no progress 267 min | 177 lines | complete
+    [NbConvertApp] Writing 896130 bytes to __results__.html
+phulongquan02/prepare-fingerprint-triplet-stdp@v107: COMPLETE | up 593 min | silent 225 min | no progress 225 min | 181 lines | complete
+    [NbConvertApp] Writing 896152 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+quanphulong03/prepare-fingerprint-triplet-stdp@v96: COMPLETE | up 592 min | silent 349 min | no progress 349 min | 145 lines | complete
+    [NbConvertApp] Writing 894099 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v97: COMPLETE | up 591 min | silent 280 min | no progress 280 min | 169 lines | complete
+    [NbConvertApp] Writing 895616 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v98: COMPLETE | up 590 min | silent 325 min | no progress 325 min | 157 lines | complete
+    [NbConvertApp] Writing 894965 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v99: COMPLETE | up 589 min | silent 258 min | no progress 258 min | 177 lines | complete
+    [NbConvertApp] Writing 896093 bytes to __results__.html
+quanphulong03/prepare-fingerprint-triplet-stdp@v100: COMPLETE | up 586 min | silent 252 min | no progress 252 min | 177 lines | complete
+    [NbConvertApp] Writing 896091 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+selenajexin/prepare-fingerprint-triplet-stdp@v94: COMPLETE | up 587 min | silent 309 min | no progress 309 min | 161 lines | complete
+    [NbConvertApp] Writing 895179 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v95: COMPLETE | up 584 min | silent 295 min | no progress 295 min | 166 lines | complete
+    [NbConvertApp] Writing 895524 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v96: COMPLETE | up 585 min | silent 284 min | no progress 284 min | 165 lines | complete
+    [NbConvertApp] Writing 895313 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v97: COMPLETE | up 584 min | silent 308 min | no progress 308 min | 157 lines | complete
+    [NbConvertApp] Writing 894851 bytes to __results__.html
+selenajexin/prepare-fingerprint-triplet-stdp@v98: COMPLETE | up 583 min | silent 375 min | no progress 375 min | 133 lines | complete
+    [NbConvertApp] Writing 893363 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+jexinselena/prepare-fingerprint-triplet-stdp@v98: COMPLETE | up 582 min | silent 273 min | no progress 273 min | 169 lines | complete
+    [NbConvertApp] Writing 895618 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v99: COMPLETE | up 581 min | silent 406 min | no progress 406 min | 140 lines | complete
+    [NbConvertApp] Writing 894207 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v100: COMPLETE | up 580 min | silent 317 min | no progress 317 min | 156 lines | complete
+    [NbConvertApp] Writing 894878 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v101: COMPLETE | up 579 min | silent 306 min | no progress 306 min | 162 lines | complete
+    [NbConvertApp] Writing 895306 bytes to __results__.html
+jexinselena/prepare-fingerprint-triplet-stdp@v102: COMPLETE | up 578 min | silent 317 min | no progress 317 min | 156 lines | complete
+    [NbConvertApp] Writing 894882 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+jselena/prepare-fingerprint-tripletstdp@v88: COMPLETE | up 577 min | silent 318 min | no progress 318 min | 151 lines | complete
+    [NbConvertApp] Writing 894113 bytes to __results__.html
+jselena/prepare-fingerprint-tripletstdp@v89: COMPLETE | up 577 min | silent 504 min | no progress 504 min | 79 lines | complete
+    [NbConvertApp] Writing 888743 bytes to __results__.html
+jselena/prepare-fingerprint-tripletstdp@v90: COMPLETE | up 575 min | silent 502 min | no progress 502 min | 80 lines | complete
+    [NbConvertApp] Writing 888794 bytes to __results__.html
+jselena/prepare-fingerprint-tripletstdp@v91: COMPLETE | up 575 min | silent 487 min | no progress 487 min | 83 lines | complete
+    [NbConvertApp] Writing 888943 bytes to __results__.html
+jselena/prepare-fingerprint-tripletstdp@v92: COMPLETE | up 574 min | silent 504 min | no progress 504 min | 78 lines | complete
+    [NbConvertApp] Writing 888699 bytes to __results__.html
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+longquanph/prepare-fingerprint-tripletstdp@v63: COMPLETE | up 573 min | silent 501 min | no progress 501 min | 79 lines | complete
+    [NbConvertApp] Writing 888737 bytes to __results__.html
+longquanph/prepare-fingerprint-tripletstdp@v64: COMPLETE | up 572 min | silent 491 min | no progress 491 min | 82 lines | complete
+    [NbConvertApp] Writing 888885 bytes to __results__.html
+longquanph/prepare-fingerprint-tripletstdp@v65: COMPLETE | up 571 min | silent 550 min | no progress 550 min | 57 lines | complete
+    [NbConvertApp] Writing 887621 bytes to __results__.html
+summary: 38 complete
