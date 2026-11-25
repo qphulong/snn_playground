@@ -229,4 +229,4 @@ two `--smoke` runs in one session (load everything, 2 epochs on 40k random rows,
 2. arm B load: `--version P2_s0 --join P2_s1,P2_s2` (all 1,101,324 vox2 rows). Check: peak RAM fits the T4
    (lab_08: 6.6 GB for 441k rows -> about 17 GB expected), the 3 networks' rows match, time per step.
 `--per-session-epoch` cannot run under `--smoke` (backend assert); its epoch = lab_08's size by construction.
-Status poll: `watch_v107.sh` -> `results/logs/watch_v107.txt`. v107 sat QUEUED, stopped by the user; repushed unchanged as **v108** (`watch_v108.sh`).
+Status poll: `watch_v107.sh` -> `results/logs/watch_v107.txt`. v107 sat QUEUED, stopped by the user; repushed unchanged as **v108** (`watch_v108.sh`); v108 also stopped in the queue by the user -> **v109** (`watch_v109.sh`), RUNNING at once.
