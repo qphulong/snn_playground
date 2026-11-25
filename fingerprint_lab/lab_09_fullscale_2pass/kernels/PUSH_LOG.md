@@ -78,3 +78,5 @@
 | 2026-11-25 10:06 | jselena | prepare-fingerprint-tripletstdp | 94 | vox2 s28 k=all w=6 aug=2 P2_s0+P2_s1+P2_s2 h2of2 code@cbbc2e8 2026-11-25 10:05 | scheduled 10:06:00, pushed 10:05:58 |
 | 2026-11-25 10:07 | jselena | prepare-fingerprint-tripletstdp | 95 | vox2 s29 k=all w=6 aug=2 P2_s0+P2_s1+P2_s2 h2of2 code@cbbc2e8 2026-11-25 10:06 | scheduled 10:07:00, pushed 10:07:00 |
 | 2026-11-25 10:08 | jselena | prepare-fingerprint-tripletstdp | 96 | vox2 s30 k=all w=6 aug=2 P2_s0+P2_s1+P2_s2 h2of2 code@cbbc2e8 2026-11-25 10:07 | scheduled 10:08:00, pushed 10:08:00 |
+| 2026-11-25 21:40 | qphulong | ann-backend-triplet-fingerprints | 107 | ANN attn F smoke --version P2_s0 --join P2_s1,P2_s2 --k-subset 2 | --version P2_s0 --join P2_s1,P2_s2 data v32 code@b22dd36 2026-11-25 21:39 | lab_09 backend smoke on full data v32: arm A (--k-subset 2) + arm B load, real (approved) |
+| 2026-11-25 21:52 | qphulong | ann-backend-triplet-fingerprints | 108 | ANN attn F smoke --version P2_s0 --join P2_s1,P2_s2 --k-subset 2 | --version P2_s0 --join P2_s1,P2_s2 data v32 code@b22dd36 2026-11-25 21:39 | lab_09 backend smoke repush unchanged (v107 queued, stopped by user) (approved) |
