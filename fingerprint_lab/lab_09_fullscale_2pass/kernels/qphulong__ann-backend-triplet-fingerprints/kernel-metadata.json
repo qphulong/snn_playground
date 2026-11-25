@@ -11,7 +11,9 @@
   "keywords": [
     "gpu"
   ],
-  "dataset_sources": [],
+  "dataset_sources": [
+    "qphulong/vox1and2-fingerprints-tripletstdp"
+  ],
   "kernel_sources": [],
   "competition_sources": [],
   "model_sources": [],
