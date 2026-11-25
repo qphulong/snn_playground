@@ -166,3 +166,12 @@ Kaggle dataset version replaces the file list, so the wave 2 update must hold wa
 files stay in v30, pinnable via `kernels/dataset_v30_sizes.json`).
 
 Next (the user's go): upload `outputs_w1_flat/` as a new version of `qphulong/vox1and2-fingerprints-tripletstdp`.
+
+## 2026-11-25 — wave 1 uploaded (user: "i uploaded them, please check")
+
+The user uploaded the 114 npz of `outputs_w1_flat/` as **version 31** of `qphulong/vox1and2-fingerprints-tripletstdp`
+(02:25 UTC). Checked with the API: status ready, 114 files, names and byte sizes equal to the local files, 7.40 GB.
+v31 holds only lab_09 wave 1 (P2_s0/1/2); lab_08's 30 s files stay in v30. Sizes written to
+`kernels/dataset_v31_sizes.json` (pin with `build_ann_notebook.py --data-version 31`).
+
+Next (the user's go): wave 2 launch (`kernels/schedule_L9_w2_draft.json`, 34 sessions).
