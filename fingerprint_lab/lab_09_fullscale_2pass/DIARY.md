@@ -220,3 +220,13 @@ Next (the user's go): new version of `qphulong/vox1and2-fingerprints-tripletstdp
 102, names and byte sizes all equal to the expected list, 14.71 GB. Sizes in `kernels/dataset_v32_sizes.json`
 (pin with `build_ann_notebook.py --data-version 32`). This is the complete lab_09 extraction: vox2 31 shards (all parts),
 vox1 dev 01-07.
+
+## 2026-11-25 — step 7 backend smoke pushed (user: "smoker be test push")
+
+qphulong `ann-backend-triplet-fingerprints` **v107** (code@b22dd36, T4, data v32 pinned, sizes checked in the notebook),
+two `--smoke` runs in one session (load everything, 2 epochs on 40k random rows, eval on full vox1; not a result):
+1. arm A: `--version P2_s0 --join P2_s1,P2_s2 --k-subset 2`. Check: arm-A clean windows = lab_08's 220,672.
+2. arm B load: `--version P2_s0 --join P2_s1,P2_s2` (all 1,101,324 vox2 rows). Check: peak RAM fits the T4
+   (lab_08: 6.6 GB for 441k rows -> about 17 GB expected), the 3 networks' rows match, time per step.
+`--per-session-epoch` cannot run under `--smoke` (backend assert); its epoch = lab_08's size by construction.
+Status poll: `watch_v107.sh` -> `results/logs/watch_v107.txt`.
