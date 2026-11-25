@@ -213,3 +213,10 @@ Whole-shard check (wave 1 + 2): every vox2 shard has a complete part set (h1of2+
 Flattened for upload: the 102 npz hard-linked into `outputs_w2_flat/`; no name collides with v31's 114.
 Next (the user's go): new version of `qphulong/vox1and2-fingerprints-tripletstdp` = v31's 114 files kept + these 102
 (216 files, ~14.3 GB).
+
+## 2026-11-25 — full dataset on Kaggle as v32 (user: "check the uploaded dataset")
+
+`qphulong/vox1and2-fingerprints-tripletstdp` **version 32**: status ready, 216 files = v31's 114 (wave 1) + wave 2's
+102, names and byte sizes all equal to the expected list, 14.71 GB. Sizes in `kernels/dataset_v32_sizes.json`
+(pin with `build_ann_notebook.py --data-version 32`). This is the complete lab_09 extraction: vox2 31 shards (all parts),
+vox1 dev 01-07.
