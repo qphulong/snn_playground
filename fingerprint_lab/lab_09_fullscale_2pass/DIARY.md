@@ -302,3 +302,16 @@ Next (PLAN): shuffled-weights control + leak check on B, needs the user's go.
 poll hung after 11:15 (v16 ended meanwhile); killed by PID, checkpoint fetched by hand.
 `leak_data/` (gitignored: 3 checkpoints + 21 vox1 npz) kept until the user says.
 Step 7 complete; lab_09 stays open (only the user closes it).
+
+## 2026-11-26 — LAB CLOSED by the user ("close lab 9"), POSITIVE
+| system (F_sparse24x3, 30 s windows, vox1 33,055 rows) | best EER (3 backend seeds) | shuffled | gap | leak |
+|---|---|---|---|---|
+| lab_08: 16 passes, <= 2 windows/session, 1 copy | 0.0696 ± 0.0006 | 0.1519 | 0.0821 | clean |
+| lab_09 A: 2 passes, lab_08's windows | 0.0707 ± 0.0002 (PASS, rule <= 0.003 worse) | | | |
+| **lab_09 B: 2 passes, all windows, 2 copies, per-session resampling** | **0.0679 ± 0.0003** (WIN, no overlap with A or lab_08) | 0.1508 | 0.0832 | clean |
+- New best system = B. 2 passes cost about 0.001 EER on the same data; using every window gains about 0.003.
+- Seeds vary the backend only (one STDP extraction).
+**Cleanup (user: "clean up the local dataset"):** deleted the 102 wave-2 npz in `outputs_w2/` (all on dataset v32,
+sizes checked equal first), `outputs_w2_flat/` (hard links) and `leak_data/vox1/` (21 npz from v32); about 7.3 GB freed.
+Kept: summaries / calibration / per-session scripts in `outputs_w1/`, `outputs_w2/`; the 3 backend checkpoints in
+`leak_data/backend/` (26 MB); smoke folders (23 MB). Full data = Kaggle dataset v32 (sizes in `kernels/dataset_v32_sizes.json`).

@@ -1,5 +1,9 @@
 # lab_09_fullscale_2pass
 
+**CLOSED 2026-11-26 by the user, positive.** Best system = F_sparse24x3, 2-pass fingerprint, every 30 s VoxCeleb2
+window with per-session resampling: vox1 EER 0.0679 ± 0.0003 (3 backend seeds; best 0.0676, v113), shuffled 0.1508
+(gap 0.0832), leak check clean. 2 passes on lab_08's data: 0.0707 ± 0.0002 (rule passed). Details: `DIARY.md`.
+
 Opened 2026-11-23 by the user ("ok open lab 9"), from both lab_08 screens: full scale with the 2-pass fingerprint
 (lab_08_pass_protocol) and as much of the data as there is (every 30 s window of every VoxCeleb2 session, not <= 2).
 Network = F_sparse24x3 unchanged (user agreed); only the pass count and the amount of training data change.
