@@ -1,0 +1,15 @@
+10:21:05 phlongquan v16 RUNNING 
+10:26:01 phlongquan v16 RUNNING 
+10:30:57 phlongquan v16 RUNNING 
+10:35:52 phlongquan v16 RUNNING 
+10:40:47 phlongquan v16 RUNNING 
+10:45:41 phlongquan v16 RUNNING 
+10:50:35 phlongquan v16 RUNNING 
+10:55:30 phlongquan v16 RUNNING 
+11:00:24 phlongquan v16 RUNNING 
+11:05:18 phlongquan v16 RUNNING 
+11:10:12 phlongquan v16 RUNNING 
+11:15:06 phlongquan v16 RUNNING 
+11:20:00 phlongquan v16 RUNNING 
+11:24:54 phlongquan v16 COMPLETE 
+11:32:07 phlongquan v16 COMPLETE (checked by hand; watcher's poll hung after 11:15, killed by PID; checkpoint fetched by hand)

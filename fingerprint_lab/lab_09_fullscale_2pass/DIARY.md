@@ -286,3 +286,19 @@ Next (PLAN): shuffled-weights control + leak check on B, needs the user's go.
 - Leak check inputs (local, `leak_data/`, gitignored): v113's real-B checkpoint `best_P2_s0_join3_pse2.pt` (history best
   ep 33, 0.06755) fetched per version; the 21 vox1 npz of dataset v32 (`kaggle datasets download -f`), 21/21 sizes match
   `kernels/dataset_v32_sizes.json`. `leak_check.py` got `--version` (default F_sparse24 = old behaviour) for P2_s0.
+
+## 2026-11-26 — shuffled control + leak check on B: CLEAN, gap 0.0832
+**Shuffled control** phlongquan v16 COMPLETE (B seed 1234 + `--shuffle-weights`): best **0.1508** (ep 10), mean ep
+10-39 0.1586, final 0.1625 (history in `results/step7/`). Real B, same seed (v113): 0.0676 -> **gap 0.0832**
+(lab_08: 0.1519 / 0.0698, gap 0.0821; lab_06 0.0887). The weights carry the identity the backend uses, as in lab_08.
+**Leak check** (`leak_check.py --data leak_data/vox1 --version P2_s0 --join P2_s1,P2_s2 --real v113_..._pse2.pt
+--shuffled v16_..._pse2.pt`, CPU 7 min, `results/leak_check_B.json`, log `results/logs/leak_check_B.log`):
+33,055 rows, 1,251 speakers, chance 0.162.
+- A. shard decoding (held-out speakers): input rates 0.174, hidden 0.174, weights 0.170, input+hidden 0.171, embeddings
+  0.168 (real) / 0.173 (shuffled) -> weights not above the input's own level: no session signature.
+- B. re-scoring reproduces Kaggle (0.0676 / 0.1509 vs 0.1508). Real: same-shard impostors 0.0685, cross-shard 0.0674;
+  shuffled 0.1527 / 0.1506 -> cross-shard pairs not easier: **no leak**. Per shard (real) 0.064-0.075.
+**So B's 0.0679 ± 0.0003 (best seed 0.0676) stands as clean, the new best system.** Watcher note: `watch_shuf.py`'s
+poll hung after 11:15 (v16 ended meanwhile); killed by PID, checkpoint fetched by hand.
+`leak_data/` (gitignored: 3 checkpoints + 21 vox1 npz) kept until the user says.
+Step 7 complete; lab_09 stays open (only the user closes it).
