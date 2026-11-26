@@ -260,3 +260,22 @@ seed, A then B in the same session (same machine for the pair). Dataset v32 (mou
 - seed 1234 qphulong **v113**, seed 1235 phlongquan **v14**, seed 1236 phlongquan **v15**; all RUNNING at 08:27.
 - Watcher `watch_step7.py` -> `results/logs/watch_step7.txt` (per version, never cancels).
 Shuffled control + leak check on B follow, after these results, on the user's go.
+
+## 2026-11-26 — step 7 result: A PASSES, B WINS (new best 0.0679 ± 0.0003)
+All 3 sessions COMPLETE (01:25-03:13 UTC, ~1.8 h each); v32 mount 216/216 sizes OK in all; arm A 220,672 clean /
+441,344 rows in all; arm B 1,101,324 rows, resampled to 441,344 rows per epoch (367,108 windows, 150,480 sessions);
+eval 33,055 rows (= lab_08). Peak RAM A 19.0 GB, B 15.2 GB. Logs `results/step7/*.log.json`, summary `summary.json`.
+
+| arm (3 backend seeds 1234/1235/1236) | best EER per seed | best mean ± sd | best epoch | mean ep 10-39 | final |
+|---|---|---|---|---|---|
+| lab_08 (16 passes, k<=2, 1 copy) | 0.0690-0.0701 | 0.0696 ± 0.0006 | 20-28 | | 0.0703 ± 0.0004 |
+| **A** (2 passes, lab_08's windows, copy #1) | 0.0709 / 0.0706 / 0.0705 | **0.0707 ± 0.0002** | 33 / 25 / 27 | 0.0720 | 0.0713-0.0717 |
+| **B** (2 passes, all windows, 2 copies, resampled) | 0.0676 / 0.0680 / 0.0681 | **0.0679 ± 0.0003** | 33 / 35 / 29 | 0.0696 | 0.0678-0.0682 |
+
+- **A: PASS** (0.0707 vs 0.0698, 0.0009 worse, inside the 0.003 margin). Note: A's 3 seeds all sit above lab_08's 3
+  (no overlap), so 2 passes do cost about 0.001 EER on the same data; small, within the agreed margin.
+- **B: WIN** (all 3 B bests 0.0676-0.0681 below all 3 A bests 0.0705-0.0709; gap 0.0028, ~10 sd). B is also below all
+  of lab_08's 3 seeds (0.0690-0.0701) -> **new best system: 0.0679 ± 0.0003** (lab_08 0.0696). B's curve is also
+  flatter at the end (final 0.0678-0.0682 vs best 0.0676-0.0681), i.e. more data -> less over-fitting.
+- Seed noise covers only the backend (one STDP extraction).
+Next (PLAN): shuffled-weights control + leak check on B, needs the user's go.
