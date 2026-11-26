@@ -238,3 +238,5 @@ endpoint serves v30 (4.8 GB zip) and v31 (5.8 GB) but 404s v32 (14.7 GB; zip pro
 pinned-data code uses that mounted copy when all 216 file sizes equal `kernels/dataset_v32_sizes.json` (HTTP only as
 fallback). Rebuilt; repush waits for the user's go.
 Pushed (user: "push it") as **v110** (`watch_v110.sh` -> `results/logs/watch_v110.txt`). v110 stopped in the queue by the user -> **v111** (`watch_v111.sh`). v111 stopped in the queue by the user -> **v112** (`watch_v112.sh`). v112 also stopped by the user -> moved to **phlongquan `ann-backend-triplet-fingerprints` v12** (same notebook, owner only; `watch_phl_v12.sh`). phlongquan v12 cancelled in the queue by the user (22:15:59 CANCEL_ACKNOWLEDGED); retry tomorrow (2026-11-26) on the user's go. Nothing is running on Kaggle.
+
+Retry 2026-11-26 (user: "push smoke again"): rebuilt (code@2c9a245), pushed as **phlongquan v13**, RUNNING on first check (`watch_phl_v13.sh` -> `results/logs/watch_phl_v13.txt`).
