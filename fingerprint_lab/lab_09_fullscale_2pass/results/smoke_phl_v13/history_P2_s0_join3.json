@@ -1,0 +1,72 @@
+{
+ "family": "F",
+ "args": {
+  "family": "F",
+  "version": "P2_s0",
+  "data": "/kaggle/input/datasets/qphulong/vox1and2-fingerprints-tripletstdp",
+  "out": "/kaggle/working",
+  "epochs": 2,
+  "batch": 256,
+  "lr": 0.001,
+  "wd": 0.05,
+  "warmup": 1.0,
+  "margin_warmup": 5,
+  "d": 128,
+  "layers": 4,
+  "heads": 4,
+  "stop_at": 1795697141.800107,
+  "smoke": true,
+  "seed": 1234,
+  "shuffle_weights": false,
+  "no_aug": false,
+  "features": "all",
+  "w_noise": 0.0,
+  "neuron_drop": 0.0,
+  "speaker_frac": 1.0,
+  "model": "attn",
+  "join": "P2_s1,P2_s2",
+  "stack": "l1",
+  "cpu": false,
+  "mmap": "",
+  "per_session_epoch": 0,
+  "k_subset": 0
+ },
+ "best": {
+  "epoch": 1,
+  "loss": 6.9481193744219265,
+  "train_acc": 0.1190655048076923,
+  "margin": 0.04000000000000001,
+  "lr": 0.0,
+  "eer": 0.18219316145568595,
+  "eer_leaky": 0.1802306882717541,
+  "rank1": 0.34984117380124036,
+  "train_s": 5.898376941680908,
+  "eval_s": 1.9869234561920166
+ },
+ "history": [
+  {
+   "epoch": 0,
+   "loss": 8.497423590757908,
+   "train_acc": 0.012520032051282052,
+   "margin": 0.0,
+   "lr": 0.001,
+   "eer": 0.21770100589335367,
+   "eer_leaky": 0.21534073525844705,
+   "rank1": 0.2816517924671003,
+   "train_s": 6.5675904750823975,
+   "eval_s": 1.9881906509399414
+  },
+  {
+   "epoch": 1,
+   "loss": 6.9481193744219265,
+   "train_acc": 0.1190655048076923,
+   "margin": 0.04000000000000001,
+   "lr": 0.0,
+   "eer": 0.18219316145568595,
+   "eer_leaky": 0.1802306882717541,
+   "rank1": 0.34984117380124036,
+   "train_s": 5.898376941680908,
+   "eval_s": 1.9869234561920166
+  }
+ ]
+}

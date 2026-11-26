@@ -240,3 +240,14 @@ fallback). Rebuilt; repush waits for the user's go.
 Pushed (user: "push it") as **v110** (`watch_v110.sh` -> `results/logs/watch_v110.txt`). v110 stopped in the queue by the user -> **v111** (`watch_v111.sh`). v111 stopped in the queue by the user -> **v112** (`watch_v112.sh`). v112 also stopped by the user -> moved to **phlongquan `ann-backend-triplet-fingerprints` v12** (same notebook, owner only; `watch_phl_v12.sh`). phlongquan v12 cancelled in the queue by the user (22:15:59 CANCEL_ACKNOWLEDGED); retry tomorrow (2026-11-26) on the user's go. Nothing is running on Kaggle.
 
 Retry 2026-11-26 (user: "push smoke again"): rebuilt (code@2c9a245), pushed as **phlongquan v13**, RUNNING on first check (`watch_phl_v13.sh` -> `results/logs/watch_phl_v13.txt`).
+
+### 2026-11-26 step 7 backend smoke PASSED (phlongquan v13, COMPLETE 08:21:55, ~6 min)
+- Data: mounted v32, 216/216 file sizes match `kernels/dataset_v32_sizes.json` (mismatching 0); 72 files per network (65 vox2 + 7 vox1). No HTTP download.
+- Arm A (`--k-subset 2`): 220,672 of 367,108 clean windows -> 441,344 of 1,101,324 train rows (clean + aug1). Count = lab_08's 220,672 as expected.
+- Arm B (all): 1,101,324 train rows. Eval both: 33,055 rows, 1,251 speakers, 22,496 sessions (= lab_08).
+- Join P2_s1/P2_s2: rows match in every file; input rate diff 0.00045/0.00048 (lab_08 logs 0.00046/0.00048, same).
+- Peak RAM: arm A 19.0 GB, arm B 14.4 GB (T4 box has 31 GB). Load 173 s / 95 s.
+- Speed 38 ms/step -> full-data epoch ~1.1 min (A, 1,724 steps) / ~2.7 min (B, 4,302 steps; per-session resampling not active in smoke, so real B epochs will be shorter).
+- Smoke EER (40k rows, 2 epochs, meaningless as a result): A 0.1771, B 0.1822; both learning.
+- Log + histories in `results/smoke_phl_v13/`.
+Next: step 7 proper (backends A and B x 3 seeds), push needs user's go; A/B pass rules still to be confirmed by the user.
