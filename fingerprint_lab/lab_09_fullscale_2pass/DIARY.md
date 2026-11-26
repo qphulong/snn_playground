@@ -279,3 +279,10 @@ eval 33,055 rows (= lab_08). Peak RAM A 19.0 GB, B 15.2 GB. Logs `results/step7/
   flatter at the end (final 0.0678-0.0682 vs best 0.0676-0.0681), i.e. more data -> less over-fitting.
 - Seed noise covers only the backend (one STDP extraction).
 Next (PLAN): shuffled-weights control + leak check on B, needs the user's go.
+
+## 2026-11-26 — shuffled control + leak check on B (user: "push shuffled control and leak check")
+- Shuffled control: phlongquan **v16** = B seed 1234 settings + `--shuffle-weights` (code@a56d462, v32), RUNNING 10:18.
+  Pairs with v113's B (0.0676). Watcher `watch_shuf.py` -> `results/logs/watch_shuf_v16.txt` (fetches its checkpoint at the end).
+- Leak check inputs (local, `leak_data/`, gitignored): v113's real-B checkpoint `best_P2_s0_join3_pse2.pt` (history best
+  ep 33, 0.06755) fetched per version; the 21 vox1 npz of dataset v32 (`kaggle datasets download -f`), 21/21 sizes match
+  `kernels/dataset_v32_sizes.json`. `leak_check.py` got `--version` (default F_sparse24 = old behaviour) for P2_s0.

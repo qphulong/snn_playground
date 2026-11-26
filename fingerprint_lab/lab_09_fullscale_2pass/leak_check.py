@@ -105,13 +105,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=os.path.join(HERE, "leak_data"))
     ap.add_argument("--ckpt", default=os.path.join(HERE, "leak_data", "backend"))
+    ap.add_argument("--version", default="F_sparse24", help="base version, as ann_backend --version")
     ap.add_argument("--join", default="", help="other versions to join, as ann_backend --join")
     ap.add_argument("--real", default="v75_best_F_sparse24.pt")
     ap.add_argument("--shuffled", default="v76_best_F_sparse24_shufW.pt")
     ap.add_argument("--names", default="v75_real,v76_shuffled")
     ap.add_argument("--out", default="leak_check.json")
     a = ap.parse_args()
-    files = AB.shard_files(a.data, "F_sparse24", "vox1")
+    files = AB.shard_files(a.data, a.version, "vox1")
     join = [v for v in a.join.split(",") if v]
     extra_h = 0
     for v in join:
