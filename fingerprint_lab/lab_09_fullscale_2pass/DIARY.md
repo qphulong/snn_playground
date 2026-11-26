@@ -251,3 +251,12 @@ Retry 2026-11-26 (user: "push smoke again"): rebuilt (code@2c9a245), pushed as *
 - Smoke EER (40k rows, 2 epochs, meaningless as a result): A 0.1771, B 0.1822; both learning.
 - Log + histories in `results/smoke_phl_v13/`.
 Next: step 7 proper (backends A and B x 3 seeds), push needs user's go; A/B pass rules still to be confirmed by the user.
+
+## 2026-11-26 — step 7 pushed (user: "push step 7, rules ok")
+Rules confirmed by the user: **A passes** if best EER within 0.003 of lab_08's 0.0698; **B wins** if its 3 best EERs
+are all below A's 3 (no overlap). Settings = lab_08 v92 (40 epochs, defaults) + arm flags; one session per backend
+seed, A then B in the same session (same machine for the pair). Dataset v32 (mount, sizes checked), code@18821c3.
+- A: `--version P2_s0 --join P2_s1,P2_s2 --k-subset 2 --seed S`; B: same with `--per-session-epoch 2` instead of `--k-subset 2`.
+- seed 1234 qphulong **v113**, seed 1235 phlongquan **v14**, seed 1236 phlongquan **v15**; all RUNNING at 08:27.
+- Watcher `watch_step7.py` -> `results/logs/watch_step7.txt` (per version, never cancels).
+Shuffled control + leak check on B follow, after these results, on the user's go.
