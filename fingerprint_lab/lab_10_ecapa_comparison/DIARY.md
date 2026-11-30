@@ -76,3 +76,11 @@ sizes match; best checkpoints v113 / phlongquan v14 / v15): EER reproduces Kaggl
   speaker), output best_C0_s1234.pt + history (seed in the tag), peak RAM 1.6 GB. All smokes passed.
 
 Ready-to-push list with costs: PLAN.md section F. Nothing real pushed.
+
+## 2026-11-30 — feature wave 1 launched (user: "launch feature wave 1")
+`make_schedule.py --wave w1 --start 21:35`, `launch.py --schedule kernels/schedule_L10_w1.json` (log
+`kernels/launch_L10_w1.log`): 38 pushes 21:35-22:12 (local time), one per minute, none late, no halt. Notebooks = each
+account's prepare-fingerprint notebook (qphulong v133-137, ..., jselena v97-101, longquanph v66-68).
+`watch_sessions.py --log kernels/launch_L10_w1.log` (`results/logs/watch_w1_start.txt`): **38 / 38 RUNNING, ok**, 0 failed
+rows so far; remaining-time estimates at 15-25 min in: vox2 parts 1.9-4.2 h, vox1 shards 0.1-0.9 h (within the schedule's
+estimates). Next: download + verify after it finishes; wave 2 on the user's go.

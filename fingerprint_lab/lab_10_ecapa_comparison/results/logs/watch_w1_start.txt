@@ -1,0 +1,86 @@
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+qphulong/prepare-fingerprint-triplet-stdp@v133: RUNNING | up 38 min | silent 0 min | no progress 0 min | 44 lines | ok
+    15:12:24 [vox2-voices-200person-shard01-h1of2] chunk 8/62 259s (0 failed) eta 13396s
+qphulong/prepare-fingerprint-triplet-stdp@v134: RUNNING | up 37 min | silent 2 min | no progress 2 min | 44 lines | ok
+    15:10:51 [vox2-voices-200person-shard02-h1of2] chunk 8/56 237s (0 failed) eta 11416s
+qphulong/prepare-fingerprint-triplet-stdp@v135: RUNNING | up 32 min | silent 2 min | no progress 3 min | 42 lines | ok
+    15:10:46 [vox2-voices-200person-shard03-h1of2] chunk 7/66 191s (0 failed) eta 13616s
+qphulong/prepare-fingerprint-triplet-stdp@v136: RUNNING | up 33 min | silent 2 min | no progress 2 min | 42 lines | ok
+    15:11:33 [vox2-voices-200person-shard04-h1of2] chunk 7/64 224s (0 failed) eta 13382s
+qphulong/prepare-fingerprint-triplet-stdp@v137: RUNNING | up 31 min | silent 1 min | no progress 2 min | 46 lines | ok
+    15:12:13 [vox2-voices-200person-shard05-h1of2] chunk 11/59 165s (0 failed) eta 7063s
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+phlongquan/prepare-fingerprint-triplet-stdp@v114: RUNNING | up 34 min | silent 1 min | no progress 1 min | 43 lines | ok
+    15:13:53 [vox2-voices-200person-shard06-h1of2] chunk 8/56 228s (0 failed) eta 11135s
+phlongquan/prepare-fingerprint-triplet-stdp@v115: RUNNING | up 34 min | silent 2 min | no progress 2 min | 42 lines | ok
+    15:12:46 [vox2-voices-200person-shard07-h1of2] chunk 7/53 246s (0 failed) eta 11279s
+phlongquan/prepare-fingerprint-triplet-stdp@v116: RUNNING | up 33 min | silent 1 min | no progress 1 min | 42 lines | ok
+    15:13:40 [vox2-voices-200person-shard08-h1of2] chunk 7/62 246s (0 failed) eta 13431s
+phlongquan/prepare-fingerprint-triplet-stdp@v117: RUNNING | up 32 min | silent 2 min | no progress 2 min | 42 lines | ok
+    15:13:11 [vox2-voices-200person-shard09-h1of3] chunk 7/39 224s (0 failed) eta 7463s
+phlongquan/prepare-fingerprint-triplet-stdp@v118: RUNNING | up 28 min | silent 1 min | no progress 1 min | 45 lines | ok
+    15:15:08 [vox2-voices-200person-shard10-h1of2] chunk 11/50 124s (0 failed) eta 5373s
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+phulongquan02/prepare-fingerprint-triplet-stdp@v113: RUNNING | up 31 min | silent 1 min | no progress 1 min | 42 lines | ok
+    15:14:58 [vox2-voices-200person-shard11-h1of2] chunk 7/57 210s (0 failed) eta 11480s
+phulongquan02/prepare-fingerprint-triplet-stdp@v114: RUNNING | up 30 min | silent 0 min | no progress 3 min | 41 lines | ok
+    15:13:43 [vox2-voices-200person-shard12-h1of2] chunk 6/56 249s (0 failed) eta 12465s
+phulongquan02/prepare-fingerprint-triplet-stdp@v115: RUNNING | up 27 min | silent 0 min | no progress 0 min | 40 lines | ok
+    15:16:41 [vox2-voices-200person-shard13-h1of3] chunk 6/43 266s (0 failed) eta 8659s
+phulongquan02/prepare-fingerprint-triplet-stdp@v116: RUNNING | up 29 min | silent 2 min | no progress 2 min | 40 lines | ok
+    15:15:04 [vox2-voices-200person-shard14-h1of2] chunk 6/68 223s (0 failed) eta 14674s
+phulongquan02/prepare-fingerprint-triplet-stdp@v117: RUNNING | up 26 min | silent 1 min | no progress 2 min | 40 lines | ok
+    15:15:24 [vox2-voices-200person-shard15-h1of2] chunk 6/63 206s (0 failed) eta 11965s
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+quanphulong03/prepare-fingerprint-triplet-stdp@v106: RUNNING | up 28 min | silent 1 min | no progress 1 min | 56 lines | ok
+    15:17:05 [vox2-voices-200person-shard16-h1of3] chunk 6/52 244s (0 failed) eta 10862s
+quanphulong03/prepare-fingerprint-triplet-stdp@v107: RUNNING | up 25 min | silent 0 min | no progress 0 min | 39 lines | ok
+    15:17:49 [vox2-voices-200person-shard17-h1of2] chunk 6/62 195s (0 failed) eta 11877s
+quanphulong03/prepare-fingerprint-triplet-stdp@v108: RUNNING | up 23 min | silent 0 min | no progress 0 min | 38 lines | ok
+    15:17:59 [vox2-voices-200person-shard18-h1of2] chunk 5/60 262s (0 failed) eta 13201s
+quanphulong03/prepare-fingerprint-triplet-stdp@v109: RUNNING | up 26 min | silent 1 min | no progress 1 min | 40 lines | ok
+    15:17:25 [vox2-voices-200person-shard19-h1of2] chunk 6/66 238s (0 failed) eta 12898s
+quanphulong03/prepare-fingerprint-triplet-stdp@v110: RUNNING | up 20 min | silent 0 min | no progress 2 min | 38 lines | ok
+    15:17:03 [vox2-voices-200person-shard20-h1of2] chunk 5/67 217s (0 failed) eta 11805s
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+selenajexin/prepare-fingerprint-triplet-stdp@v104: RUNNING | up 24 min | silent 2 min | no progress 2 min | 38 lines | ok
+    15:17:27 [vox2-voices-200person-shard21-h1of2] chunk 5/61 226s (0 failed) eta 12986s
+selenajexin/prepare-fingerprint-triplet-stdp@v105: RUNNING | up 24 min | silent 3 min | no progress 3 min | 36 lines | ok
+    15:16:49 [vox2-voices-200person-shard22-h1of2] chunk 3/65 223s (0 failed) eta 14972s
+selenajexin/prepare-fingerprint-triplet-stdp@v106: RUNNING | up 23 min | silent 2 min | no progress 2 min | 36 lines | ok
+    15:17:52 [vox2-voices-200person-shard23-h1of2] chunk 3/60 242s (0 failed) eta 13730s
+selenajexin/prepare-fingerprint-triplet-stdp@v107: RUNNING | up 18 min | silent 0 min | no progress 0 min | 36 lines | ok
+    15:20:25 [vox2-voices-200person-shard24-h1of2] chunk 4/57 230s (0 failed) eta 12286s
+selenajexin/prepare-fingerprint-triplet-stdp@v108: RUNNING | up 19 min | silent 1 min | no progress 1 min | 36 lines | ok
+    15:19:22 [vox2-voices-200person-shard25-h1of3] chunk 4/46 209s (0 failed) eta 9241s
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+jexinselena/prepare-fingerprint-triplet-stdp@v108: RUNNING | up 21 min | silent 1 min | no progress 2 min | 37 lines | ok
+    15:18:47 [vox2-voices-200person-shard26-h1of2] chunk 4/63 224s (0 failed) eta 13830s
+jexinselena/prepare-fingerprint-triplet-stdp@v109: RUNNING | up 20 min | silent -0 min | no progress -0 min | 38 lines | ok
+    15:21:29 [vox2-voices-200person-shard27-h1of2] chunk 5/60 230s (0 failed) eta 11695s
+jexinselena/prepare-fingerprint-triplet-stdp@v110: RUNNING | up 16 min | silent 0 min | no progress 0 min | 38 lines | ok
+    15:21:43 [vox2-voices-200person-shard28-h1of2] chunk 6/59 133s (0 failed) eta 6940s
+jexinselena/prepare-fingerprint-triplet-stdp@v111: RUNNING | up 19 min | silent 3 min | no progress 3 min | 35 lines | ok
+    15:18:54 [vox2-voices-200person-shard29-h1of2] chunk 3/63 243s (0 failed) eta 14916s
+jexinselena/prepare-fingerprint-triplet-stdp@v112: RUNNING | up 16 min | silent 1 min | no progress 1 min | 35 lines | ok
+    15:21:32 [vox2-voices-200person-shard30-h1of2] chunk 3/59 239s (0 failed) eta 13624s
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+jselena/prepare-fingerprint-tripletstdp@v97: RUNNING | up 18 min | silent 2 min | no progress 3 min | 35 lines | ok
+    15:20:04 [vox2-voices-200person-shard31] chunk 4/56 185s (0 failed) eta 10085s
+jselena/prepare-fingerprint-tripletstdp@v98: RUNNING | up 17 min | silent 1 min | no progress 1 min | 35 lines | ok
+    15:22:06 [dev_01] chunk 4/18 199s (0 failed) eta 2740s
+jselena/prepare-fingerprint-tripletstdp@v99: RUNNING | up 16 min | silent 0 min | no progress 0 min | 35 lines | ok
+    15:23:20 [dev_02] chunk 4/18 207s (0 failed) eta 2956s
+jselena/prepare-fingerprint-tripletstdp@v100: RUNNING | up 16 min | silent 0 min | no progress 3 min | 34 lines | ok
+    15:21:10 [dev_03] chunk 3/18 205s (0 failed) eta 3195s
+jselena/prepare-fingerprint-tripletstdp@v101: RUNNING | up 15 min | silent 3 min | no progress 3 min | 33 lines | ok
+    15:21:35 [dev_04] chunk 3/18 202s (0 failed) eta 2982s
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+longquanph/prepare-fingerprint-tripletstdp@v66: RUNNING | up 14 min | silent 1 min | no progress 1 min | 35 lines | ok
+    15:23:24 [dev_05] chunk 5/18 138s (0 failed) eta 1708s
+longquanph/prepare-fingerprint-tripletstdp@v67: RUNNING | up 14 min | silent -0 min | no progress -0 min | 33 lines | ok
+    15:24:49 [dev_06] chunk 3/18 203s (0 failed) eta 3336s
+longquanph/prepare-fingerprint-tripletstdp@v68: RUNNING | up 13 min | silent 2 min | no progress 2 min | 33 lines | ok
+    15:23:21 [dev_07] chunk 3/5 191s (0 failed) eta 324s
+summary: 38 ok
