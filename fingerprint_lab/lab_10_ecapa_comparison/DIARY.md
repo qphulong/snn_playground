@@ -67,6 +67,8 @@ sizes match; best checkpoints v113 / phlongquan v14 / v15): EER reproduces Kaggl
   5.6 GB GPU, no data wait; small: 80 ms/step, 1.0 GB. GPU embedding of a 30 s window (batch 32): 10 ms (C=1024),
   1.5 ms (small). -> full epoch ~13 min train + ~6 min eval (C=1024), ~3 min (small). Smoke EER 0.5 (1 training
   speaker, meaningless); minDCF printed 99 there (NaN embeddings) -> now NaN.
-- `ann-backend-triplet-fingerprints` v114 (C2 backend smoke): queued at the time of writing.
+- `ann-backend-triplet-fingerprints` v114 (C2 backend smoke): sat QUEUED for a GPU, then status CANCEL_ACKNOWLEDGED
+  (stopped, not by me; no output). Not re-pushed. The C2 backend itself is tested locally on CPU; the real run reads the
+  uploaded dataset like lab_09's backends, so only the smoke-only kernel-output path is untested.
 
 Ready-to-push list with costs: PLAN.md section F. Nothing real pushed.
