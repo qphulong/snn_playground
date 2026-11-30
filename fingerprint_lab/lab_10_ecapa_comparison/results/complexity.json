@@ -1,0 +1,79 @@
+{
+ "windows": 8,
+ "window_s": 30.008,
+ "threads": 1,
+ "S": {
+  "weights_backprop": 634881,
+  "weights_aam_training_only": 1564672,
+  "weights_no_labels": 5760,
+  "weights_fixed": {
+   "routing": 5760,
+   "inhibition": 1656,
+   "cochlea_coefficients": 1344,
+   "zca": 420,
+   "input_gains": 2
+  },
+  "front_end_macs_per_s": {
+   "cochlea": 20480000,
+   "rest": 2680000
+  },
+  "snn_events_per_s": {
+   "syn_in_to_hid": 254294.27254182388,
+   "syn_inhibition": 70172.77710078841,
+   "stdp_updates": 498373.49724021833,
+   "neuron_updates": 304000.0
+  },
+  "snn_events_per_s_total": 1126840.5468828306,
+  "input_spikes_per_s": 1765.9324482071102,
+  "hidden_spikes_per_s_all_72": 1525.4951543649654,
+  "backend_macs_per_embedding": 2143744.0,
+  "time_s_per_30s_window": {
+   "decode": 0.33376494487509945,
+   "cochlea": 0.8969480211250129,
+   "enc_rest": 0.6059077758750391,
+   "current": 0.05026557874998616,
+   "snn": 0.4269111647500381,
+   "backend": 0.0051490316250806245
+  }
+ },
+ "ecapa": {
+  "c1024": {
+   "arch": {
+    "C": 1024,
+    "D": 1536,
+    "A": 256,
+    "se": 128
+   },
+   "weights_backprop": 15444544,
+   "weights_aam_training_only": 1173504,
+   "weights_no_labels": 0,
+   "weights_fixed": "mel filterbank 80 x 257 (+ Hamming 400)",
+   "encoder_macs_per_s": 1402516275.2,
+   "front_end_macs_per_s": 3323400.0,
+   "time_s_per_30s_window": {
+    "decode": 0.33376494487509945,
+    "logmel": 0.01578604787499671,
+    "encoder": 1.2899460489998091
+   }
+  },
+  "small": {
+   "arch": {
+    "C": 184,
+    "D": 276,
+    "A": 46,
+    "se": 23
+   },
+   "weights_backprop": 652879,
+   "weights_aam_training_only": 1173504,
+   "weights_no_labels": 0,
+   "weights_fixed": "mel filterbank 80 x 257 (+ Hamming 400)",
+   "encoder_macs_per_s": 51324279.2,
+   "front_end_macs_per_s": 3323400.0,
+   "time_s_per_30s_window": {
+    "decode": 0.33376494487509945,
+    "logmel": 0.01578604787499671,
+    "encoder": 0.08539734499981932
+   }
+  }
+ }
+}

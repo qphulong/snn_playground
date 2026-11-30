@@ -1,0 +1,17 @@
+{
+ "id": "qphulong/l10feat-vox2-s31-smoke",
+ "title": "l10feat-vox2-s31-smoke",
+ "code_file": "l10feat-vox2-s31-smoke.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "qphulong/vox2-voices-200person-shard31"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

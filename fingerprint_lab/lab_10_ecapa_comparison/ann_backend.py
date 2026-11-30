@@ -529,6 +529,15 @@ def eer_from_hist(gen, imp):
     return float((frr[k] + far[k]) / 2)
 
 
+def min_dcf(gen, imp, p_target, c_miss=1.0, c_fa=1.0):
+    """lab_10: normalised minimum detection cost from the same score histograms as the EER (threshold = bin edge):
+    min_t (c_miss p P_miss(t) + c_fa (1 - p) P_fa(t)) / min(c_miss p, c_fa (1 - p))."""
+    frr = np.r_[0.0, np.cumsum(gen) / max(gen.sum(), 1)]
+    far = np.r_[1.0, 1.0 - np.cumsum(imp) / max(imp.sum(), 1)]
+    dcf = c_miss * p_target * frr + c_fa * (1 - p_target) * far
+    return float(dcf.min() / min(c_miss * p_target, c_fa * (1 - p_target)))
+
+
 @torch.no_grad()
 def embed(net, d, dev, batch=1024):
     net.eval()
@@ -566,7 +575,7 @@ def verify(E, spk, sess, dev, block=1024, bins=4000):
         r1 += int((spk[nn_] == spk[rows])[has].sum())
         n1 += int(has.sum())
     return dict(eer=eer_from_hist(g_sf, imp), eer_leaky=eer_from_hist(g_lk, imp),
-                rank1=r1 / max(n1, 1))
+                rank1=r1 / max(n1, 1), mindcf01=min_dcf(g_sf, imp, 0.01), mindcf05=min_dcf(g_sf, imp, 0.05))
 
 
 # ═══════════════════════════════ train ═══════════════════════════════
@@ -628,8 +637,9 @@ def main():
     reg = a.w_noise > 0 or a.neuron_drop > 0
     assert not (reg and a.features == "rates"), "--w-noise/--neuron-drop are moot with --features rates"
     a.version = a.version or f"{a.family}_final"
-    assert a.version.startswith(a.family) or (a.family == "F" and a.version.startswith("P2_")), \
-        "--version must belong to --family (geometry)"   # B_*, B2_*; lab_09: P2_* are F networks
+    assert a.version.startswith(a.family) or (a.family == "F" and a.version.startswith("P2_")) \
+        or (a.family == "F" and a.version == "C0"), \
+        "--version must belong to --family (geometry)"   # B_*, B2_*; lab_09: P2_* are F networks; lab_10: C0 (arm C2)
     assert not (a.mmap and (a.per_session_epoch or a.k_subset)), "--mmap: not with --per-session-epoch / --k-subset"
     assert not (a.smoke and a.per_session_epoch), "--smoke: not with --per-session-epoch"
     if a.smoke:
@@ -805,7 +815,7 @@ def main():
             torch.save(dict(net=net.state_dict(), aam=aam.state_dict(), args=vars(a), row=row),
                        os.path.join(a.out, f"best_{tag}.pt"))
         log(f"ep {ep}: loss {row['loss']:.3f} acc {row['train_acc']:.3f} | vox1 EER {r['eer']:.4f} "
-            f"(leaky {r['eer_leaky']:.4f}) rank1 {r['rank1']:.3f}{'  *best*' if is_best else ''} | "
+            f"(leaky {r['eer_leaky']:.4f}) rank1 {r['rank1']:.3f} minDCF {r['mindcf01']:.3f}/{r['mindcf05']:.3f}{'  *best*' if is_best else ''} | "
             f"train {t_tr / 60:.1f} min, eval {t_ev / 60:.1f} min")
         json.dump(dict(family=a.family, args=vars(a), best=best, history=hist),
                   open(os.path.join(a.out, f"history_{tag}.json"), "w"), indent=1)
