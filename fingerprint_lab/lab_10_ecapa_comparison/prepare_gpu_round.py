@@ -1,0 +1,90 @@
+"""prepare_gpu_round.py — lab_10 real GPU runs (E1 / E2 / E3 / C2), built ready to push; pushes only with --push.
+
+Needs the three datasets uploaded first (flatten10.py): qphulong/lab10-ecapa-mel, qphulong/lab10-ecapa-zca,
+qphulong/lab10-c0-fingerprints, visible to every account (as vox1and2-fingerprints-tripletstdp is).
+
+Round 1 (8 accounts, one GPU session each, all at once):
+  qphulong E1 s1234 | phlongquan E1 s1235 | phulongquan02 E1 s1236     (ECAPA C=1024 mel80, ~12.7 h -> 2 sessions)
+  quanphulong03 E2 s1234 | selenajexin E2 s1235 | jexinselena E2 s1236 (ECAPA C=1024 zca80, ~12.7 h -> 2 sessions)
+  jselena E3 s1234, s1235, s1236 in one session                         (ECAPA small mel80, ~2.2 h each)
+  longquanph C2 s1234, s1235, s1236 in one session                      (ann_backend --version C0, ~1 h each)
+  on each account's existing GPU notebook ann-backend-triplet-fingerprints.
+Round 2 (after round 1 has finished): the 6 E1 / E2 runs continue in a NEW private notebook of the SAME account
+  (l10-ecapa-cont), which mounts round 1's output (a notebook cannot mount its own output) and resumes from
+  ckpt_<tag>.pt (epoch, optimiser, LR schedule, history continue). A 3rd session, if needed: round 3 = back on
+  ann-backend-triplet-fingerprints resuming from l10-ecapa-cont.
+
+  python prepare_gpu_round.py --round 1            # build only (kernels/<account>__<slug>/), print the plan
+  python prepare_gpu_round.py --round 1 --push     # USER'S GO ONLY: push all of the round
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build_ann_notebook as BA     # noqa: E402
+import build_ecapa_notebook as BE   # noqa: E402
+
+SEEDS = (1234, 1235, 1236)
+ECAPA_RUNS = {   # account: (input, arch, seeds)
+    "qphulong": ("mel80", "c1024", (1234,)), "phlongquan": ("mel80", "c1024", (1235,)),
+    "phulongquan02": ("mel80", "c1024", (1236,)),
+    "quanphulong03": ("zca80", "c1024", (1234,)), "selenajexin": ("zca80", "c1024", (1235,)),
+    "jexinselena": ("zca80", "c1024", (1236,)),
+    "jselena": ("mel80", "small", SEEDS),
+}
+C2_ACCOUNT = "longquanph"
+CONT = ("l10-ecapa-cont", "l10-ecapa-cont")
+ARM = {("mel80", "c1024"): "E1", ("zca80", "c1024"): "E2", ("mel80", "small"): "E3"}
+
+
+def build_round(rnd):
+    kds = []
+    if rnd == 1:
+        for acc, (inp, arch, seeds) in ECAPA_RUNS.items():
+            runs = [f"--input {inp} --arch {arch} --seed {s}" for s in seeds]
+            kds.append((acc, BE.build(runs, acc, epochs=40), f"lab_10 {ARM[inp, arch]} seeds {list(seeds)} session 1"))
+        runs = [f"--version C0 --per-session-epoch 2 --seed {s}" for s in SEEDS]
+        kds.append((C2_ACCOUNT, BA.build("F", False, 40, runs=runs, owner=C2_ACCOUNT, dataset="lab10-c0-fingerprints"),
+                    "lab_10 C2 (input co-activation, ann_backend --version C0) seeds 1234-1236"))
+    elif rnd == 2:
+        for acc, (inp, arch, seeds) in ECAPA_RUNS.items():
+            if arch != "c1024":
+                continue
+            runs = [f"--input {inp} --arch {arch} --seed {s}" for s in seeds]
+            kds.append((acc, BE.build(runs, acc, resume_from=f"{acc}/{BE.SLUG}", epochs=40, slug=CONT[0], title=CONT[1]),
+                        f"lab_10 {ARM[inp, arch]} seeds {list(seeds)} session 2 (resume)"))
+    elif rnd == 3:
+        for acc, (inp, arch, seeds) in ECAPA_RUNS.items():
+            if arch != "c1024":
+                continue
+            runs = [f"--input {inp} --arch {arch} --seed {s}" for s in seeds]
+            kds.append((acc, BE.build(runs, acc, resume_from=f"{acc}/{CONT[0]}", epochs=40),
+                        f"lab_10 {ARM[inp, arch]} seeds {list(seeds)} session 3 (resume)"))
+    return kds
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--round", type=int, choices=(1, 2, 3), required=True)
+    ap.add_argument("--push", action="store_true", help="push every notebook of the round (user's go only)")
+    a = ap.parse_args()
+    kds = build_round(a.round)
+    for acc, kd, note in kds:
+        meta = json.load(open(os.path.join(kd, "kernel-metadata.json")))
+        print(f"{acc:14s} {meta['id']:48s} data {meta['dataset_sources']} kernels {meta['kernel_sources']} | {note}")
+    bad = subprocess.run(["grep", "-rlE", r"KAGGLE_KEY|\"key\":|@gmail", *[kd for _, kd, _ in kds]],
+                         capture_output=True, text=True).stdout.strip()
+    assert not bad, f"credential-like strings in {bad}"
+    if a.push:
+        for acc, kd, note in kds:
+            r = subprocess.run([sys.executable, os.path.join(HERE, "push.py"), kd, "--note", note + " (user go)"],
+                               capture_output=True, text=True)
+            print(acc, (r.stdout.strip().splitlines() or [""])[-1], r.stderr.strip()[-200:], flush=True)
+
+
+if __name__ == "__main__":
+    main()

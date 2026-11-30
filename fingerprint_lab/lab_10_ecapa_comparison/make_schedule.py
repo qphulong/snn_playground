@@ -5,7 +5,9 @@ est_h = lab_09's real Kaggle session hours of that part (outputs_w1/w2 summary.j
         extraction on the same 80 windows, rounded up for the larger pickles / output writes).
 Times are placeholders (one push per minute from 09:05), set at launch like lab_09.
 
-  python make_schedule.py      -> kernels/schedule_L10_w1.json, kernels/schedule_L10_w2.json (+ table)
+  python make_schedule.py [--start 21:30]  -> kernels/schedule_L10_w1.json, kernels/schedule_L10_w2.json (+ table)
+  --start: push time of wave 1's first row (one push per minute); wave 2 keeps placeholders until its own --start
+  (python make_schedule.py --wave w2 --start HH:MM).
 """
 import json
 import os
@@ -29,13 +31,20 @@ def part_name(r):
 
 
 if __name__ == "__main__":
+    import argparse
+    import datetime as dt
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--start", default="09:05", help="HH:MM of the first push")
+    ap.add_argument("--wave", choices=("w1", "w2", "both"), default="both")
+    a = ap.parse_args()
+    t0 = dt.datetime.combine(dt.date.today(), dt.time.fromisoformat(a.start))
     H = lab09_hours()
-    for w in ("w1", "w2"):
+    for w in (("w1", "w2") if a.wave == "both" else (a.wave,)):
         rows = json.load(open(os.path.join(L9, "kernels", f"schedule_L9_{w}.json")))
         out = []
         for k, r in enumerate(rows):
             h = H[part_name(r)]
-            t = f"{9 + (5 + k) // 60:02d}:{(5 + k) % 60:02d}:00"
+            t = (t0 + dt.timedelta(minutes=k)).strftime("%H:%M:%S")
             out.append(dict(n=k + 1, time=t, account=r["account"], corpus=r["corpus"], shard=r["shard"],
                             split=r.get("split", "1/1"), lab09_h=round(h, 2), est_h=round(h * FACTOR, 2)))
         json.dump(out, open(os.path.join(HERE, "kernels", f"schedule_L10_{w}.json"), "w"), indent=1)

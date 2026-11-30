@@ -41,7 +41,7 @@ def main():
                 link(os.path.join(ec, fn), os.path.join(a.dest, s, f"{corpus}_{part}__{fn}"))
     for s, title in SETS.items():
         d = os.path.join(a.dest, s)
-        json.dump(dict(title=s, id=f"qphulong/{s}", subtitle=title[:80], licenses=[dict(name="CC0-1.0")]),
+        json.dump(dict(title=s, id=f"qphulong/{s}", subtitle=title[:80], licenses=[dict(name="apache-2.0")]),
                   open(os.path.join(d, "dataset-metadata.json"), "w"), indent=1)
         files = [x for x in os.listdir(d) if x != "dataset-metadata.json"]
         gb = sum(os.path.getsize(os.path.join(d, x)) for x in files) / 1e9

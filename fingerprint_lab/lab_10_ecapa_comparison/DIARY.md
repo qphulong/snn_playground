@@ -15,3 +15,58 @@ Agreed in discussion (PLAN.md):
   which encoding the same backend finds easier to use, not which holds more information.
 
 Code copied (README). Open questions in PLAN.md section D; nothing runs before the user answers them.
+
+## 2026-11-30 — preparation up to the real pushes (user: "freely prepare everything, even smoke push, but stop at real push")
+
+Protocol defaults chosen by me (PLAN.md section D, each easy to change): ECAPA trains on S's rows with S's per-epoch
+sampling, 40 epochs, batch 256, its own recipe inside (2 s crops, SpecAugment, Adam x 0.97); our augmentation; each
+training row stores one third of its window (the window's 3 thirds over its clean + 2 corrupted rows; disk ~110 GB
+instead of ~330 GB); C2 on the full B data; E3 C = 184; no length curve or Vox1-O in this lab.
+
+**Step 1, complexity, local** (`complexity.py` -> `results/complexity.json`; this CPU, 1 thread, 8 vox1 30 s windows):
+
+| | S (3 SNNs + backend) | E1 ECAPA C=1024 | E3 ECAPA small (C 184) |
+|---|---|---|---|
+| backprop weights | 634,881 (backend only) | 15,444,544 | 652,879 |
+| no-label (STDP) weights | 5,760 | 0 | 0 |
+| AAM classifier (training only) | 1,564,672 (256-d) | 1,173,504 (192-d) | 1,173,504 |
+| fixed | routing 5,760 + inhibition 1,656 + cochlea 1,344 coefficients + ZCA 420 | mel filterbank | mel filterbank |
+| front end, MAC per s of audio | 23.2 M (cochlea 20.5 M) | 3.3 M | 3.3 M |
+| encoder, per s of audio | 1.13 M SNN events (2 passes: 0.25 M in->hid, 0.07 M inhibition, 0.50 M STDP updates, 0.30 M neuron updates) | 1,403 M MAC | 51 M MAC |
+| backend, MAC per embedding | 2.14 M | (in encoder) | (in encoder) |
+| wall time per 30 s window, 1 thread | decode 0.33 + cochlea 0.90 + rest of encoder 0.66 + SNN 0.43 + backend 0.005 = 2.32 s | decode 0.33 + mel 0.02 + ECAPA 1.29 = 1.64 s | 0.43 s |
+
+Input 1,766 spikes/s, hidden (all 72) 1,525 spikes/s. The SNN step does ~1,200x fewer operations than ECAPA C=1024's
+encoder, but our front end costs ~7x the mel's, and on one CPU thread S is slower per window (2.32 vs 1.64 s): the
+unoptimised cochlea + encoder (1.56 s) dominate. Analytic counts are stated in the json.
+
+**S with minDCF** (`s_rescore.py` -> `results/s_rescore.json`; lab_09 vox1 fingerprints from dataset v32, 21 files,
+sizes match; best checkpoints v113 / phlongquan v14 / v15): EER reproduces Kaggle exactly (0.0676 / 0.0680 / 0.0681,
+0.0679 ± 0.0003); **minDCF p 0.01 0.528 ± 0.004, p 0.05 0.367 ± 0.003**; rank-1 0.839-0.841.
+
+**Code (local checks all pass):**
+- `features10.py`: one pass per lab_09 row (same rows, seeds, babble pool, corruption): cochlea once, then C0 from
+  P2_s0's input layer (1 frozen pass, 10 ms bins) in fingerprint npz format (weights (N, 4, 20, 80), in_idx = the
+  SNN's), and zca / log-mel frames (lab_02_ceiling layout). Checks: input spike counts identical to lab_09's
+  fullscale.py on the same 6 vox1 windows; zca and mel frames identical to lab_02_ceiling features.py; C0 symmetric,
+  diagonal 1; thirds 0/1/2 once per window. Local time 0.78x lab_09's extraction on the same 80 windows.
+- `ann_backend.py`: `--version C0` (family F), minDCF in verify (checked against a direct threshold sweep), seed in
+  the output tag. Local CPU run on C0 data: 0.64M weights, 80 tokens x 161 features.
+- `ecapa10.py`: E1 / E2 / E3, S's per-session epoch sampling (ann_backend.window_table / epoch_rows), whole-window
+  eval, minDCF, cost record, resume (tested: epoch, optimiser, LR continue).
+- builders: `build_features_notebook.py`, `build_ecapa_notebook.py`, `build_ann_notebook.py` (--dataset /
+  --kernel-sources); `make_schedule.py` (= lab_09's 72 rows, est = lab_09 real hours x 0.85), `launch.py` (features
+  notebooks), `fetch10.py`, `verify10.py`, `flatten10.py`, `prepare_gpu_round.py`.
+
+**Kaggle smokes** (user allowed smoke pushes; all qphulong; kernels/PUSH_LOG.md):
+- `l10feat-vox2-s31-smoke` v1 (40 windows x 3): OK. Census 5,548 windows / 2,389 sessions; 120 rows, 0 failed,
+  20.0 Hz input; 2.9 s/row/worker (lab_09 on this shard 3.7) -> schedule factor 0.85 holds.
+- `l10feat-vox1-s07-smoke` v1 (40 windows): OK. Output identical to the local run (C0, in_counts, zca exact; mel
+  differs by 1 quantisation step in 0.0003% of values, torch version).
+- `l10-ecapa-smoke` v1 (T4, 300 steps each on the smoke rows): all 3 arms run. C=1024 batch 256: 440-480 ms/step,
+  5.6 GB GPU, no data wait; small: 80 ms/step, 1.0 GB. GPU embedding of a 30 s window (batch 32): 10 ms (C=1024),
+  1.5 ms (small). -> full epoch ~13 min train + ~6 min eval (C=1024), ~3 min (small). Smoke EER 0.5 (1 training
+  speaker, meaningless); minDCF printed 99 there (NaN embeddings) -> now NaN.
+- `ann-backend-triplet-fingerprints` v114 (C2 backend smoke): queued at the time of writing.
+
+Ready-to-push list with costs: PLAN.md section F. Nothing real pushed.

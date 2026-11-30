@@ -532,6 +532,8 @@ def eer_from_hist(gen, imp):
 def min_dcf(gen, imp, p_target, c_miss=1.0, c_fa=1.0):
     """lab_10: normalised minimum detection cost from the same score histograms as the EER (threshold = bin edge):
     min_t (c_miss p P_miss(t) + c_fa (1 - p) P_fa(t)) / min(c_miss p, c_fa (1 - p))."""
+    if gen.sum() == 0 or imp.sum() == 0:                 # e.g. NaN embeddings (histc drops NaN)
+        return float("nan")
     frr = np.r_[0.0, np.cumsum(gen) / max(gen.sum(), 1)]
     far = np.r_[1.0, 1.0 - np.cumsum(imp) / max(imp.sum(), 1)]
     dcf = c_miss * p_target * frr + c_fa * (1 - p_target) * far
@@ -650,7 +652,8 @@ def main():
            + (f"_spk{a.speaker_frac:g}" if a.speaker_frac < 1 else "")
            + (f"_wn{a.w_noise:g}" if a.w_noise else "") + (f"_nd{a.neuron_drop:g}" if a.neuron_drop else "")
            + ("" if plain else "_" + a.stack.replace("+", "-")) + (f"_join{len(join) + 1}" if join else "")
-           + (f"_k{a.k_subset}" if a.k_subset else "") + (f"_pse{a.per_session_epoch}" if a.per_session_epoch else ""))
+           + (f"_k{a.k_subset}" if a.k_subset else "") + (f"_pse{a.per_session_epoch}" if a.per_session_epoch else "")
+           + f"_s{a.seed}")                                       # lab_10: several seeds per session
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     dev = torch.device("cpu" if a.cpu or not torch.cuda.is_available() else "cuda")

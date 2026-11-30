@@ -59,34 +59,54 @@ weights), energy estimates (footnote at most), EER vs number of labelled speaker
 Story: S vs C1 = the weights carry the speaker; S vs C2 = the SNN's encoding is easier for the backend to use than the
 raw input; S vs E3 = same labelled budget; S vs E1 = distance to full ECAPA and at what cost.
 
-## D. Open questions for the user (nothing runs before these are answered)
+## D. Protocol decisions (2026-11-30, my defaults)
 
-1. **ECAPA training audio.** The old notebook uses 1 random utterance per session; S uses every 30 s window of every
-   session. Proposal: ECAPA trains on the same audio as S, with its own standard 2 s random crops (crop length is part
-   of its recipe).
-2. **Augmentation.** S uses generated noise / babble / reverb (no external corpus); ECAPA's standard is MUSAN + RIR.
-   Proposal: ours for every arm, so no arm sees extra data.
-3. **C2 data and size.** C0 cannot be computed from stored files (input spikes were not kept), so C2 needs its own
-   cochlea pass over the data (the cochlea is most of lab_09's ~300 session-hours). Options: (a) full B data;
-   (b) lab_08's windows only (<= 2 per session, 1 copy) and compare with arm A (0.0707), much cheaper.
-   C0 all pairs + rates = 3,240 numbers vs the fingerprint's 5,760; the backend's first layer is adapted to that
-   input (80 input neurons as tokens, 81 numbers each), the rest unchanged.
-4. **E3 size.** Target = our backend's backprop weight count, measured in step 1.
-5. **Length curve (row 4)** here or in the ablation lab (it needs extra SNN extraction at 5 / 10 / 15 s).
-6. **VoxCeleb1-O (row 3).** Its utterances are ~8 s, shorter than our 30 s windows; S on them is a short-audio point.
-7. **ECAPA time budget.** C=1024, 80 epochs on all of VoxCeleb2 is many T4 hours, more than one 12 h Kaggle session
-   per seed: the notebook needs checkpoint + resume across sessions. Exact time from the smoke.
-8. **Reading rule** (proposed): two arms differ only if their 3 seeds do not overlap (as lab_08 / lab_09).
+The user said "freely prepare everything ... stop at real push", so these are my defaults, built into the code. Each
+is one flag or one line to change before the real pushes.
+
+1. **ECAPA training audio = S's rows.** The same windows, clean + 2 corrupted copies (lab_09 rows, same seeds), and the
+   same per-epoch sampling as S (<= 2 windows per session at random, clean row + 1 corrupted row, 441,344 rows per
+   epoch), 40 epochs, batch 256 (S's backend: 40 epochs, batch 256). ECAPA keeps its own recipe inside that:
+   2 s random crops, SpecAugment, Adam 1e-3 x 0.97 per epoch, AAM m 0.2 s 30.
+   **Storage cut (disk):** each training row stores ONE third of its window. The clean row and its 2 copies get the
+   window's 3 thirds in a seeded order, so all of a window's audio is kept once (one third clean, two thirds
+   corrupted). The eval rows keep the whole window. Full windows x 3 rows would be ~330 GB; thirds ~110 GB.
+2. **Augmentation = ours** (noise / babble / reverb / reverb+noise, generated, no MUSAN / RIR) for every arm.
+3. **C2 on the full B data** (every window, clean + 2 copies), computed in the same CPU wave as the frames, since that
+   wave is needed anyway. C2 token = input neuron i: [C0 row i (80), input rates (80), own rate] = 161 numbers, the same
+   shape as S's token; same backend (0.64M weights), 80 tokens instead of 72.
+4. **E3 = ECAPA with every width x C/1024**, C = 184: 652,879 backprop weights vs S's backend 634,881.
+5. **Length curve (row 4): not in this lab** (needs extra SNN extraction). Left for the ablation lab.
+6. **VoxCeleb1-O (row 3): not built yet.** Our eval is the 33,055 windows. Vox1-O utterances are ~8 s, so S on them
+   is a short-audio point.
+7. **ECAPA time:** measured in the GPU smoke. C=1024 needs ~19 min per epoch (13 train + 6 eval), so 40 epochs is
+   ~12.7 h = 2 sessions per seed with resume. E3 is ~3 min per epoch, so 3 seeds fit in one session.
+8. **Reading rule:** two arms differ if their 3 seeds do not overlap (as lab_08 / lab_09).
 
 ## E. Steps
 
 | step | what | where | who |
 |---|---|---|---|
-| 1 | complexity, local: count weights by kind (rows 5-8) for S's backend, STDP, ECAPA C=1024 / E3; SNN synaptic events per s from a local run; ECAPA MACs by profiler; wall time per stage on this CPU (rows 9-12) | local | |
-| 2 | user answers section D | | **user** |
-| 3 | ECAPA notebook to the lab protocol (data, eval = 33,055 windows, augmentation, resume, minDCF, timing); E2 front end; local verify | local | |
-| 4 | C2: co-activation extraction script (on the SNN's exact input) + backend input adapter; local smoke | local | |
-| 5 | Kaggle smokes (ECAPA, C2 extraction) | Kaggle | **user's go** |
-| 6 | E1 / E2 / E3 runs, 3 seeds | Kaggle T4 | **user's go** |
-| 7 | C2 extraction wave + backend, 3 seeds | Kaggle | **user's go** |
-| 8 | minDCF for every arm from saved scores; VoxCeleb1-O; final tables | local | |
+| 1 (done) | complexity, local (`complexity.py`, results/complexity.json) | local | |
+| 2 (done, my defaults) | section D | | user may change |
+| 3 (done) | `ecapa10.py` (E1-E3), `build_ecapa_notebook.py`; local CPU tests incl. resume | local | |
+| 4 (done) | `features10.py` (C0 + frames in one pass), C0 in `ann_backend.py`, minDCF; local checks vs lab_09 / lab_02 | local | |
+| 5 (done) | Kaggle smokes: CPU features vox2 / vox1, GPU ECAPA (E1 / E2 / E3), GPU C2 backend | Kaggle | user allowed smokes |
+| 5b (done) | S re-scored with minDCF (`s_rescore.py`) | local | |
+| 6 | **feature wave** (72 CPU sessions, lab_09's rows, 2 waves) | Kaggle CPU | **user's go** |
+| 7 | download, verify, flatten -> 3 datasets, **upload** (user), share with the 8 accounts | local / Kaggle | **user** |
+| 8 | **GPU round 1** (8 sessions: E1 x3, E2 x3, E3 3 seeds, C2 3 seeds), then **round 2** (6 resumes) | Kaggle T4 | **user's go** |
+| 9 | tables (accuracy + cost), DIARY | local | |
+
+## F. Ready to push (each line needs the user's go)
+
+| what | command (in this folder) | cost |
+|---|---|---|
+| wave 1 (38 CPU sessions) | `python make_schedule.py --wave w1 --start HH:MM` then `python launch.py --schedule kernels/schedule_L10_w1.json > kernels/launch_L10_w1.log` | est. max 5.2 h / session, 126 h total |
+| wave 2 (34 CPU sessions) | same with `w2` (after wave 1, as lab_09) | est. max 4.7 h, 122 h |
+| fetch / verify / flatten | `python fetch10.py --schedule kernels/schedule_L10_wN.json --log kernels/launch_L10_wN.log --out outputs_wN`; `python verify10.py outputs_w1/* outputs_w2/*`; `python flatten10.py outputs_w1/* outputs_w2/* --dest upload` | ~114 GB download (mel ~74, zca ~18, C0 ~15, vox1 ~6) |
+| upload (user) | `kaggle datasets create -p upload/<set> --dir-mode skip` x 3, then share with the 7 other accounts | ~114 GB |
+| GPU round 1 | `python prepare_gpu_round.py --round 1 --push` | E1 / E2 ~11.5 h each, E3 ~7 h, C2 ~4 h |
+| GPU round 2 | `python prepare_gpu_round.py --round 2 --push` (after round 1) | ~1.5 h each (6) |
+
+GPU total ~90 T4 hours (8 accounts, under 30 h each per week).

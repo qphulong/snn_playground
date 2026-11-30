@@ -122,7 +122,7 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER, data_version=
                    "!python -u ann_backend.py $FL --data {DATA} --out /kaggle/working --stop-at {STOP_AT}\n")
           for i in range(len(flags))],
         ("code", "import glob, json\n"
-                 "for f in sorted(glob.glob(f'/kaggle/working/history_{FAMILY}*.json')):\n"
+                 "for f in sorted(glob.glob('/kaggle/working/history_*.json')):\n"
                  "    h = json.load(open(f))\n"
                  "    print(os.path.basename(f), 'best:', {k: h['best'][k] for k in ('epoch', 'eer', 'eer_leaky', 'rank1', 'mindcf01', 'mindcf05') if k in h['best']})\n"
                  "    for r in h['history']:\n"

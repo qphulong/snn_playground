@@ -318,6 +318,8 @@ def eer_from_hist(gen, imp):
 
 
 def min_dcf(gen, imp, p_target, c_miss=1.0, c_fa=1.0):
+    if gen.sum() == 0 or imp.sum() == 0:                 # e.g. NaN embeddings (histc drops NaN)
+        return float("nan")
     frr = np.r_[0.0, np.cumsum(gen) / max(gen.sum(), 1)]
     far = np.r_[1.0, 1.0 - np.cumsum(imp) / max(imp.sum(), 1)]
     dcf = c_miss * p_target * frr + c_fa * (1 - p_target) * far
@@ -560,8 +562,7 @@ def main():
                             tf_std=tf.std.cpu(), row=row), os.path.join(a.out, f"best_{tag}.pt"))
         json.dump(dict(input=a.input, arch=a.arch, arch_kw=arch_kw, args=vars(a), cost=cost, best=best, history=hist),
                   open(os.path.join(a.out, f"history_{tag}.json"), "w"), indent=1)
-    if a.frames == "local":
-        shutil.rmtree(a.stage_dir, ignore_errors=True)
+    # the local frame copy is kept: the next run of the session (another seed) reuses it
     if best:
         log(f"best epoch {best['epoch']}: vox1 EER {best['eer']:.4f} minDCF {best['mindcf01']:.3f} rank1 "
             f"{best['rank1']:.3f} | last epoch {hist[-1]['epoch']}: {hist[-1]['eer']:.4f}")
