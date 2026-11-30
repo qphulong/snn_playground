@@ -106,15 +106,13 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER, data_version=
                  "            return f\"{base}/{rel}\"\n"
                  "    raise FileNotFoundError((rel, os.listdir(\"/kaggle/input\")))\n"
                  + (pinned_data(data_version) if data_version else
-                    "import glob\nDATA = sorted({os.path.dirname(f) for f in glob.glob('/kaggle/input/**/fp_*__vox2__*.npz', recursive=True)})\n"
-                    "assert len(DATA) >= 1, os.listdir('/kaggle/input')\n"
-                    "if len(DATA) > 1:                      # smoke: vox2 and vox1 in different kernel outputs -> link together\n"
-                    "    os.makedirs('/kaggle/tmp_data', exist_ok=True)\n"
-                    "    for f in glob.glob('/kaggle/input/**/fp_*.npz', recursive=True):\n"
-                    "        d = os.path.join('/kaggle/tmp_data', os.path.basename(f))\n"
-                    "        if not os.path.exists(d): os.symlink(f, d)\n"
-                    "    DATA = ['/kaggle/tmp_data']\n"
-                    "DATA = DATA[0]\n" if kernel_sources else f"DATA = find(\"{dataset}\")\n")
+                    "import glob\nDATA = '/kaggle/tmp_data'    # smoke: vox2 and vox1 npz are in different kernel outputs -> link together\n"
+                    "os.makedirs(DATA, exist_ok=True)\n"
+                    "for f in glob.glob('/kaggle/input/**/fp_*.npz', recursive=True):\n"
+                    "    d = os.path.join(DATA, os.path.basename(f))\n"
+                    "    if not os.path.exists(d): os.symlink(f, d)\n"
+                    "print(sorted(os.listdir(DATA)), flush=True)\n"
+                    "assert any('__vox2__' in x for x in os.listdir(DATA)) and any('__vox1__' in x for x in os.listdir(DATA))\n" if kernel_sources else f"DATA = find(\"{dataset}\")\n")
                  + "for v in VERSIONS:\n"
                  "    print(DATA, len([f for f in os.listdir(DATA) if f.startswith(f'fp_{v}__')]), 'files for', v)\n"),
         ("code", "%%writefile ann_backend.py\n" + src),
