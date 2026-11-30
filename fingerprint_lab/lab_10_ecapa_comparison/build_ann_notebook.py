@@ -67,7 +67,9 @@ def lines(s):
     return s.splitlines(keepends=True)
 
 
-def build(family, smoke, epochs, extra="", runs=None, owner=OWNER, data_version=None):
+def build(family, smoke, epochs, extra="", runs=None, owner=OWNER, data_version=None, dataset=DATASET, kernel_sources=()):
+    """lab_10: dataset = the dataset holding the fp_<version> files (C2: lab10-c0-fingerprints); kernel_sources =
+    notebooks whose output holds them instead (smoke: the feature smoke kernels; DATA = the folder that has them)."""
     runs = runs if runs else [extra]                          # one ann_backend.py call per entry, in order
     extra = " | ".join(x or "(default)" for x in runs) if len(runs) > 1 else runs[0]
     label = (f"ANN attn {family} {'smoke' if smoke else f'e{epochs}'}{' ' + extra if extra else ''} "
@@ -81,7 +83,7 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER, data_version=
     cells = [
         ("markdown", f"# ANN backend — attention between hidden neurons, family {family}\n\n"
                      f"**Version label:** `{label}`\n\n"
-                     f"Data: `{DATA_OWNER}/{DATASET}` (fingerprints {', '.join(versions)}; vox2 train, vox1 eval).\n"
+                     f"Data: `{DATA_OWNER}/{dataset}` + kernels {list(kernel_sources)} (fingerprints {', '.join(versions)}; vox2 train, vox1 eval).\n"
                      f"Code: `ann_backend.py` in "
                      f"`fingerprint_lab/{os.path.basename(HERE)}/` (written out below).\n\n"
                      f"```\n{doc}\n```\n"),
@@ -103,7 +105,16 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER, data_version=
                  "        if os.path.isdir(f\"{base}/{rel}\"):\n"
                  "            return f\"{base}/{rel}\"\n"
                  "    raise FileNotFoundError((rel, os.listdir(\"/kaggle/input\")))\n"
-                 + (pinned_data(data_version) if data_version else f"DATA = find(\"{DATASET}\")\n")
+                 + (pinned_data(data_version) if data_version else
+                    "import glob\nDATA = sorted({os.path.dirname(f) for f in glob.glob('/kaggle/input/**/fp_*__vox2__*.npz', recursive=True)})\n"
+                    "assert len(DATA) >= 1, os.listdir('/kaggle/input')\n"
+                    "if len(DATA) > 1:                      # smoke: vox2 and vox1 in different kernel outputs -> link together\n"
+                    "    os.makedirs('/kaggle/tmp_data', exist_ok=True)\n"
+                    "    for f in glob.glob('/kaggle/input/**/fp_*.npz', recursive=True):\n"
+                    "        d = os.path.join('/kaggle/tmp_data', os.path.basename(f))\n"
+                    "        if not os.path.exists(d): os.symlink(f, d)\n"
+                    "    DATA = ['/kaggle/tmp_data']\n"
+                    "DATA = DATA[0]\n" if kernel_sources else f"DATA = find(\"{dataset}\")\n")
                  + "for v in VERSIONS:\n"
                  "    print(DATA, len([f for f in os.listdir(DATA) if f.startswith(f'fp_{v}__')]), 'files for', v)\n"),
         ("code", "%%writefile ann_backend.py\n" + src),
@@ -113,7 +124,7 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER, data_version=
         ("code", "import glob, json\n"
                  "for f in sorted(glob.glob(f'/kaggle/working/history_{FAMILY}*.json')):\n"
                  "    h = json.load(open(f))\n"
-                 "    print(os.path.basename(f), 'best:', {k: h['best'][k] for k in ('epoch', 'eer', 'eer_leaky', 'rank1')})\n"
+                 "    print(os.path.basename(f), 'best:', {k: h['best'][k] for k in ('epoch', 'eer', 'eer_leaky', 'rank1', 'mindcf01', 'mindcf05') if k in h['best']})\n"
                  "    for r in h['history']:\n"
                  "        print(f\"  ep {r['epoch']:2d} loss {r['loss']:.3f} acc {r['train_acc']:.3f} \"\n"
                  "              f\"EER {r['eer']:.4f} leaky {r['eer_leaky']:.4f} rank1 {r['rank1']:.3f}\")\n"),
@@ -129,8 +140,8 @@ def build(family, smoke, epochs, extra="", runs=None, owner=OWNER, data_version=
     json.dump(nb, open(os.path.join(kd, f"{SLUG}.ipynb"), "w"), indent=1)
     json.dump(dict(id=f"{owner}/{SLUG}", title=TITLE, code_file=f"{SLUG}.ipynb", language="python",
                    kernel_type="notebook", is_private=False, enable_gpu=True, enable_tpu=False,
-                   enable_internet=True, keywords=["gpu"], dataset_sources=[f"{DATA_OWNER}/{DATASET}"],
-                   kernel_sources=[], competition_sources=[], model_sources=[],
+                   enable_internet=True, keywords=["gpu"], dataset_sources=[] if kernel_sources else [f"{DATA_OWNER}/{dataset}"],
+                   kernel_sources=list(kernel_sources), competition_sources=[], model_sources=[],
                    machine_shape="NvidiaTeslaT4"),
               open(os.path.join(kd, "kernel-metadata.json"), "w"), indent=2)
     print(kd)
@@ -147,6 +158,8 @@ if __name__ == "__main__":
     ap.add_argument("--extra", default="", help="more ann_backend.py flags, e.g. '--batch 512'")
     ap.add_argument("--data-version", type=int, help="pin an older dataset version (fetched with kagglehub)")
     ap.add_argument("--runs", nargs="+", help="several runs in one session: one flag string each ('' = default)")
+    ap.add_argument("--dataset", default=DATASET, help="lab_10 C2: lab10-c0-fingerprints")
+    ap.add_argument("--kernel-sources", nargs="*", default=[], help="lab_10 smoke: <owner>/<slug> outputs holding the npz")
     a = ap.parse_args()
     assert not (a.runs and a.extra), "--runs or --extra, not both"
-    build(a.family, a.smoke, a.epochs, a.extra, a.runs, a.owner, a.data_version)
+    build(a.family, a.smoke, a.epochs, a.extra, a.runs, a.owner, a.data_version, a.dataset, a.kernel_sources)

@@ -1,4 +1,5 @@
-"""launch.py — push sessions at scheduled times (kernels/schedule_draft.json).
+"""launch.py — push sessions at scheduled times (kernels/schedule_draft.json). lab_10: builds features10 notebooks
+(build_features_notebook.py); --per-session / --versions / --aug-copies / --calibration / --together / --window are ignored.
 
 Each row (optional "per_session" / "aug_copies" / "split" override the flags for that row): build that account's Prepare_fingerprint notebook for the shard (new version), wait
 until the row's time, push via push.py (which logs to kernels/PUSH_LOG.md), and record the
@@ -52,14 +53,8 @@ def main():
     for r in rows:
         slug, title = NOTEBOOK[r["account"]]
         kd = os.path.join(HERE, "kernels", f"{r['account']}__{slug}")
-        subprocess.run([PY, os.path.join(HERE, "build_kaggle_notebook.py"), "--corpus", r["corpus"],
-                        "--shard", str(r["shard"]), "--per-session", str(r.get("per_session", a.per_session)),
-                        "--account", r["account"], "--kernel", slug, title, "--versions", *a.versions]
-                       + (["--aug-copies", str(r.get("aug_copies", a.aug_copies))]       # lab_09: per-row copies
-                          if r.get("aug_copies", a.aug_copies) is not None else [])
-                       + (["--calibration", *a.calibration] if a.calibration else [])
-                       + (["--together"] if a.together else [])
-                       + (["--window", str(a.window)] if a.window else [])
+        subprocess.run([PY, os.path.join(HERE, "build_features_notebook.py"), "--corpus", r["corpus"],   # lab_10
+                        "--shard", str(r["shard"]), "--account", r["account"], "--kernel", slug, title]
                        + (["--split", r["split"]] if r.get("split") else []),
                        check=True, capture_output=True)
         meta = json.load(open(os.path.join(kd, "kernel-metadata.json")))

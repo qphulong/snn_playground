@@ -1,0 +1,17 @@
+{
+ "id": "qphulong/l10feat-vox1-s07-smoke",
+ "title": "l10feat-vox1-s07-smoke",
+ "code_file": "l10feat-vox1-s07-smoke.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "qphulong/vox1-voices"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

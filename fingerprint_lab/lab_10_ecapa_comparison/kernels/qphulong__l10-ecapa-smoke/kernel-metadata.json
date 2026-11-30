@@ -1,0 +1,22 @@
+{
+  "id": "qphulong/l10-ecapa-smoke",
+  "title": "l10-ecapa-smoke",
+  "code_file": "l10-ecapa-smoke.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "gpu"
+  ],
+  "dataset_sources": [],
+  "kernel_sources": [
+    "qphulong/l10feat-vox2-s31-smoke",
+    "qphulong/l10feat-vox1-s07-smoke"
+  ],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

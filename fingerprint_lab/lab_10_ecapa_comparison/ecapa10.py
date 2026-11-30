@@ -441,8 +441,8 @@ def main():
     arch_kw = ARCH["c1024"] if a.arch == "c1024" else small_arch()
     tag = f"{a.input}_{a.arch}_s{a.seed}"
     t0 = time.time()
-    tr = Bank([m[:-len("meta.json")] for m in glob.glob(a.train)], key, a.frames, a.stage_dir)
-    te = Bank([m[:-len("meta.json")] for m in glob.glob(a.eval)], key, a.frames, a.stage_dir)
+    tr = Bank([m[:-len("meta.json")] for m in glob.glob(a.train, recursive=True)], key, a.frames, a.stage_dir)
+    te = Bank([m[:-len("meta.json")] for m in glob.glob(a.eval, recursive=True)], key, a.frames, a.stage_dir)
     if a.eval_limit:
         for k in ("src", "start", "len", "pid", "ses", "lbl"):
             setattr(te, k, getattr(te, k)[:a.eval_limit])
@@ -507,6 +507,8 @@ def main():
         er = epoch_rows(wt, a.per_session_epoch, np.random.default_rng((a.seed + 3) * 1000 + ep))   # own stream / epoch
         assert len(er) == n_ep
         order = er[np.random.default_rng(a.seed * 100 + ep).permutation(len(er))]
+        if a.steps and len(order) < a.steps * a.batch:          # smoke on a tiny set: repeat rows to reach --steps
+            order = np.resize(order, a.steps * a.batch)
         pf = Prefetch(tr, y, order, a.batch, a.seed * 100 + ep, max_steps=a.steps)
         lsum = asum = wait = 0.0
         marks = {}
