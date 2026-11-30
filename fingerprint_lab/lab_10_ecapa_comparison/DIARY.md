@@ -70,5 +70,9 @@ sizes match; best checkpoints v113 / phlongquan v14 / v15): EER reproduces Kaggl
 - `ann-backend-triplet-fingerprints` v114 (C2 backend smoke): sat QUEUED for a GPU, then status CANCEL_ACKNOWLEDGED
   (stopped, not by me; no output). Not re-pushed. The C2 backend itself is tested locally on CPU; the real run reads the
   uploaded dataset like lab_09's backends, so only the smoke-only kernel-output path is untested.
+- C2 backend smoke re-pushed (user): v115 and v116's first attempt stopped by the user in the queue; v116 ran but
+  found only the vox2 npz (smoke data link bug, fixed cb914a4); **v117 COMPLETE**: C0 files linked (vox2 120 rows, vox1
+  40), 0.64M weights, 80 tokens x 161 features, 2 epochs, EER / minDCF printed (smoke values meaningless: 1 training
+  speaker), output best_C0_s1234.pt + history (seed in the tag), peak RAM 1.6 GB. All smokes passed.
 
 Ready-to-push list with costs: PLAN.md section F. Nothing real pushed.
