@@ -84,3 +84,13 @@ account's prepare-fingerprint notebook (qphulong v133-137, ..., jselena v97-101,
 `watch_sessions.py --log kernels/launch_L10_w1.log` (`results/logs/watch_w1_start.txt`): **38 / 38 RUNNING, ok**, 0 failed
 rows so far; remaining-time estimates at 15-25 min in: vox2 parts 1.9-4.2 h, vox1 shards 0.1-0.9 h (within the schedule's
 estimates). Next: download + verify after it finishes; wave 2 on the user's go.
+
+## 2026-12-01 — wave 1 finished (37 / 38), first half downloaded and verified
+Checked 08:17: 37 sessions finished with all 15 output files. quanphulong03 v106 (vox2 shard16 1/3) printed "done"
+after 3.57 h (52 / 52 chunks, 15,507 rows, 0 failed), then went silent (no heartbeat) while Kaggle still shows
+RUNNING and lists no output files; at 09:37 it was 707 min up, still the same. 12 h limit ~09:45.
+Disk: the real free space is the Windows C: drive (58 GB; the WSL disk lives on it), not WSL's 777 GB. Wave 1 outputs
+= 56.1 GB (`fetch10.py --list`, real sizes now). User: download half and verify. `fetch10.py --rows 1-20` (vox2
+shards 1-20 without 16, 19 sessions, 29 GB in outputs_w1/) -> `verify10.py`: **19 folders ALL OK**
+(results/logs/fetch_w1_rows1-20.log, verify_w1_rows1-20.log). C: now 41 GB free. Rows 21-38 (18 sessions, ~25 GB)
+still on Kaggle.
