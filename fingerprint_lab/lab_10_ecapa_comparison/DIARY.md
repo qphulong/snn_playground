@@ -99,3 +99,6 @@ User: download + verify -> `fetch10.py --rows 16-16`, `verify10.py outputs_w1/*`
 wave 1 complete locally; results/logs/verify_w1_rows1-20_with16.log). No re-push needed. C: 40 GB free.
 Flattened (user: "flatten so i can upload in 1 go"): `flatten10.py outputs_w1/* --dest upload --one lab10-features-w1a`
 (new --one: C0 + mel + zca in one folder, hard links, no extra disk): 220 files (20 parts x 11), 32.2 GB, no credentials.
+Upload 1 / 4 (user, web UI, old files deleted): `qphulong/vox1and2-fingerprints-tripletstdp` **v33** = the 220 files of
+upload/lab10-features-w1a (vox2 shards 1-20 part 1, 32.2 GB); checked: names and byte sizes identical to local, nothing
+extra. lab_09 fingerprints stay in v32. Plan (user): 4 uploads (2 per wave), upload 1 replaces, uploads 2-4 append.
