@@ -107,3 +107,8 @@ Wave 1 second half (user go): local batch 1 deleted; `fetch10.py --rows 21-38` (
 upload/lab10-features-w1b (--one, metadata file removed) for upload 2 (append).
 Upload 2 / 4 (user, append): dataset **v34** = 418 files, 57.6 GB: all 198 batch-2 files with identical byte sizes + the
 220 of v33 kept; 38 fp_C0 npz (= all wave-1 sessions), 77 vox1 files, nothing from lab_09. Wave 1 complete on Kaggle.
+
+## 2026-12-01 — feature wave 2 launched (user: "delete the local files and launch feature wave 2")
+Local batch 2 deleted (C: 41 GB free). `make_schedule.py --wave w2 --start 19:15`, `launch.py` (log
+`kernels/launch_L10_w2.log`): 34 pushes 19:15-19:48, none late, no errors. `watch_sessions.py`
+(`results/logs/watch_w2_start.txt`, 10-33 min in): **34 / 34 RUNNING, ok**, every session producing chunks, 0 failed rows.

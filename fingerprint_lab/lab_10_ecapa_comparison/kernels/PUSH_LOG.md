@@ -47,3 +47,37 @@
 | 2026-11-30 22:10 | longquanph | prepare-fingerprint-tripletstdp | 66 | L10 features vox1 s05 k=2 w=6 aug=0 code@991ed6b 2026-11-30 22:09 | scheduled 22:10:00, pushed 22:10:00 |
 | 2026-11-30 22:11 | longquanph | prepare-fingerprint-tripletstdp | 67 | L10 features vox1 s06 k=2 w=6 aug=0 code@991ed6b 2026-11-30 22:10 | scheduled 22:11:00, pushed 22:11:00 |
 | 2026-11-30 22:12 | longquanph | prepare-fingerprint-tripletstdp | 68 | L10 features vox1 s07 k=2 w=6 aug=0 code@991ed6b 2026-11-30 22:11 | scheduled 22:12:00, pushed 22:12:00 |
+| 2026-12-01 19:15 | qphulong | prepare-fingerprint-triplet-stdp | 138 | L10 features vox2 s01 k=all w=6 aug=2 thirds h2of2 code@40b484a 2026-12-01 19:11 | scheduled 19:15:00, pushed 19:15:00 |
+| 2026-12-01 19:16 | qphulong | prepare-fingerprint-triplet-stdp | 139 | L10 features vox2 s02 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:15 | scheduled 19:16:00, pushed 19:16:00 |
+| 2026-12-01 19:17 | qphulong | prepare-fingerprint-triplet-stdp | 140 | L10 features vox2 s03 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:16 | scheduled 19:17:00, pushed 19:17:00 |
+| 2026-12-01 19:18 | qphulong | prepare-fingerprint-triplet-stdp | 141 | L10 features vox2 s04 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:17 | scheduled 19:18:00, pushed 19:18:00 |
+| 2026-12-01 19:19 | qphulong | prepare-fingerprint-triplet-stdp | 142 | L10 features vox2 s05 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:18 | scheduled 19:19:00, pushed 19:19:00 |
+| 2026-12-01 19:20 | phlongquan | prepare-fingerprint-triplet-stdp | 119 | L10 features vox2 s06 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:19 | scheduled 19:20:00, pushed 19:20:00 |
+| 2026-12-01 19:21 | phlongquan | prepare-fingerprint-triplet-stdp | 120 | L10 features vox2 s07 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:20 | scheduled 19:21:00, pushed 19:21:00 |
+| 2026-12-01 19:22 | phlongquan | prepare-fingerprint-triplet-stdp | 121 | L10 features vox2 s08 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:21 | scheduled 19:22:00, pushed 19:22:00 |
+| 2026-12-01 19:23 | phlongquan | prepare-fingerprint-triplet-stdp | 122 | L10 features vox2 s09 k=all w=6 aug=2 thirds h2of3 code@98c53e0 2026-12-01 19:22 | scheduled 19:23:00, pushed 19:23:00 |
+| 2026-12-01 19:24 | phlongquan | prepare-fingerprint-triplet-stdp | 123 | L10 features vox2 s09 k=all w=6 aug=2 thirds h3of3 code@98c53e0 2026-12-01 19:23 | scheduled 19:24:00, pushed 19:24:00 |
+| 2026-12-01 19:25 | phulongquan02 | prepare-fingerprint-triplet-stdp | 118 | L10 features vox2 s10 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:24 | scheduled 19:25:00, pushed 19:25:00 |
+| 2026-12-01 19:26 | phulongquan02 | prepare-fingerprint-triplet-stdp | 119 | L10 features vox2 s11 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:25 | scheduled 19:26:00, pushed 19:26:00 |
+| 2026-12-01 19:27 | phulongquan02 | prepare-fingerprint-triplet-stdp | 120 | L10 features vox2 s12 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:26 | scheduled 19:27:00, pushed 19:27:00 |
+| 2026-12-01 19:28 | phulongquan02 | prepare-fingerprint-triplet-stdp | 121 | L10 features vox2 s13 k=all w=6 aug=2 thirds h2of3 code@98c53e0 2026-12-01 19:27 | scheduled 19:28:00, pushed 19:28:00 |
+| 2026-12-01 19:29 | phulongquan02 | prepare-fingerprint-triplet-stdp | 122 | L10 features vox2 s13 k=all w=6 aug=2 thirds h3of3 code@98c53e0 2026-12-01 19:28 | scheduled 19:29:00, pushed 19:29:00 |
+| 2026-12-01 19:30 | quanphulong03 | prepare-fingerprint-triplet-stdp | 111 | L10 features vox2 s14 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:29 | scheduled 19:30:00, pushed 19:30:00 |
+| 2026-12-01 19:31 | quanphulong03 | prepare-fingerprint-triplet-stdp | 112 | L10 features vox2 s15 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:30 | scheduled 19:31:00, pushed 19:31:00 |
+| 2026-12-01 19:32 | quanphulong03 | prepare-fingerprint-triplet-stdp | 113 | L10 features vox2 s16 k=all w=6 aug=2 thirds h2of3 code@98c53e0 2026-12-01 19:31 | scheduled 19:32:00, pushed 19:32:00 |
+| 2026-12-01 19:33 | quanphulong03 | prepare-fingerprint-triplet-stdp | 114 | L10 features vox2 s16 k=all w=6 aug=2 thirds h3of3 code@98c53e0 2026-12-01 19:32 | scheduled 19:33:00, pushed 19:33:00 |
+| 2026-12-01 19:34 | quanphulong03 | prepare-fingerprint-triplet-stdp | 115 | L10 features vox2 s17 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:33 | scheduled 19:34:00, pushed 19:34:00 |
+| 2026-12-01 19:35 | selenajexin | prepare-fingerprint-triplet-stdp | 109 | L10 features vox2 s18 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:34 | scheduled 19:35:00, pushed 19:35:00 |
+| 2026-12-01 19:36 | selenajexin | prepare-fingerprint-triplet-stdp | 110 | L10 features vox2 s19 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:35 | scheduled 19:36:00, pushed 19:36:00 |
+| 2026-12-01 19:37 | selenajexin | prepare-fingerprint-triplet-stdp | 111 | L10 features vox2 s20 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:36 | scheduled 19:37:00, pushed 19:37:00 |
+| 2026-12-01 19:38 | selenajexin | prepare-fingerprint-triplet-stdp | 112 | L10 features vox2 s21 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:37 | scheduled 19:38:00, pushed 19:38:00 |
+| 2026-12-01 19:39 | selenajexin | prepare-fingerprint-triplet-stdp | 113 | L10 features vox2 s22 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:38 | scheduled 19:39:00, pushed 19:39:00 |
+| 2026-12-01 19:40 | jexinselena | prepare-fingerprint-triplet-stdp | 113 | L10 features vox2 s23 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:39 | scheduled 19:40:00, pushed 19:40:00 |
+| 2026-12-01 19:41 | jexinselena | prepare-fingerprint-triplet-stdp | 114 | L10 features vox2 s24 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:40 | scheduled 19:41:00, pushed 19:41:00 |
+| 2026-12-01 19:42 | jexinselena | prepare-fingerprint-triplet-stdp | 115 | L10 features vox2 s25 k=all w=6 aug=2 thirds h2of3 code@98c53e0 2026-12-01 19:41 | scheduled 19:42:00, pushed 19:42:00 |
+| 2026-12-01 19:43 | jexinselena | prepare-fingerprint-triplet-stdp | 116 | L10 features vox2 s25 k=all w=6 aug=2 thirds h3of3 code@98c53e0 2026-12-01 19:42 | scheduled 19:43:00, pushed 19:43:00 |
+| 2026-12-01 19:44 | jexinselena | prepare-fingerprint-triplet-stdp | 117 | L10 features vox2 s26 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:43 | scheduled 19:44:00, pushed 19:44:00 |
+| 2026-12-01 19:45 | jselena | prepare-fingerprint-tripletstdp | 102 | L10 features vox2 s27 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:44 | scheduled 19:45:00, pushed 19:45:00 |
+| 2026-12-01 19:46 | jselena | prepare-fingerprint-tripletstdp | 103 | L10 features vox2 s28 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:45 | scheduled 19:46:00, pushed 19:46:00 |
+| 2026-12-01 19:47 | jselena | prepare-fingerprint-tripletstdp | 104 | L10 features vox2 s29 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:46 | scheduled 19:47:00, pushed 19:47:00 |
+| 2026-12-01 19:48 | jselena | prepare-fingerprint-tripletstdp | 105 | L10 features vox2 s30 k=all w=6 aug=2 thirds h2of2 code@98c53e0 2026-12-01 19:47 | scheduled 19:48:00, pushed 19:48:00 |
