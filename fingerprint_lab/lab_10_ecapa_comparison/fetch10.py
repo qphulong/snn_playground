@@ -5,13 +5,15 @@ Sessions = the schedule rows + the version each push got (launch.py's log: "#NN 
 (ecapa__<corpus>__<part>/mel.npy ...): they are recreated. A folder is complete when its summary.json is here
 (downloaded last). Sessions without summary.json on Kaggle are reported, not downloaded.
 
-  python fetch10.py --schedule kernels/schedule_L10_w1.json --log kernels/launch_L10_w1.log --out outputs_w1 [--list]
+  python fetch10.py --schedule kernels/schedule_L10_w1.json --log kernels/launch_L10_w1.log --out outputs_w1 [--list] [--rows 1-20]
 """
 import argparse
 import json
 import os
 import re
 import sys
+
+import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -33,6 +35,12 @@ def sessions(schedule, log):
     return out
 
 
+def size(url):
+    """Bytes of one output file (HEAD gives no length; a 1-byte Range GET gives Content-Range .../total)."""
+    with requests.get(url, headers={"Range": "bytes=0-0"}, stream=True, timeout=60) as r:
+        return int(r.headers.get("Content-Range", "/0").split("/")[-1])
+
+
 def part_tag(r):
     t = FO.shard_tag(r["corpus"], r["shard"])
     return t if r.get("split", "1/1") == "1/1" else t + "-h" + r["split"].replace("/", "of")
@@ -44,9 +52,13 @@ def main():
     ap.add_argument("--log", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--rows", help="only these schedule rows, e.g. 1-20 (disk limit: download part of a wave)")
     a = ap.parse_args()
-    done, pending = 0, []
+    lo, hi = (map(int, a.rows.split("-")) if a.rows else (0, 10**9))
+    done, pending, total_mb = 0, [], 0.0
     for r, v in sessions(a.schedule, a.log):
+        if not lo <= r["n"] <= hi:
+            continue
         acc, tag = r["account"], part_tag(r)
         dst = os.path.join(a.out, f"{r['corpus']}_{tag}")
         name = f"{acc}/{FO.NOTEBOOK[acc][0]} v{v} {r['corpus']} {tag}"
@@ -67,8 +79,9 @@ def main():
                   f"{'summary.json' in names=})", flush=True)
             pending.append(name)
             continue
-        mb = sum(int(getattr(f, "total_bytes", 0) or getattr(f, "size", 0) or 0) for f in files) / 1e6
-        print(f"{name}: {len(names)} files ({mb:.0f} MB)", flush=True)
+        mb = sum(size(f.url) for f in files) / 1e6 if a.list else 0.0
+        total_mb += mb
+        print(f"{name}: {len(names)} files" + (f" ({mb:.0f} MB)" if a.list else ""), flush=True)
         if a.list:
             continue
         try:
@@ -83,6 +96,8 @@ def main():
             continue
         print(f"    -> {dst}", flush=True)
         done += 1
+    if a.list:
+        print(f"total {total_mb / 1e3:.1f} GB")
     print(f"\n{done} complete, {len(pending)} pending/problem: {pending}")
 
 
