@@ -102,3 +102,6 @@ Flattened (user: "flatten so i can upload in 1 go"): `flatten10.py outputs_w1/* 
 Upload 1 / 4 (user, web UI, old files deleted): `qphulong/vox1and2-fingerprints-tripletstdp` **v33** = the 220 files of
 upload/lab10-features-w1a (vox2 shards 1-20 part 1, 32.2 GB); checked: names and byte sizes identical to local, nothing
 extra. lab_09 fingerprints stay in v32. Plan (user): 4 uploads (2 per wave), upload 1 replaces, uploads 2-4 append.
+Wave 1 second half (user go): local batch 1 deleted; `fetch10.py --rows 21-38` (vox2 shards 21-31 + vox1 dev_01-07,
+18 sessions) -> `verify10.py`: **18 folders ALL OK** (incl. vox1 / vox2 speakers disjoint). Flattened to
+upload/lab10-features-w1b (--one, metadata file removed) for upload 2 (append).
