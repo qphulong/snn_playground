@@ -94,3 +94,6 @@ Disk: the real free space is the Windows C: drive (58 GB; the WSL disk lives on 
 shards 1-20 without 16, 19 sessions, 29 GB in outputs_w1/) -> `verify10.py`: **19 folders ALL OK**
 (results/logs/fetch_w1_rows1-20.log, verify_w1_rows1-20.log). C: now 41 GB free. Rows 21-38 (18 sessions, ~25 GB)
 still on Kaggle.
+Shard16 (v106): stopped by Kaggle's 12 h limit (CANCEL_ACKNOWLEDGED) and its output was saved (15 files, 1.5 GB).
+User: download + verify -> `fetch10.py --rows 16-16`, `verify10.py outputs_w1/*`: **20 folders ALL OK** (rows 1-20 of
+wave 1 complete locally; results/logs/verify_w1_rows1-20_with16.log). No re-push needed. C: 40 GB free.
