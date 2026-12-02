@@ -12,7 +12,7 @@
     "gpu"
   ],
   "dataset_sources": [
-    "qphulong/lab10-ecapa-zca"
+    "qphulong/vox1and2-fingerprints-tripletstdp"
   ],
   "kernel_sources": [
     "quanphulong03/ann-backend-triplet-fingerprints"

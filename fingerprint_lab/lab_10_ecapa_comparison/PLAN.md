@@ -105,7 +105,7 @@ is one flag or one line to change before the real pushes.
 | wave 1 (38 CPU sessions) | `python make_schedule.py --wave w1 --start HH:MM` then `python launch.py --schedule kernels/schedule_L10_w1.json > kernels/launch_L10_w1.log` | est. max 5.2 h / session, 126 h total |
 | wave 2 (34 CPU sessions) | same with `w2` (after wave 1, as lab_09) | est. max 4.7 h, 122 h |
 | fetch / verify / flatten | `python fetch10.py --schedule kernels/schedule_L10_wN.json --log kernels/launch_L10_wN.log --out outputs_wN`; `python verify10.py outputs_w1/* outputs_w2/*`; `python flatten10.py outputs_w1/* outputs_w2/* --dest upload` | ~114 GB download (mel ~74, zca ~18, C0 ~15, vox1 ~6) |
-| upload (user) | `kaggle datasets create -p upload/<set> --dir-mode skip` x 3, then share with the 7 other accounts | ~114 GB |
+| upload (user) | DONE 2026-12-02: 4 batches into `qphulong/vox1and2-fingerprints-tripletstdp` v33-v36 (public), 792 files, 110.2 GB | |
 | GPU round 1 | `python prepare_gpu_round.py --round 1 --push` | E1 / E2 ~11.5 h each, E3 ~7 h, C2 ~4 h |
 | GPU round 2 | `python prepare_gpu_round.py --round 2 --push` (after round 1) | ~1.5 h each (6) |
 

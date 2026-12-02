@@ -123,3 +123,7 @@ Flattened to upload/lab10-features-w2b for upload 4 (append).
 Upload 4 / 4 (user, append): dataset **v36** (public) = **792 files, 110.2 GB**: all 187 batch-4 files, byte sizes identical;
 all 72 lab_09 parts present (none missing / extra), 72 fp_C0 npz, 10 frame files per part. Feature data complete on
 Kaggle. Next: GPU builders -> this dataset (not the 3 lab10-* names), then GPU round 1 on the user's go.
+GPU builders -> the one dataset (user: "do 1 and 2"; local batch 4 deleted): build_ecapa_notebook DATASETS (mel80, zca80)
+and prepare_gpu_round C2 now mount qphulong/vox1and2-fingerprints-tripletstdp (v36). Rounds 1 and 2 rebuilt (not pushed).
+Dry run of the notebooks' data cells on an empty copy of v36's 792 file names: E1 / E2 find 65 train parts + 7 eval
+shards with every per-part file; C2 finds 65 vox2 + 7 vox1 fp_C0 npz.

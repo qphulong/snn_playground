@@ -10,7 +10,7 @@ Push with push.py (logs to kernels/PUSH_LOG.md).
   python build_ecapa_notebook.py --runs "--input mel80 --arch c1024 --seed 1234" --owner phlongquan        # session 1
   python build_ecapa_notebook.py --runs "--input mel80 --arch c1024 --seed 1234" --owner jselena \
       --resume-from phlongquan/ann-backend-triplet-fingerprints                                           # session 2+
-Data (real runs): qphulong/lab10-ecapa-mel (mel80) or qphulong/lab10-ecapa-zca (zca80), flattened
+Data (real runs): qphulong/vox1and2-fingerprints-tripletstdp v36+ (mel and zca of every part, one dataset), flattened
 <corpus>_<shard part>__<file>; vox2_* train, vox1_* eval. One input kind per session (one dataset mounted).
 """
 import argparse
@@ -25,7 +25,7 @@ from build_kaggle_notebook import HEARTBEAT
 HERE = os.path.dirname(os.path.abspath(__file__))
 SLUG, TITLE = "ann-backend-triplet-fingerprints", "ANN backend Triplet Fingerprints"   # existing GPU notebooks
 DATA_OWNER = "qphulong"
-DATASETS = {"mel80": "lab10-ecapa-mel", "zca80": "lab10-ecapa-zca"}
+DATASETS = {"mel80": "vox1and2-fingerprints-tripletstdp", "zca80": "vox1and2-fingerprints-tripletstdp"}   # v36+: C0 + mel + zca in one dataset
 STOP_H = 11.5
 
 

@@ -1,7 +1,7 @@
 """prepare_gpu_round.py — lab_10 real GPU runs (E1 / E2 / E3 / C2), built ready to push; pushes only with --push.
 
-Needs the three datasets uploaded first (flatten10.py): qphulong/lab10-ecapa-mel, qphulong/lab10-ecapa-zca,
-qphulong/lab10-c0-fingerprints, visible to every account (as vox1and2-fingerprints-tripletstdp is).
+Data: qphulong/vox1and2-fingerprints-tripletstdp v36+ (public; uploaded 2026-12-02 in 4 batches): fp_C0__*.npz for
+C2, <corpus>_<part>__{mel,zca,...}.npy for E1-E3, all 72 lab_09 parts in one dataset (lab_09 fingerprints = v32).
 
 Round 1 (8 accounts, one GPU session each, all at once):
   qphulong E1 s1234 | phlongquan E1 s1235 | phulongquan02 E1 s1236     (ECAPA C=1024 mel80, ~12.7 h -> 2 sessions)
@@ -48,7 +48,7 @@ def build_round(rnd):
             runs = [f"--input {inp} --arch {arch} --seed {s}" for s in seeds]
             kds.append((acc, BE.build(runs, acc, epochs=40), f"lab_10 {ARM[inp, arch]} seeds {list(seeds)} session 1"))
         runs = [f"--version C0 --per-session-epoch 2 --seed {s}" for s in SEEDS]
-        kds.append((C2_ACCOUNT, BA.build("F", False, 40, runs=runs, owner=C2_ACCOUNT, dataset="lab10-c0-fingerprints"),
+        kds.append((C2_ACCOUNT, BA.build("F", False, 40, runs=runs, owner=C2_ACCOUNT),   # default dataset vox1and2-fingerprints-tripletstdp (v36+)
                     "lab_10 C2 (input co-activation, ann_backend --version C0) seeds 1234-1236"))
     elif rnd == 2:
         for acc, (inp, arch, seeds) in ECAPA_RUNS.items():
