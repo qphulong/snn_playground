@@ -132,3 +132,4 @@ shards with every per-part file; C2 finds 65 vox2 + 7 vox1 fp_C0 npz.
 8 pushes, 8 accounts, notebook `ann-backend-triplet-fingerprints` (public; new on 6 accounts = v1, qphulong v118, phlongquan v17), data = dataset v36.
 E1 mel80 c1024 seeds 1234/1235/1236 on qphulong/phlongquan/phulongquan02; E2 zca80 c1024 same seeds on quanphulong03/selenajexin/jexinselena; E3 small 3 seeds on jselena; C2 (C0, per-session-epoch 2) 3 seeds on longquanph. Stop at 11.5 h.
 Check at +3 min: 5 running (4 found 65 train parts + 7 eval shards and are loading frames), 3 queued (selenajexin, jselena, longquanph).
+20:15 — selenajexin, jselena, longquanph stayed QUEUED 35 min (never got a GPU); user stopped them, re-pushed (v2 each, `prepare_gpu_round.py --only`). All 3 RUNNING within 1 min and reading v36 (65 train parts, 7 eval shards). All 8 round-1 sessions now running.
