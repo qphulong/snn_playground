@@ -127,3 +127,8 @@ GPU builders -> the one dataset (user: "do 1 and 2"; local batch 4 deleted): bui
 and prepare_gpu_round C2 now mount qphulong/vox1and2-fingerprints-tripletstdp (v36). Rounds 1 and 2 rebuilt (not pushed).
 Dry run of the notebooks' data cells on an empty copy of v36's 792 file names: E1 / E2 find 65 train parts + 7 eval
 shards with every per-part file; C2 finds 65 vox2 + 7 vox1 fp_C0 npz.
+
+## 2026-12-02 19:35 — GPU round 1 pushed (user go)
+8 pushes, 8 accounts, notebook `ann-backend-triplet-fingerprints` (public; new on 6 accounts = v1, qphulong v118, phlongquan v17), data = dataset v36.
+E1 mel80 c1024 seeds 1234/1235/1236 on qphulong/phlongquan/phulongquan02; E2 zca80 c1024 same seeds on quanphulong03/selenajexin/jexinselena; E3 small 3 seeds on jselena; C2 (C0, per-session-epoch 2) 3 seeds on longquanph. Stop at 11.5 h.
+Check at +3 min: 5 running (4 found 65 train parts + 7 eval shards and are loading frames), 3 queued (selenajexin, jselena, longquanph).
