@@ -120,3 +120,6 @@ Upload 3 / 4 (user, append): dataset **v35** = 605 files, 83.2 GB: all 187 batch
 Wave 2 second half (user go): local batch 3 deleted; `fetch10.py --rows 18-34` (17 sessions) -> `verify10.py`:
 **17 folders ALL OK**. Coverage: dataset v35 + this batch = exactly lab_09's 72 parts (none missing, none extra).
 Flattened to upload/lab10-features-w2b for upload 4 (append).
+Upload 4 / 4 (user, append): dataset **v36** (public) = **792 files, 110.2 GB**: all 187 batch-4 files, byte sizes identical;
+all 72 lab_09 parts present (none missing / extra), 72 fp_C0 npz, 10 frame files per part. Feature data complete on
+Kaggle. Next: GPU builders -> this dataset (not the 3 lab10-* names), then GPU round 1 on the user's go.
