@@ -116,3 +116,4 @@ Local batch 2 deleted (C: 41 GB free). `make_schedule.py --wave w2 --start 19:15
 half + verify -> `fetch10.py --schedule kernels/schedule_L10_w2.json --rows 1-17` (vox2 shards 1-15 part 2, 17 sessions)
 -> `verify10.py`: **17 folders ALL OK** (results/logs/verify_w2_rows1-17.log). C: 41 GB free.
 Flattened to upload/lab10-features-w2a (187 files = 17 x 11, 25.7 GB, metadata removed) for upload 3 (append).
+Upload 3 / 4 (user, append): dataset **v35** = 605 files, 83.2 GB: all 187 batch-3 files, byte sizes identical; 418 of v34 kept (55 fp_C0 = 38 + 17).
