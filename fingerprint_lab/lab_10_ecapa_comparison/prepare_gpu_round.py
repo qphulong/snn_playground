@@ -16,6 +16,7 @@ Round 2 (after round 1 has finished): the 6 E1 / E2 runs continue in a NEW priva
 
   python prepare_gpu_round.py --round 1            # build only (kernels/<account>__<slug>/), print the plan
   python prepare_gpu_round.py --round 1 --push     # USER'S GO ONLY: push all of the round
+  python prepare_gpu_round.py --round 1 --push --only jselena longquanph   # re-push some accounts only
 """
 import argparse
 import json
@@ -71,8 +72,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--round", type=int, choices=(1, 2, 3), required=True)
     ap.add_argument("--push", action="store_true", help="push every notebook of the round (user's go only)")
+    ap.add_argument("--only", nargs="+", help="accounts to build/push (default: all of the round)")
     a = ap.parse_args()
-    kds = build_round(a.round)
+    kds = [k for k in build_round(a.round) if not a.only or k[0] in a.only]
+    assert not a.only or len(kds) == len(a.only), ("unknown account in --only", a.only)
     for acc, kd, note in kds:
         meta = json.load(open(os.path.join(kd, "kernel-metadata.json")))
         print(f"{acc:14s} {meta['id']:48s} data {meta['dataset_sources']} kernels {meta['kernel_sources']} | {note}")
