@@ -112,3 +112,6 @@ Upload 2 / 4 (user, append): dataset **v34** = 418 files, 57.6 GB: all 198 batch
 Local batch 2 deleted (C: 41 GB free). `make_schedule.py --wave w2 --start 19:15`, `launch.py` (log
 `kernels/launch_L10_w2.log`): 34 pushes 19:15-19:48, none late, no errors. `watch_sessions.py`
 (`results/logs/watch_w2_start.txt`, 10-33 min in): **34 / 34 RUNNING, ok**, every session producing chunks, 0 failed rows.
+2026-12-02 08:11: wave 2 all 34 finished (15 files each, 52.6 GB; rows 1-17 25.7 GB, 18-34 26.9 GB). User: download first
+half + verify -> `fetch10.py --schedule kernels/schedule_L10_w2.json --rows 1-17` (vox2 shards 1-15 part 2, 17 sessions)
+-> `verify10.py`: **17 folders ALL OK** (results/logs/verify_w2_rows1-17.log). C: 41 GB free.
