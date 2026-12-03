@@ -9,7 +9,7 @@ Round 1 (8 accounts, one GPU session each, all at once):
   jselena E3 s1234, s1235, s1236 in one session                         (ECAPA small mel80, ~2.2 h each)
   longquanph C2 s1234, s1235, s1236 in one session                      (ann_backend --version C0, ~1 h each)
   on each account's existing GPU notebook ann-backend-triplet-fingerprints.
-Round 2 (after round 1 has finished): the 6 E1 / E2 runs continue in a NEW private notebook of the SAME account
+Round 2 (after round 1 has finished): the 6 E1 / E2 runs and E3 s1236 (jselena) continue in a NEW private notebook of the SAME account
   (l10-ecapa-cont), which mounts round 1's output (a notebook cannot mount its own output) and resumes from
   ckpt_<tag>.pt (epoch, optimiser, LR schedule, history continue). A 3rd session, if needed: round 3 = back on
   ann-backend-triplet-fingerprints resuming from l10-ecapa-cont.
@@ -38,29 +38,36 @@ ECAPA_RUNS = {   # account: (input, arch, seeds)
     "jselena": ("mel80", "small", SEEDS),
 }
 C2_ACCOUNT = "longquanph"
+E3_UNFINISHED = (1236,)   # round 1 stopped it after epoch 11 (about 5 h per seed, 3 seeds do not fit in 11.5 h)
 CONT = ("l10-ecapa-cont", "l10-ecapa-cont")
 ARM = {("mel80", "c1024"): "E1", ("zca80", "c1024"): "E2", ("mel80", "small"): "E3"}
 
 
-def build_round(rnd):
+def build_round(rnd, only=None):
     kds = []
+    want = lambda acc: not only or acc in only  # noqa: E731
     if rnd == 1:
         for acc, (inp, arch, seeds) in ECAPA_RUNS.items():
+            if not want(acc):
+                continue
             runs = [f"--input {inp} --arch {arch} --seed {s}" for s in seeds]
             kds.append((acc, BE.build(runs, acc, epochs=40), f"lab_10 {ARM[inp, arch]} seeds {list(seeds)} session 1"))
-        runs = [f"--version C0 --per-session-epoch 2 --seed {s}" for s in SEEDS]
-        kds.append((C2_ACCOUNT, BA.build("F", False, 40, runs=runs, owner=C2_ACCOUNT),   # default dataset vox1and2-fingerprints-tripletstdp (v36+)
-                    "lab_10 C2 (input co-activation, ann_backend --version C0) seeds 1234-1236"))
+        if want(C2_ACCOUNT):
+            runs = [f"--version C0 --per-session-epoch 2 --seed {s}" for s in SEEDS]
+            kds.append((C2_ACCOUNT, BA.build("F", False, 40, runs=runs, owner=C2_ACCOUNT),   # default dataset (v36+)
+                        "lab_10 C2 (input co-activation, ann_backend --version C0) seeds 1234-1236"))
     elif rnd == 2:
         for acc, (inp, arch, seeds) in ECAPA_RUNS.items():
             if arch != "c1024":
+                seeds = E3_UNFINISHED       # seeds 1234, 1235 finished in round 1
+            if not want(acc):
                 continue
             runs = [f"--input {inp} --arch {arch} --seed {s}" for s in seeds]
             kds.append((acc, BE.build(runs, acc, resume_from=f"{acc}/{BE.SLUG}", epochs=40, slug=CONT[0], title=CONT[1]),
                         f"lab_10 {ARM[inp, arch]} seeds {list(seeds)} session 2 (resume)"))
     elif rnd == 3:
         for acc, (inp, arch, seeds) in ECAPA_RUNS.items():
-            if arch != "c1024":
+            if arch != "c1024" or not want(acc):
                 continue
             runs = [f"--input {inp} --arch {arch} --seed {s}" for s in seeds]
             kds.append((acc, BE.build(runs, acc, resume_from=f"{acc}/{CONT[0]}", epochs=40),
@@ -74,7 +81,7 @@ def main():
     ap.add_argument("--push", action="store_true", help="push every notebook of the round (user's go only)")
     ap.add_argument("--only", nargs="+", help="accounts to build/push (default: all of the round)")
     a = ap.parse_args()
-    kds = [k for k in build_round(a.round) if not a.only or k[0] in a.only]
+    kds = build_round(a.round, a.only)
     assert not a.only or len(kds) == len(a.only), ("unknown account in --only", a.only)
     for acc, kd, note in kds:
         meta = json.load(open(os.path.join(kd, "kernel-metadata.json")))

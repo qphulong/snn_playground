@@ -1,0 +1,23 @@
+{
+  "id": "jselena/l10-ecapa-cont",
+  "title": "l10-ecapa-cont",
+  "code_file": "l10-ecapa-cont.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "gpu"
+  ],
+  "dataset_sources": [
+    "qphulong/vox1and2-fingerprints-tripletstdp"
+  ],
+  "kernel_sources": [
+    "jselena/ann-backend-triplet-fingerprints"
+  ],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

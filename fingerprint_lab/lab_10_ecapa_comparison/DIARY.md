@@ -141,3 +141,10 @@ Best vox1 EER over epochs (evaluated on vox1 itself, as for S), seeds 1234 / 123
 - **E1** (partial): 0.0186 (30 ep) / 0.0184 (32 ep) / 0.0192 (30 ep). **E2** (partial): 0.0262 (31) / 0.0254 (33) / 0.0259 (29). ~20-23 min/epoch including eval (eval 5-6 min).
 - Round 2 needs 7 resumes: 6 x E1/E2 and E3 s1236 (28 epochs, ~3.5 h). prepare_gpu_round.py round 2 skips E3 (arch filter) -> must be added before the push. Remaining E1/E2 epochs 7-11 -> ~2.5-4.2 h each.
 - `--only` rebuilt the notebooks of the other 5 accounts locally (label text only, never pushed); restored to the pushed copies.
+
+## 2026-12-03 — round 1 downloaded and verified; E3 s1236 resumed (user go)
+- `fetch_gpu10.py` -> `outputs_gpu_r1/` (git-ignored), 48 files 1.68 GB, every size = Kaggle's. `verify_gpu10.py`: 12 runs, 0 problems (code identical to this folder, weights finite, epochs contiguous, best = min EER of the history, ckpt history = json history, scores in the session log, resume state present).
+- C2 minDCF p 0.01: 0.4951 / 0.4921 / 0.4981; p 0.05: 0.3413 / 0.3397 / 0.3434 (S: 0.528 ± 0.004 / 0.367 ± 0.003). C2 ahead of S on minDCF too.
+- E3 finished seeds minDCF p 0.01 0.3184 / 0.3198, p 0.05 0.2013 / 0.2036.
+- E3 s1236: jselena/l10-ecapa-cont v1 (private), pushed 09:45, resumed from epoch 12 of 40. `prepare_gpu_round.py` round 2 now includes it; `--only` no longer rebuilds other accounts.
+- Round 2 for E1/E2: best_<tag>.pt of a resume only holds a NEW best; if none, the round 1 best is the one to keep.
