@@ -1,6 +1,7 @@
 """fetch_gpu10.py — download the outputs of the lab_10 GPU sessions, by account + notebook version (resumable).
 
   python fetch_gpu10.py --list                 # names and sizes only
+  python fetch_gpu10.py --out outputs_gpu_cont --slug l10-ecapa-cont --versions jselena=1
   python fetch_gpu10.py --out outputs_gpu_r1   # download; every file's size must equal Kaggle's
 """
 import argparse
@@ -20,11 +21,14 @@ ROUND1 = {"qphulong": 118, "phlongquan": 17, "phulongquan02": 1, "quanphulong03"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(HERE, "outputs_gpu_r1"))
+    ap.add_argument("--slug", default=SLUG)
+    ap.add_argument("--versions", nargs="+", help="account=version (default: round 1)")
     ap.add_argument("--list", action="store_true")
     a = ap.parse_args()
+    vers = {x.split("=")[0]: int(x.split("=")[1]) for x in a.versions} if a.versions else ROUND1
     total, bad = 0, []
-    for acc, v in ROUND1.items():
-        FO.NOTEBOOK[acc] = (SLUG,) + tuple(FO.NOTEBOOK[acc][1:])
+    for acc, v in vers.items():
+        FO.NOTEBOOK[acc] = (a.slug,) + tuple(FO.NOTEBOOK[acc][1:])
         files = [f for f in FO.list_files(acc, v) if not f.file_name.endswith(".pyc")]
         for f in files:
             n = size(f.url)

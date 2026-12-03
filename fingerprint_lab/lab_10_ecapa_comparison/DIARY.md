@@ -156,3 +156,7 @@ Best vox1 EER over epochs (evaluated on vox1 itself, as for S), seeds 1234 / 123
 - Not from epoch picking: mean ep 10-39 C2 0.0643/0.0640/0.0641 vs S 0.0695/0.0696/0.0698; final C2 0.0628/0.0624/0.0627 vs S 0.0678/0.0681/0.0682; seed 1234 C2 is ahead at every epoch looked at (0, 5, 10, 20, 30, 39).
 - Caveats: (1) C0 is mean- and variance-normalised per neuron over the whole row (offline), S's weights are not -> C2 is not a plain "SNN minus STDP" ablation. (2) C0 uses all 80 x 80 pairs; S has 72 sparse-routed hidden neurons. C2 was not tuned; S was tuned over the earlier labs.
 - lab_07's 5 s screen: nonlinear reader trio 0.1988 < C0 all 0.2098, lda the reverse; that lab stopped C0 as outside the claim. At full scale / 30 s C2 is ahead.
+
+## 2026-12-03 13:55 — E3 finished (3 seeds), round 1 closed except the E1/E2 resumes
+- jselena/l10-ecapa-cont v1 COMPLETE (3.46 h); `outputs_gpu_cont/jselena/` 5 files, sizes = Kaggle's, verify_gpu10 0 problems. Resume clean: epochs 0-11 identical to round 1, LR schedule identical to seed 1234's, loss/EER curve in line with the other seeds from ep 12 on.
+- **E3 (40 ep, 0.653M backprop weights): EER 0.0328 / 0.0328 / 0.0340 = 0.0332 ± 0.0007; minDCF p 0.01 0.3225 ± 0.0060, p 0.05 0.2048 ± 0.0043; rank1 0.968** (best ep 38/39/39 = still falling slowly at the end of the cosine schedule). No overlap with S (0.0676-0.0681): E3 wins by 0.0347.
