@@ -133,3 +133,11 @@ shards with every per-part file; C2 finds 65 vox2 + 7 vox1 fp_C0 npz.
 E1 mel80 c1024 seeds 1234/1235/1236 on qphulong/phlongquan/phulongquan02; E2 zca80 c1024 same seeds on quanphulong03/selenajexin/jexinselena; E3 small 3 seeds on jselena; C2 (C0, per-session-epoch 2) 3 seeds on longquanph. Stop at 11.5 h.
 Check at +3 min: 5 running (4 found 65 train parts + 7 eval shards and are loading frames), 3 queued (selenajexin, jselena, longquanph).
 20:15 — selenajexin, jselena, longquanph stayed QUEUED 35 min (never got a GPU); user stopped them, re-pushed (v2 each, `prepare_gpu_round.py --only`). All 3 RUNNING within 1 min and reading v36 (65 train parts, 7 eval shards). All 8 round-1 sessions now running.
+
+## 2026-12-03 09:36 — GPU round 1 ended: 8/8 COMPLETE (read from session logs; outputs not downloaded yet)
+Best vox1 EER over epochs (evaluated on vox1 itself, as for S), seeds 1234 / 1235 / 1236:
+- **C2 finished**: 0.0626 / 0.0622 / 0.0625 (ep 33/31/29; mean 0.0624 ± 0.0002; rank1 0.861-0.863; 0.64M params, 80 x 161 input). **C2 beats S** (0.0676 / 0.0680 / 0.0681), no overlap, gap 0.0055. "S vs C2: encoding easier to use than the raw input" (PLAN) is NOT supported.
+- **E3**: 0.0328 / 0.0328 finished (40 ep); s1236 stopped after ep 11 (best 0.0461 so far). ~7.5 min/epoch -> ~5 h per seed, not 2.2 h.
+- **E1** (partial): 0.0186 (30 ep) / 0.0184 (32 ep) / 0.0192 (30 ep). **E2** (partial): 0.0262 (31) / 0.0254 (33) / 0.0259 (29). ~20-23 min/epoch including eval (eval 5-6 min).
+- Round 2 needs 7 resumes: 6 x E1/E2 and E3 s1236 (28 epochs, ~3.5 h). prepare_gpu_round.py round 2 skips E3 (arch filter) -> must be added before the push. Remaining E1/E2 epochs 7-11 -> ~2.5-4.2 h each.
+- `--only` rebuilt the notebooks of the other 5 accounts locally (label text only, never pushed); restored to the pushed copies.
