@@ -148,3 +148,11 @@ Best vox1 EER over epochs (evaluated on vox1 itself, as for S), seeds 1234 / 123
 - E3 finished seeds minDCF p 0.01 0.3184 / 0.3198, p 0.05 0.2013 / 0.2036.
 - E3 s1236: jselena/l10-ecapa-cont v1 (private), pushed 09:45, resumed from epoch 12 of 40. `prepare_gpu_round.py` round 2 now includes it; `--only` no longer rebuilds other accounts.
 - Round 2 for E1/E2: best_<tag>.pt of a resume only holds a NEW best; if none, the round 1 best is the one to keep.
+
+## 2026-12-03 — is C2 a fair match to S? Yes on everything checked; two caveats
+- Same: train 1,101,324 rows (734,216 augmented), 367,108 windows, 150,480 sessions, 6112 speakers, 441,344 rows/epoch; eval 33,055 rows, 1251 speakers, 22,496 sessions (session logs). Per-part row counts = lab_09 for all 72 parts (verify10 ALL OK). fullscale.py, snnfp/, calibration/exc_p2 byte-identical to lab_09 (same windows, corruption and noise seeds, cochlea, input layer). ann_backend.py differs only by minDCF, the C0 version name and the seed in the file tag. All run args equal except version / join / data path / stop-at. Seeds 1234-1236 both.
+- Not checked: label-by-label equality of C0 rows vs lab_09 rows (the C0 files are only on Kaggle); counts + identical enumeration code only.
+- Input shape: C2 80 tokens x 161 (0.64M params), S 72 x 161 (0.63M). C2's 80x80 is symmetric: 3,160 distinct values + 80 rates (own rate is a repeat). S: 5,760 weights + 80 + 72 rates.
+- Not from epoch picking: mean ep 10-39 C2 0.0643/0.0640/0.0641 vs S 0.0695/0.0696/0.0698; final C2 0.0628/0.0624/0.0627 vs S 0.0678/0.0681/0.0682; seed 1234 C2 is ahead at every epoch looked at (0, 5, 10, 20, 30, 39).
+- Caveats: (1) C0 is mean- and variance-normalised per neuron over the whole row (offline), S's weights are not -> C2 is not a plain "SNN minus STDP" ablation. (2) C0 uses all 80 x 80 pairs; S has 72 sparse-routed hidden neurons. C2 was not tuned; S was tuned over the earlier labs.
+- lab_07's 5 s screen: nonlinear reader trio 0.1988 < C0 all 0.2098, lda the reverse; that lab stopped C0 as outside the claim. At full scale / 30 s C2 is ahead.
