@@ -164,3 +164,5 @@ Best vox1 EER over epochs (evaluated on vox1 itself, as for S), seeds 1234 / 123
 ## 2026-12-06 22:30 — GPU round 2 pushed (user: "ok push them")
 - `prepare_gpu_round.py --round 2 --push --only qphulong phlongquan phulongquan02 quanphulong03 selenajexin jexinselena`: 6 x <account>/l10-ecapa-cont v1 (private), code@7861625. E1 seeds 1234/1235/1236 on qphulong/phlongquan/phulongquan02, E2 seeds 1234/1235/1236 on quanphulong03/selenajexin/jexinselena; each resumes ckpt_<tag>.pt from its account's ann-backend-triplet-fingerprints round 1 output. Grep guard passed.
 - 22:31: phlongquan RUNNING (resume path found, frames 70.2 GB built); other 5 QUEUED 1 min after push.
+- 22:38: user stopped the 5 queued sessions in the web UI (CLI has no cancel; SDK cancel needs a session id the API doesn't return). Re-pushed `--only qphulong phulongquan02 quanphulong03 selenajexin jexinselena` -> v2 each.
+- 22:40: phlongquan v1 resumed "epoch 32 done" (7 epochs left), 464 ms/step ~13.3 min/epoch train; phulongquan02 v2 RUNNING; qphulong, quanphulong03, selenajexin, jexinselena v2 QUEUED.
