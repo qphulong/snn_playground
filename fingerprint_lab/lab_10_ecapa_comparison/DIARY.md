@@ -160,3 +160,7 @@ Best vox1 EER over epochs (evaluated on vox1 itself, as for S), seeds 1234 / 123
 ## 2026-12-03 13:55 — E3 finished (3 seeds), round 1 closed except the E1/E2 resumes
 - jselena/l10-ecapa-cont v1 COMPLETE (3.46 h); `outputs_gpu_cont/jselena/` 5 files, sizes = Kaggle's, verify_gpu10 0 problems. Resume clean: epochs 0-11 identical to round 1, LR schedule identical to seed 1234's, loss/EER curve in line with the other seeds from ep 12 on.
 - **E3 (40 ep, 0.653M backprop weights): EER 0.0328 / 0.0328 / 0.0340 = 0.0332 ± 0.0007; minDCF p 0.01 0.3225 ± 0.0060, p 0.05 0.2048 ± 0.0043; rank1 0.968** (best ep 38/39/39 = still falling slowly at the end of the cosine schedule). No overlap with S (0.0676-0.0681): E3 wins by 0.0347.
+
+## 2026-12-06 22:30 — GPU round 2 pushed (user: "ok push them")
+- `prepare_gpu_round.py --round 2 --push --only qphulong phlongquan phulongquan02 quanphulong03 selenajexin jexinselena`: 6 x <account>/l10-ecapa-cont v1 (private), code@7861625. E1 seeds 1234/1235/1236 on qphulong/phlongquan/phulongquan02, E2 seeds 1234/1235/1236 on quanphulong03/selenajexin/jexinselena; each resumes ckpt_<tag>.pt from its account's ann-backend-triplet-fingerprints round 1 output. Grep guard passed.
+- 22:31: phlongquan RUNNING (resume path found, frames 70.2 GB built); other 5 QUEUED 1 min after push.
