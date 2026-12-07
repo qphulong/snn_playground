@@ -194,3 +194,9 @@ C1 wording fix: C1 keeps each clip's own rates (shuffles only weights across spe
 - Current cochlea (`snnfp/encoders.py`): 64 ERB gammatone IIR channels on every 16 kHz sample, float64 (20.5 M MAC/s), then only 25 ms / 10 ms frame power pooled to 20 bands is kept -> most per-sample work is discarded.
 - **Option B (not done here, may try in another lab):** compute the same cochleagram from an FFT power spectrum x gammatone/ERB weight matrix (as mel is computed), ~mel cost (~3.3 M MAC/s vs 20.5 M). Output is close but NOT identical to the IIR filterbank -> needs re-extraction and re-running S (and C2 / E2) to show EER is kept. Out of scope for lab_10.
 - (Option A = same maths, faster code — running-sum frame power instead of the ~600 MB (64, frames, 400) gather, faster filtering, channel parallelism — identical output, only changes wall time; not started, user's call.)
+
+## 2026-12-07 — E4 added (user): ECAPA small on zca80 (S's input at E3's size)
+- Why: S vs E4 = same input, same backprop-weight budget -> isolates STDP whole-clip code vs end-to-end frame-order training; E3 vs E4 = input cost at small size.
+- `prepare_gpu_round.py --round 4`: jselena s1234, longquanph s1235, selenajexin s1236, one seed per account in a NEW private notebook l10-ecapa-e4 (no earlier output overwritten). ~4-5 h each; GPU left this week 26-30 h per account (API timeUsed matches the web UI; its "totalTimeAllowed 21600 s" is NOT the weekly 30 h quota — my earlier misread).
+- Local CPU check: small_arch on zca80 -> C 184, 652,879 backprop weights (= E3); Transform zca80 (B, T, 20) -> (B, 80, T), embeddings (B, 192) finite.
+- Smoke (allowed without go): qphulong/l10-ecapa-smoke v2, `--input zca80 --arch small --seed 1234 --smoke` on the REAL dataset v36 (300 steps x 2 epochs + full vox1 eval). Real push waits for the user's go.

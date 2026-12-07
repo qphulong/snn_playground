@@ -110,3 +110,4 @@
 | 2026-12-06 22:45 | jexinselena | l10-ecapa-cont | 3 | L10 ECAPA --input zca80 --arch c1024 --seed 1236 --epochs 40 resume<jexinselena/ann-backend-triplet-fingerprints code@0c4f2d3 2026-12-06 22:45 | lab_10 E2 seeds [1236] session 2 (resume) (user go) |
 | 2026-12-06 22:48 | quanphulong03 | l10-ecapa-cont | 4 | L10 ECAPA --input zca80 --arch c1024 --seed 1234 --epochs 40 resume<quanphulong03/ann-backend-triplet-fingerprints code@6734754 2026-12-06 22:48 | lab_10 E2 seeds [1234] session 2 (resume) (user go) |
 | 2026-12-06 22:48 | jexinselena | l10-ecapa-cont | 4 | L10 ECAPA --input zca80 --arch c1024 --seed 1236 --epochs 40 resume<jexinselena/ann-backend-triplet-fingerprints code@6734754 2026-12-06 22:48 | lab_10 E2 seeds [1236] session 2 (resume) (user go) |
+| 2026-12-07 10:58 | qphulong | l10-ecapa-smoke | 2 | L10 ECAPA --input zca80 --arch small --seed 1234 --smoke code@6c3285a 2026-12-07 10:57 | lab_10 E4 smoke (zca80 small, real dataset, 300 steps) |

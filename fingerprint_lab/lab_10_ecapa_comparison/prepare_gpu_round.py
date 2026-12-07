@@ -14,6 +14,10 @@ Round 2 (after round 1 has finished): the 6 E1 / E2 runs and E3 s1236 (jselena) 
   ckpt_<tag>.pt (epoch, optimiser, LR schedule, history continue). A 3rd session, if needed: round 3 = back on
   ann-backend-triplet-fingerprints resuming from l10-ecapa-cont.
 
+Round 4 = E4 (added 2026-12-07, user): ECAPA small on zca80 (S's input, E3's size), one seed per account in a NEW
+  private notebook l10-ecapa-e4 (earlier notebooks' outputs stay untouched):
+  jselena E4 s1234 | longquanph E4 s1235 | selenajexin E4 s1236   (~4-5 h each)
+
   python prepare_gpu_round.py --round 1            # build only (kernels/<account>__<slug>/), print the plan
   python prepare_gpu_round.py --round 1 --push     # USER'S GO ONLY: push all of the round
   python prepare_gpu_round.py --round 1 --push --only jselena longquanph   # re-push some accounts only
@@ -40,7 +44,9 @@ ECAPA_RUNS = {   # account: (input, arch, seeds)
 C2_ACCOUNT = "longquanph"
 E3_UNFINISHED = (1236,)   # round 1 stopped it after epoch 11 (about 5 h per seed, 3 seeds do not fit in 11.5 h)
 CONT = ("l10-ecapa-cont", "l10-ecapa-cont")
-ARM = {("mel80", "c1024"): "E1", ("zca80", "c1024"): "E2", ("mel80", "small"): "E3"}
+ARM = {("mel80", "c1024"): "E1", ("zca80", "c1024"): "E2", ("mel80", "small"): "E3", ("zca80", "small"): "E4"}
+E4_RUNS = {"jselena": 1234, "longquanph": 1235, "selenajexin": 1236}
+E4_NB = ("l10-ecapa-e4", "l10-ecapa-e4")
 
 
 def build_round(rnd, only=None):
@@ -72,12 +78,18 @@ def build_round(rnd, only=None):
             runs = [f"--input {inp} --arch {arch} --seed {s}" for s in seeds]
             kds.append((acc, BE.build(runs, acc, resume_from=f"{acc}/{CONT[0]}", epochs=40),
                         f"lab_10 {ARM[inp, arch]} seeds {list(seeds)} session 3 (resume)"))
+    elif rnd == 4:
+        for acc, seed in E4_RUNS.items():
+            if not want(acc):
+                continue
+            kds.append((acc, BE.build([f"--input zca80 --arch small --seed {seed}"], acc, epochs=40,
+                                      slug=E4_NB[0], title=E4_NB[1]), f"lab_10 E4 seeds [{seed}] session 1"))
     return kds
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--round", type=int, choices=(1, 2, 3), required=True)
+    ap.add_argument("--round", type=int, choices=(1, 2, 3, 4), required=True)
     ap.add_argument("--push", action="store_true", help="push every notebook of the round (user's go only)")
     ap.add_argument("--only", nargs="+", help="accounts to build/push (default: all of the round)")
     a = ap.parse_args()
