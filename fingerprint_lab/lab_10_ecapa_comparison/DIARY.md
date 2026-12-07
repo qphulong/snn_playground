@@ -177,3 +177,15 @@ Best vox1 EER over epochs (evaluated on vox1 itself, as for S), seeds 1234 / 123
 - Downloaded (user go): `fetch_gpu10.py --out outputs_gpu_cont --slug l10-ecapa-cont --versions qphulong=3 phlongquan=1 phulongquan02=2 quanphulong03=4 selenajexin=3 jexinselena=4` -> 30 files, 1.58 GB, every size = Kaggle's. `verify_gpu10.py outputs_gpu_cont <logs>` (incl. jselena E3): 7 runs, 0 problems; each at epoch 40 with sched last_epoch 40, 6112 speakers; best/mindcf match the log lines above.
 - Resume check: round 1 history (29-33 epochs) is an exact prefix of each round 2 history (40). Args identical except stop_at and resume; qphulong also differs in the dataset mount path (/kaggle/input/<slug> in round 1 vs /kaggle/input/datasets/qphulong/<slug>) — same dataset v36, Kaggle's mount layout.
 - Final files for E1/E2 = outputs_gpu_cont/<account>/ (round 2 best beat round 1 in all 6).
+
+## 2026-12-07 — lab_10 final table (all arms done, verified; mean ± sd over seeds 1234-1236, best epoch on vox1)
+| arm | EER | minDCF p0.01 | minDCF p0.05 | rank1 | backprop weights | no-label weights | GPU training |
+|---|---|---|---|---|---|---|---|
+| E1 ECAPA C1024 mel | 0.0175 ± 0.0001 | 0.172 ± 0.003 | 0.104 ± 0.001 | 0.990 | 15.4M | 0 | 9.9-11.0 h/seed |
+| E2 ECAPA C1024 zca80 | 0.0244 ± 0.0004 | 0.248 ± 0.005 | 0.152 ± 0.003 | 0.978 | 15.4M | 0 | 10.1-11.1 h/seed |
+| E3 ECAPA C184 mel | 0.0332 ± 0.0007 | 0.323 ± 0.006 | 0.205 ± 0.004 | 0.968 | 0.65M | 0 | 3.9-4.0 h/seed |
+| C2 backend on C0 | 0.0624 ± 0.0002 | 0.495 ± 0.003 | 0.342 ± 0.002 | 0.862 | 0.64M | 0 | ~74 s train/epoch |
+| S backend on STDP | 0.0679 ± 0.0003 | 0.528 ± 0.004 | 0.367 ± 0.003 | 0.84 | 0.63M | 5,760 | same backend |
+| C1 S shuffled (1 seed) | 0.1508 | – | – | – | 0.63M | – | – |
+Ratios: E2/E1 EER 1.39 (input cost); S/E2 2.78 (same input, encoder + reader); S/C2 1.09; S/E3 2.05. All adjacent pairs no overlap.
+C1 wording fix: C1 keeps each clip's own rates (shuffles only weights across speakers) -> it is "rates without matching weights", not "no speaker info"; PLAN.md overstated.
