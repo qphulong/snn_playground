@@ -189,3 +189,8 @@ Best vox1 EER over epochs (evaluated on vox1 itself, as for S), seeds 1234 / 123
 | C1 S shuffled (1 seed) | 0.1508 | – | – | – | 0.63M | – | – |
 Ratios: E2/E1 EER 1.39 (input cost); S/E2 2.78 (same input, encoder + reader); S/C2 1.09; S/E3 2.05. All adjacent pairs no overlap.
 C1 wording fix: C1 keeps each clip's own rates (shuffles only weights across speakers) -> it is "rates without matching weights", not "no speaker info"; PLAN.md overstated.
+
+## 2026-12-07 — cochlea cost: option B parked for a future lab (user)
+- Current cochlea (`snnfp/encoders.py`): 64 ERB gammatone IIR channels on every 16 kHz sample, float64 (20.5 M MAC/s), then only 25 ms / 10 ms frame power pooled to 20 bands is kept -> most per-sample work is discarded.
+- **Option B (not done here, may try in another lab):** compute the same cochleagram from an FFT power spectrum x gammatone/ERB weight matrix (as mel is computed), ~mel cost (~3.3 M MAC/s vs 20.5 M). Output is close but NOT identical to the IIR filterbank -> needs re-extraction and re-running S (and C2 / E2) to show EER is kept. Out of scope for lab_10.
+- (Option A = same maths, faster code — running-sum frame power instead of the ~600 MB (64, frames, 400) gather, faster filtering, channel parallelism — identical output, only changes wall time; not started, user's call.)
