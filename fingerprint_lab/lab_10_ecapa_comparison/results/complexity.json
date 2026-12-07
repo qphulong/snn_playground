@@ -28,12 +28,48 @@
   "hidden_spikes_per_s_all_72": 1525.4951543649654,
   "backend_macs_per_embedding": 2143744.0,
   "time_s_per_30s_window": {
-   "decode": 0.33376494487509945,
-   "cochlea": 0.8969480211250129,
-   "enc_rest": 0.6059077758750391,
-   "current": 0.05026557874998616,
-   "snn": 0.4269111647500381,
-   "backend": 0.0051490316250806245
+   "decode": 0.3091351391249191,
+   "cochlea": 0.695608411874673,
+   "enc_rest": 0.4237343616250655,
+   "current": 0.038666331500053275,
+   "snn": 0.3597041323751,
+   "backend": 0.015375731250060198
+  },
+  "option_a": {
+   "module": "cochlea_fast.zca_features (replaces cochlea + enc_rest)",
+   "time_s_per_30s_window": 0.125611336250131,
+   "check": {
+    "drive_max_abs_diff": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "drive_values_differing": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fingerprints_identical": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   }
   }
  },
  "ecapa": {
@@ -51,9 +87,9 @@
    "encoder_macs_per_s": 1402516275.2,
    "front_end_macs_per_s": 3323400.0,
    "time_s_per_30s_window": {
-    "decode": 0.33376494487509945,
-    "logmel": 0.01578604787499671,
-    "encoder": 1.2899460489998091
+    "decode": 0.3091351391249191,
+    "logmel": 0.031986897749675336,
+    "encoder": 1.1752538939999795
    }
   },
   "small": {
@@ -70,9 +106,9 @@
    "encoder_macs_per_s": 51324279.2,
    "front_end_macs_per_s": 3323400.0,
    "time_s_per_30s_window": {
-    "decode": 0.33376494487509945,
-    "logmel": 0.01578604787499671,
-    "encoder": 0.08539734499981932
+    "decode": 0.3091351391249191,
+    "logmel": 0.031986897749675336,
+    "encoder": 0.06185588799962716
    }
   }
  }

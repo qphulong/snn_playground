@@ -2,6 +2,9 @@
 
   python complexity.py [--n 8]      -> results/complexity.json + printed table
 
+Option A (2026-12-07): also times cochlea_fast.zca_features (same encoder, faster code: numba filterbank with frame
+power fused in) and checks on every window that its drive and the 3 networks' fingerprints equal the original's.
+
 Everything on THIS machine's CPU with 1 thread (OMP/MKL/torch), on the same --n VoxCeleb1 30 s windows (dev_07,
 lab_09's eval rows: --per-session 2 --window 6; only full 30 s windows are timed).
 S per window: decode (ffmpeg / soundfile, joined pieces) -> cochlea (64-channel gammatone filterbank, the cost) ->
@@ -35,6 +38,7 @@ from snnfp import audio, encoders as E, extract as X, variants as V   # noqa: E4
 import fullscale as FS                                                # noqa: E402
 import ecapa10 as EC                                                  # noqa: E402
 import features10 as F10                                              # noqa: E402
+import cochlea_fast as CF                                             # noqa: E402
 
 BACKEND_CKPT = os.path.join(HERE, "..", "lab_09_fullscale_2pass", "leak_data", "backend",
                             "v113_best_P2_s0_join3_pse2.pt")
@@ -96,6 +100,8 @@ def main():
     for ex in exs[1:]:
         ex.fingerprint(ex.current(exs[0].features(sigs[0][1][:16000 * 3]), 0), 0)
     T = dict(cochlea=[], enc_rest=[], current=[], snn=[], backend=[])
+    CF.zca_features(sigs[0][1][:16000 * 3], exs[0].cal)                                  # JIT warm-up
+    T_fast, eq = [], dict(drive_max_abs_diff=[], drive_values_differing=[], fingerprints_identical=[])
     spk = dict(in_=[], hid=[])
     net, bw, aam_w = backend()
     fps = []
@@ -108,6 +114,12 @@ def main():
         spk["in_"].append(fp[0]["in_counts"].sum() * 1000.0 / fp[0]["T"])          # input spikes / s (final pass)
         spk["hid"].append(sum(f["hid_counts"].sum() for f in fp) * 1000.0 / fp[0]["T"])   # all 72 hidden, / s
         fps.append(fp)
+        t0 = tic(); D2 = CF.zca_features(s, exs[0].cal); T_fast.append(tic() - t0)
+        fp2 = [ex.fingerprint(ex.current(D2, seed), seed) for ex in exs]
+        eq["drive_max_abs_diff"].append(float(np.abs(D - D2).max()))
+        eq["drive_values_differing"].append(int((D != D2).sum()))
+        eq["fingerprints_identical"].append(all(np.array_equal(a[k], b[k]) for a, b in zip(fp, fp2)
+                                                for k in a if isinstance(a[k], np.ndarray)))
         T_s = fp[0]["T"] / 1000.0
         w = torch.from_numpy(np.concatenate([f["weights"] for f in fp], -1)[None].astype(np.float32))
         ir = torch.from_numpy(np.log1p(fp[0]["in_counts"] / T_s)[None].astype(np.float32))
@@ -134,7 +146,9 @@ def main():
         snn_events_per_s=snn_ops_s, snn_events_per_s_total=float(sum(snn_ops_s.values())),
         input_spikes_per_s=in_s, hidden_spikes_per_s_all_72=hid_s,
         backend_macs_per_embedding=b_macs,
-        time_s_per_30s_window={"decode": float(np.mean(t_dec)), **{k: float(np.mean(v)) for k, v in T.items()}})
+        time_s_per_30s_window={"decode": float(np.mean(t_dec)), **{k: float(np.mean(v)) for k, v in T.items()}},
+        option_a=dict(module="cochlea_fast.zca_features (replaces cochlea + enc_rest)",
+                      time_s_per_30s_window=float(np.mean(T_fast)), check=eq))
 
     # ── ECAPA: log-mel + forward ──
     out = dict(windows=len(sigs), window_s=float(secs.mean()), threads=1, S=S, ecapa={})
@@ -171,6 +185,9 @@ def main():
     print(f"| time per 30 s, 1 thread | decode {tS['decode']:.2f} + cochlea {tS['cochlea']:.2f} + enc {tS['enc_rest'] + tS['current']:.2f} "
           f"+ SNN {tS['snn']:.2f} + backend {tS['backend']:.3f} = {sum(tS.values()):.2f} s | decode {t1['decode']:.2f} + mel "
           f"{t1['logmel']:.3f} + ECAPA {t1['encoder']:.2f} = {sum(t1.values()):.2f} s | {sum(t3.values()):.2f} s |")
+    tf = tS["decode"] + S["option_a"]["time_s_per_30s_window"] + tS["current"] + tS["snn"] + tS["backend"]
+    print(f"\nOption A: cochlea + enc {tS['cochlea'] + tS['enc_rest']:.2f} s -> {S['option_a']['time_s_per_30s_window']:.2f} s; "
+          f"S total {sum(tS.values()):.2f} -> {tf:.2f} s per 30 s window | check {json.dumps(eq)}")
     print(f"\nSNN detail per s of audio (2 passes): {json.dumps({k: round(v) for k, v in snn_ops_s.items()})}; "
           f"input {in_s:.0f} spikes/s, hidden (72) {hid_s:.0f} spikes/s")
 
