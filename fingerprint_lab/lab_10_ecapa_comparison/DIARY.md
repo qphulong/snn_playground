@@ -174,3 +174,6 @@ Best vox1 EER over epochs (evaluated on vox1 itself, as for S), seeds 1234 / 123
 - **E1 (C=1024, mel): EER 0.0174 (ep 39) / 0.0176 (38) / 0.0175 (38) = 0.0175 ± 0.0001; minDCF p0.01 0.170 / 0.175 / 0.170; rank1 0.990.**
 - **E2 (C=1024, zca80): EER 0.0246 (39) / 0.0239 (38) / 0.0247 (38) = 0.0244 ± 0.0004; minDCF p0.01 0.253 / 0.242 / 0.249; rank1 0.978.**
 - Every run beat its round 1 best, so each round 2 output holds a new best_<tag>.pt. E1 vs E2 no overlap.
+- Downloaded (user go): `fetch_gpu10.py --out outputs_gpu_cont --slug l10-ecapa-cont --versions qphulong=3 phlongquan=1 phulongquan02=2 quanphulong03=4 selenajexin=3 jexinselena=4` -> 30 files, 1.58 GB, every size = Kaggle's. `verify_gpu10.py outputs_gpu_cont <logs>` (incl. jselena E3): 7 runs, 0 problems; each at epoch 40 with sched last_epoch 40, 6112 speakers; best/mindcf match the log lines above.
+- Resume check: round 1 history (29-33 epochs) is an exact prefix of each round 2 history (40). Args identical except stop_at and resume; qphulong also differs in the dataset mount path (/kaggle/input/<slug> in round 1 vs /kaggle/input/datasets/qphulong/<slug>) — same dataset v36, Kaggle's mount layout.
+- Final files for E1/E2 = outputs_gpu_cont/<account>/ (round 2 best beat round 1 in all 6).
