@@ -168,3 +168,9 @@ Best vox1 EER over epochs (evaluated on vox1 itself, as for S), seeds 1234 / 123
 - 22:40: phlongquan v1 resumed "epoch 32 done" (7 epochs left), 464 ms/step ~13.3 min/epoch train; phulongquan02 v2 RUNNING; qphulong, quanphulong03, selenajexin, jexinselena v2 QUEUED.
 - 22:44: user stopped the 4 still-queued v2 sessions (CANCEL_ACKNOWLEDGED); re-pushed `--only qphulong quanphulong03 selenajexin jexinselena` -> v3. 22:45: qphulong v3 and selenajexin v3 RUNNING, quanphulong03 and jexinselena v3 QUEUED; phlongquan v1 at ep 32 step 688, phulongquan02 v2 running.
 - 22:48: user stopped quanphulong03 + jexinselena v3 (queued); re-pushed -> v4. 22:49: ALL 6 RUNNING (phlongquan v1, phulongquan02 v2, qphulong v3, selenajexin v3, quanphulong03 v4, jexinselena v4). selenajexin (E2) 726 ms/step, 206 ms waiting for data -> ~20.8 min/epoch train.
+
+## 2026-12-07 08:49 — GPU round 2 all 6 COMPLETE (from logs; not yet downloaded/verified)
+- Resumed after: E1 s1234 ep 30, s1235 ep 32, s1236 ep 30; E2 s1234 ep 31, s1235 ep 33, s1236 ep 29. All ran to epoch 39 (last runs ended ~02:35 local).
+- **E1 (C=1024, mel): EER 0.0174 (ep 39) / 0.0176 (38) / 0.0175 (38) = 0.0175 ± 0.0001; minDCF p0.01 0.170 / 0.175 / 0.170; rank1 0.990.**
+- **E2 (C=1024, zca80): EER 0.0246 (39) / 0.0239 (38) / 0.0247 (38) = 0.0244 ± 0.0004; minDCF p0.01 0.253 / 0.242 / 0.249; rank1 0.978.**
+- Every run beat its round 1 best, so each round 2 output holds a new best_<tag>.pt. E1 vs E2 no overlap.
