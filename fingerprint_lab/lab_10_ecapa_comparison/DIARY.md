@@ -208,3 +208,8 @@ C1 wording fix: C1 keeps each clip's own rates (shuffles only weights across spe
 - Exactness (3 windows, scratch): filterbank BIT-IDENTICAL; frame power rel diff <= 4e-15 (summation order); drive identical on 2/3 windows, 2 of 1.2 M values differ by 7e-12 on the 3rd; fingerprints of all 3 networks (weights, in / hid counts) identical on all 3.
 - `complexity.py` now also times cochlea_fast and checks every window -> results/complexity.json `S.option_a`. Re-run (8 vox1 30 s windows, 1 thread): **drive identical on 8/8 (max abs diff 0), fingerprints identical 8/8. cochlea + rest of encoder 1.12 s -> 0.13 s (8.6x); S total per 30 s window 1.84 -> 0.85 s** (decode 0.31 + encoder 0.13 + current/SNN 0.40 + backend 0.015). Same re-run: E1 1.52 s (ECAPA 1.18), E3 0.40 s. (The re-run's original-code times are lower than the 2026-11-30 run: 1.84 vs 2.32 s, same machine, machine load.)
 - Operation counts unchanged (same maths): front end 23.2 M MAC/s vs mel 3.3 M. Only wall time changes. No accuracy number changes.
+
+## 2026-12-07 14:30 — E4 COMPLETE (3 seeds; from logs, not yet downloaded / verified)
+- jselena / longquanph / selenajexin l10-ecapa-e4 v1, ~2.2 h each (2.5 min train + 0.8 min eval per epoch; far below my 4-6 h estimate).
+- **E4 (ECAPA small C 184 on zca80, 0.653M backprop weights): EER 0.0413 (ep 39) / 0.0408 (39) / 0.0404 (38) = 0.0408 ± 0.0005; minDCF p0.01 0.404 / 0.397 / 0.392; rank1 0.945.** Still falling slowly at ep 39 (as E3).
+- S 0.0679 / E4 0.0408 = 1.66x (same input, same backprop size); E4 / E3 = 1.23x (input cost at small size; full size E2 / E1 = 1.39x); C2 0.0624 vs E4 = 1.53x. All no overlap.
