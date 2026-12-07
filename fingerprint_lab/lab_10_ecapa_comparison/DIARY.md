@@ -228,3 +228,15 @@ C1 wording fix: C1 keeps each clip's own rates (shuffles only weights across spe
 | C1 S shuffled (1 seed) | | 0.63M | 0.1508 | – | – | – | | |
 EER ratios: C1/S 2.22; S/C2 1.09; S/E4 1.66; C2/E4 1.53; E4/E3 1.23; E2/E1 1.39; E4/E2 1.67; E3/E1 1.90; S/E2 2.78; S/E1 3.88. All adjacent arms: no seed overlap.
 Gap S -> E1 (3.88x) along S -> E4 -> E2 -> E1: encoding/reading method at equal input + size 1.66 x capacity 1.67 x input 1.39 (= 3.85). Via E3 instead: 1.66 x input 1.23 x capacity 1.90. Order-dependent split; each factor 1.2-1.9.
+
+## 2026-12-07 — lab_10 CLOSED (user: "clean up and close lab 10")
+**Verdict: POSITIVE on the main claim, with an honest size for the gap to ECAPA.**
+- STDP weights carry speaker identity: S 0.0679 vs C1 (weights of another speaker) 0.1508 (2.2x).
+- STDP ~ offline input co-activation C0 (C2 0.0624, 1.09x better) — consistent with STDP being a function of its input; STDP is local / online / spiking, C0 is offline.
+- Same input (zca80) + same backprop budget (0.65M): end-to-end ECAPA small E4 0.0408 is 1.66x better than S; C2 shares most of it (1.53x) -> the cost is the label-free WHOLE-CLIP summary read by the backend, not STDP and not the cochlea.
+- Gap S -> full ECAPA mel (3.88x) = method 1.66 x capacity 1.67 x input 1.39 (order-dependent; each factor 1.2-1.9).
+- CPU per 30 s window (1 thread, option A): S 0.85 s vs E1 1.52 s, E3 0.40 s; SNN stage ~1,200x fewer operations than ECAPA C1024 (not hardware-measured).
+- Paper sentence: label-free, local STDP turns speech into a compact speaker code (6.8% EER, on par with an offline co-activation statistic at 6.2%); at equal input and trained-weight budget an end-to-end supervised network is 1.66x better, a gap from whole-clip summarising rather than from STDP or the auditory front end.
+- Caveats: best epoch chosen on the test set (all arms); E3/E4 still improving slightly at ep 39; ECAPA trained on thirds of 30 s windows, S/C2 on full windows (test identical); C1 keeps each clip's own rates; C0 normalised over the whole clip (offline); efficiency not hardware-measured.
+- Open leads (future labs, user's call): reader that uses the fingerprint over time instead of one whole-clip summary (targets the 1.66x); option B FFT gammatone cochleagram (~mel cost, needs re-extraction).
+- Cleanup: deleted local `s_data/vox1/` (21 npz, 404 MB = lab_09 vox1 fingerprints, on Kaggle dataset v32; result kept in results/s_rescore.json) and `__pycache__/`. KEPT (git-ignored): `outputs_gpu_r1/` 1.6 GB, `outputs_gpu_cont/` 1.5 GB (E1/E2 final + E3), `outputs_gpu_e4/` 74 MB, `s_data/backend/` 26 MB, logs. Kaggle: notebooks l10-ecapa-cont / l10-ecapa-e4 / l10-ecapa-smoke stay private; dataset qphulong/vox1and2-fingerprints-tripletstdp v36 unchanged. `snnfp/` checked byte-identical to lab_09; no credentials in tracked files.

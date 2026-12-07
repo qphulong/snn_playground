@@ -15,7 +15,7 @@ labels needed, and which of our stages does the work.
   - lab_07 @ ef1491b: `c0_control.py`, `step0_lags.py` (C0 co-activation definition, for arm C2);
   - `training/be_ann_w_fingerprints/ecapa_baseline.ipynb` @ ef1491b (standard ECAPA recipe, starting point for E1-E3).
 
-Status: open. Prepared up to the real pushes (2026-11-30): code, local checks, Kaggle smokes, S re-scored with minDCF
+Status: CLOSED 2026-12-07 (final table + verdict: DIARY.md, last two entries). Was: open. Prepared up to the real pushes (2026-11-30): code, local checks, Kaggle smokes, S re-scored with minDCF
 Features complete 2026-12-02: qphulong/vox1and2-fingerprints-tripletstdp v36 (792 files, 110.2 GB; lab_09 fingerprints = v32).
 (0.528 / 0.367), complexity table (DIARY). Protocol defaults in PLAN.md D; ready-to-push commands in PLAN.md F.
 New code: features10.py, ecapa10.py, complexity.py, s_rescore.py, build_features_notebook.py, build_ecapa_notebook.py,

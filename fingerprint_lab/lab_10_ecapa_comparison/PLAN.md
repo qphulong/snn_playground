@@ -1,5 +1,7 @@
 # lab_10 plan: our system vs ECAPA on the same protocol (2026-11-30)
 
+**CLOSED 2026-12-07** — results and verdict in DIARY.md (final table incl. E4, closing entry).
+
 Every Kaggle push, launch, download and upload needs the user's go.
 
 Why: the professor asked for (1) ECAPA on the same protocol as the SNN and (2) how much smaller the SNN is. Our system
