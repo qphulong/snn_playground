@@ -1,0 +1,10 @@
+{
+ "cache": "cache_j6x8000_gtfft20",
+ "front": "gtfft20",
+ "in_gain": 3.0803310781607474,
+ "rate": 19.939578592781295,
+ "target_rate": 19.944501163736387,
+ "ref_cache": "cache_j6x8000",
+ "ref_in_gain": 3.133962171418216,
+ "rate_at_ref_gain": 20.30759795093379
+}
