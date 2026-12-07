@@ -215,3 +215,16 @@ C1 wording fix: C1 keeps each clip's own rates (shuffles only weights across spe
 - S 0.0679 / E4 0.0408 = 1.66x (same input, same backprop size); E4 / E3 = 1.23x (input cost at small size; full size E2 / E1 = 1.39x); C2 0.0624 vs E4 = 1.53x. All no overlap.
 - Downloaded (user go): `fetch_gpu10.py --out outputs_gpu_e4 --slug l10-ecapa-e4 --versions jselena=1 longquanph=1 selenajexin=1` -> 15 files, 0.08 GB, sizes = Kaggle's (git-ignored). `verify_gpu10.py outputs_gpu_e4 <logs>`: 3 runs, 0 problems (40 epochs, sched last_epoch 40, 6112 speakers; best / minDCF p0.05 0.261 / 0.256 / 0.254 / rank1 match the logs).
 - Same recipe as E3: arch_kw identical (C 184, 652,879 backprop weights), args differ ONLY in --input (mel80 -> zca80) besides stop_at. Training GPU time 1.68-1.72 h per seed (E3: 3.9 h incl. sharing one session for 3 seeds).
+
+## 2026-12-07 — lab_10 final table incl. E4 (all verified; mean ± sd seeds 1234-1236, best epoch on vox1)
+| arm | input | backprop W | EER | minDCF p0.01 | minDCF p0.05 | rank1 | GPU train h/seed | s per 30 s window, 1 CPU thread |
+|---|---|---|---|---|---|---|---|---|
+| E1 ECAPA C1024 | mel | 15.4M | 0.0175 ± 0.0001 | 0.172 | 0.104 | 0.990 | 9.9-11.0 | 1.52 |
+| E2 ECAPA C1024 | zca80 | 15.4M | 0.0244 ± 0.0004 | 0.248 | 0.152 | 0.978 | 10.1-11.1 | ~1.6 (parts sum, not run) |
+| E3 ECAPA C184 | mel | 0.65M | 0.0332 ± 0.0007 | 0.323 | 0.205 | 0.968 | ~1.3 (3.9 h / 3-seed session) | 0.40 |
+| E4 ECAPA C184 | zca80 | 0.65M | 0.0408 ± 0.0005 | 0.398 ± 0.006 | 0.257 ± 0.004 | 0.945 | 1.7 | ~0.5 (parts sum, not run) |
+| C2 backend on C0 | zca80 drive | 0.64M | 0.0624 ± 0.0002 | 0.495 | 0.342 | 0.862 | <1 | not measured |
+| S backend on STDP | zca80 drive | 0.63M (+5,760 STDP) | 0.0679 ± 0.0003 | 0.528 | 0.367 | 0.84 | <1 | 0.85 (option A; 1.84 orig. code) |
+| C1 S shuffled (1 seed) | | 0.63M | 0.1508 | – | – | – | | |
+EER ratios: C1/S 2.22; S/C2 1.09; S/E4 1.66; C2/E4 1.53; E4/E3 1.23; E2/E1 1.39; E4/E2 1.67; E3/E1 1.90; S/E2 2.78; S/E1 3.88. All adjacent arms: no seed overlap.
+Gap S -> E1 (3.88x) along S -> E4 -> E2 -> E1: encoding/reading method at equal input + size 1.66 x capacity 1.67 x input 1.39 (= 3.85). Via E3 instead: 1.66 x input 1.23 x capacity 1.90. Order-dependent split; each factor 1.2-1.9.
