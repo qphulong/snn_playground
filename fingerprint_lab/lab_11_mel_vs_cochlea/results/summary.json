@@ -1,0 +1,60 @@
+{
+ "arms": {
+  "Z": {
+   "what": "cochlea, exc fixed (lab_08 P2 reproduction)",
+   "join": null,
+   "seeds": [
+    null,
+    null,
+    null
+   ],
+   "in_gain": null,
+   "c0": null
+  },
+  "Zc": {
+   "what": "cochlea, exc calibrated",
+   "join": null,
+   "seeds": [
+    null,
+    null,
+    null
+   ],
+   "in_gain": null,
+   "c0": null
+  },
+  "M20": {
+   "what": "mel 20 bands",
+   "join": null,
+   "seeds": [
+    null,
+    null,
+    null
+   ],
+   "in_gain": null,
+   "c0": null
+  },
+  "M80p": {
+   "what": "mel 80 pooled to 20",
+   "join": null,
+   "seeds": [
+    null,
+    null,
+    null
+   ],
+   "in_gain": null,
+   "c0": null
+  },
+  "G": {
+   "what": "FFT gammatone (option B)",
+   "join": null,
+   "seeds": [
+    null,
+    null,
+    null
+   ],
+   "in_gain": null,
+   "c0": null
+  }
+ },
+ "reproduction": []
+}

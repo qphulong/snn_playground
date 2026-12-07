@@ -1,0 +1,7 @@
+cache_ref/
+cache_[0-9]*/
+runs/
+cache_j*/
+outputs_*/
+leak_data/
+cache_j6x8000
