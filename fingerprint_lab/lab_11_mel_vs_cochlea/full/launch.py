@@ -15,7 +15,7 @@ import subprocess
 import sys
 import time
 
-KAGGLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "venv", "bin", "kaggle")
+KAGGLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "venv", "bin", "kaggle")
 
 
 def status(kernel_id):

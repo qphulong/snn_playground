@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from build_kaggle_notebook import log_push   # noqa: E402
 
-KAGGLE = os.path.join(HERE, "..", "..", "venv", "bin", "kaggle")
+KAGGLE = os.path.join(HERE, "..", "..", "..", "venv", "bin", "kaggle")
 
 
 def main():
