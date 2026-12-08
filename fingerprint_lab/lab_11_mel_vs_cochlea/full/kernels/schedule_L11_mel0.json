@@ -1,0 +1,382 @@
+[
+ {
+  "n": 1,
+  "time": "00:00:00",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 1,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 1.87
+ },
+ {
+  "n": 2,
+  "time": "00:01:00",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 2,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.03
+ },
+ {
+  "n": 3,
+  "time": "00:02:00",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 3,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.01
+ },
+ {
+  "n": 4,
+  "time": "00:03:00",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 4,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.08
+ },
+ {
+  "n": 5,
+  "time": "00:04:00",
+  "account": "qphulong",
+  "corpus": "vox2",
+  "shard": 5,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.2
+ },
+ {
+  "n": 6,
+  "time": "00:05:00",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 6,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.39
+ },
+ {
+  "n": 7,
+  "time": "00:06:00",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 7,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 1.99
+ },
+ {
+  "n": 8,
+  "time": "00:07:00",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 8,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.13
+ },
+ {
+  "n": 9,
+  "time": "00:08:00",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 9,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.59
+ },
+ {
+  "n": 10,
+  "time": "00:09:00",
+  "account": "phlongquan",
+  "corpus": "vox2",
+  "shard": 10,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 1.27
+ },
+ {
+  "n": 11,
+  "time": "00:10:00",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 11,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.49
+ },
+ {
+  "n": 12,
+  "time": "00:11:00",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 12,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.15
+ },
+ {
+  "n": 13,
+  "time": "00:12:00",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 13,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.8
+ },
+ {
+  "n": 14,
+  "time": "00:13:00",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 14,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.5
+ },
+ {
+  "n": 15,
+  "time": "00:14:00",
+  "account": "phulongquan02",
+  "corpus": "vox2",
+  "shard": 15,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.41
+ },
+ {
+  "n": 16,
+  "time": "00:15:00",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 16,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.79
+ },
+ {
+  "n": 17,
+  "time": "00:16:00",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 17,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.42
+ },
+ {
+  "n": 18,
+  "time": "00:17:00",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 18,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 1.8
+ },
+ {
+  "n": 19,
+  "time": "00:18:00",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 19,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.89
+ },
+ {
+  "n": 20,
+  "time": "00:19:00",
+  "account": "quanphulong03",
+  "corpus": "vox2",
+  "shard": 20,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.57
+ },
+ {
+  "n": 21,
+  "time": "00:20:00",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 21,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.23
+ },
+ {
+  "n": 22,
+  "time": "00:21:00",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 22,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.44
+ },
+ {
+  "n": 23,
+  "time": "00:22:00",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 23,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.59
+ },
+ {
+  "n": 24,
+  "time": "00:23:00",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 24,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.46
+ },
+ {
+  "n": 25,
+  "time": "00:24:00",
+  "account": "selenajexin",
+  "corpus": "vox2",
+  "shard": 25,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.81
+ },
+ {
+  "n": 26,
+  "time": "00:25:00",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 26,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.45
+ },
+ {
+  "n": 27,
+  "time": "00:26:00",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 27,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.46
+ },
+ {
+  "n": 28,
+  "time": "00:27:00",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 28,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.05
+ },
+ {
+  "n": 29,
+  "time": "00:28:00",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 29,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.53
+ },
+ {
+  "n": 30,
+  "time": "00:29:00",
+  "account": "jexinselena",
+  "corpus": "vox2",
+  "shard": 30,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 2.31
+ },
+ {
+  "n": 31,
+  "time": "00:30:00",
+  "account": "jselena",
+  "corpus": "vox2",
+  "shard": 31,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 0.72
+ },
+ {
+  "n": 32,
+  "time": "00:31:00",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 1,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 0.22
+ },
+ {
+  "n": 33,
+  "time": "00:32:00",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 2,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 0.35
+ },
+ {
+  "n": 34,
+  "time": "00:33:00",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 3,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 0.32
+ },
+ {
+  "n": 35,
+  "time": "00:34:00",
+  "account": "jselena",
+  "corpus": "vox1",
+  "shard": 4,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 0.31
+ },
+ {
+  "n": 36,
+  "time": "00:35:00",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 5,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 0.24
+ },
+ {
+  "n": 37,
+  "time": "00:36:00",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 6,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 0.35
+ },
+ {
+  "n": 38,
+  "time": "00:37:00",
+  "account": "longquanph",
+  "corpus": "vox1",
+  "shard": 7,
+  "split": "1/1",
+  "wave": "mel0",
+  "est_h": 0.09
+ }
+]

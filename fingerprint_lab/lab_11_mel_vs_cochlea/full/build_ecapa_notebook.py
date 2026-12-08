@@ -10,8 +10,9 @@ Push with push.py (logs to kernels/PUSH_LOG.md).
   python build_ecapa_notebook.py --runs "--input mel80 --arch c1024 --seed 1234" --owner phlongquan        # session 1
   python build_ecapa_notebook.py --runs "--input mel80 --arch c1024 --seed 1234" --owner jselena \
       --resume-from phlongquan/ann-backend-triplet-fingerprints                                           # session 2+
-Data (real runs): qphulong/vox1and2-fingerprints-tripletstdp v36+ (mel and zca of every part, one dataset), flattened
-<corpus>_<shard part>__<file>; vox2_* train, vox1_* eval. One input kind per session (one dataset mounted).
+Data (lab_11, real runs): qphulong/vox1and2-fingerprints-tripletstdp, lab_11's fresh version (flatten11.py, 5 waves):
+  mel80: vox2_<shard>-mel0/1/2__* (93 prefixes, a window's clean / #aug1 / #aug2 rows matched by label) + vox1_<part>-mel0__*
+  zca80: vox2_<shard>-zca__* (31) + vox1_<part>-zca__* (7). One input kind per session.
 """
 import argparse
 import json
@@ -25,7 +26,11 @@ from build_kaggle_notebook import HEARTBEAT
 HERE = os.path.dirname(os.path.abspath(__file__))
 SLUG, TITLE = "ann-backend-triplet-fingerprints", "ANN backend Triplet Fingerprints"   # existing GPU notebooks
 DATA_OWNER = "qphulong"
-DATASETS = {"mel80": "vox1and2-fingerprints-tripletstdp", "zca80": "vox1and2-fingerprints-tripletstdp"}   # v36+: C0 + mel + zca in one dataset
+DATASETS = {"mel80": "vox1and2-fingerprints-tripletstdp", "zca80": "vox1and2-fingerprints-tripletstdp"}   # lab_11: every wave, one dataset
+# lab_11 file patterns: (train glob, eval glob, train prefixes, eval prefixes)
+PATTERNS = {"mel80": ("vox2_*-mel?__meta.json", "vox1_*-mel0__meta.json", 93, 7),
+            "zca80": ("vox2_*-zca__meta.json", "vox1_*-zca__meta.json", 31, 7)}
+SMOKE_PATTERNS = {"mel80": ("ecapa-mel?__vox2__*", "ecapa-mel0__vox1__*"), "zca80": ("ecapa-zca__vox2__*", "ecapa-zca__vox1__*")}
 STOP_H = 11.5
 
 
@@ -49,8 +54,10 @@ def build(runs, owner, resume_from=None, kernel_sources=(), epochs=40, slug=SLUG
     src = open(os.path.join(HERE, "ecapa10.py")).read()
     doc = src.split('"""')[1].strip()
     if kernel_sources:
-        data = ("TRAIN = '/kaggle/input/**/ecapa__vox2__*/meta.json'\n"
-                "EVAL  = '/kaggle/input/**/ecapa__vox1__*/meta.json'\n"
+        assert len(inputs) == 1, "smoke: one input kind per notebook"
+        sp = SMOKE_PATTERNS[inputs[0]]
+        data = (f"TRAIN = '/kaggle/input/**/{sp[0]}/meta.json'\n"
+                f"EVAL  = '/kaggle/input/**/{sp[1]}/meta.json'\n"
                 "print(glob.glob(TRAIN, recursive=True), glob.glob(EVAL, recursive=True), flush=True)\n"
                 "assert glob.glob(TRAIN, recursive=True) and glob.glob(EVAL, recursive=True)\n"
                 )
@@ -63,10 +70,10 @@ def build(runs, owner, resume_from=None, kernel_sources=(), epochs=40, slug=SLUG
                 "            return f\"{base}/{rel}\"\n"
                 "    raise FileNotFoundError((rel, os.listdir(\"/kaggle/input\")))\n"
                 f"DATA = find(\"{ds}\")\n"
-                "TRAIN, EVAL = f'{DATA}/vox2_*__meta.json', f'{DATA}/vox1_*__meta.json'\n"
+                f"TRAIN, EVAL = f'{{DATA}}/{PATTERNS[inputs[0]][0]}', f'{{DATA}}/{PATTERNS[inputs[0]][1]}'\n"
                 "n_tr, n_ev = len(glob.glob(TRAIN)), len(glob.glob(EVAL))\n"
-                "print(DATA, n_tr, 'train parts', n_ev, 'eval shards', flush=True)\n"
-                "assert (n_tr, n_ev) == (31, 7), (n_tr, n_ev)      # lab_11: 31 whole vox2 shards + 7 vox1 shards\n")
+                "print(DATA, n_tr, 'train prefixes', n_ev, 'eval prefixes', flush=True)\n"
+                f"assert (n_tr, n_ev) == {PATTERNS[inputs[0]][2:]}, (n_tr, n_ev)      # lab_11 5-wave layout\n")
         datasets = [f"{DATA_OWNER}/{ds}"]
     resume = ("RESUME = '--resume ' + os.path.dirname(glob.glob('/kaggle/input/**/ckpt_*.pt', recursive=True)[0])\n"
               "print(RESUME, glob.glob('/kaggle/input/**/ckpt_*.pt', recursive=True), flush=True)\n"

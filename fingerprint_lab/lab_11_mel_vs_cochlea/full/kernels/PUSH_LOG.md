@@ -79,3 +79,11 @@
 | 2026-12-08 12:53 | jselena | prepare-fingerprint-tripletstdp | 114 | L11 S-mel vox2 s30 k=all w=6 aug=2 h2of2 code@cf58285 2026-12-08 12:52 | scheduled 12:53:00, pushed 12:53:00 |
 | 2026-12-08 21:54 | qphulong | l11-vox2-s31-smoke | 2 | L11 S-mel vox2 s31 k=all w=6 aug=2 limit=30 code@a4a9d5f 2026-12-08 21:54 | lab_11 ECAPA-frames smoke |
 | 2026-12-08 21:55 | qphulong | l11-vox1-s07-smoke | 2 | L11 S-mel vox1 s07 k=2 w=6 aug=0 limit=30 code@a4a9d5f 2026-12-08 21:54 | lab_11 ECAPA-frames smoke |
+| 2026-12-08 22:28 | qphulong | l11-vox2-s31-smoke-snn | 1 | L11 wave snn vox2 s31 k=all w=6 aug=2 limit=30 code@422eddc+dirty 2026-12-08 22:28 | lab_11 wave smoke (allowed) |
+| 2026-12-08 22:28 | qphulong | l11-vox2-s31-smoke-zca | 1 | L11 wave zca vox2 s31 k=all w=6 aug=2 limit=30 code@422eddc+dirty 2026-12-08 22:28 | lab_11 wave smoke (allowed) |
+| 2026-12-08 22:28 | qphulong | l11-vox2-s31-smoke-mel0 | 1 | L11 wave mel0 vox2 s31 k=all w=6 aug=2 limit=30 code@422eddc+dirty 2026-12-08 22:28 | lab_11 wave smoke (allowed) |
+| 2026-12-08 22:28 | qphulong | l11-vox2-s31-smoke-mel1 | 1 | L11 wave mel1 vox2 s31 k=all w=6 aug=2 limit=30 code@422eddc+dirty 2026-12-08 22:28 | lab_11 wave smoke (allowed) |
+| 2026-12-08 22:28 | qphulong | l11-vox2-s31-smoke-mel2 | 1 | L11 wave mel2 vox2 s31 k=all w=6 aug=2 limit=30 code@422eddc+dirty 2026-12-08 22:28 | lab_11 wave smoke (allowed) |
+| 2026-12-08 22:28 | phlongquan | l11-vox1-s07-smoke-snn | 1 | L11 wave snn vox1 s07 k=2 w=6 aug=0 limit=30 code@422eddc+dirty 2026-12-08 22:28 | lab_11 wave smoke (allowed) |
+| 2026-12-08 22:28 | phlongquan | l11-vox1-s07-smoke-zca | 1 | L11 wave zca vox1 s07 k=2 w=6 aug=0 limit=30 code@422eddc+dirty 2026-12-08 22:28 | lab_11 wave smoke (allowed) |
+| 2026-12-08 22:28 | phlongquan | l11-vox1-s07-smoke-mel0 | 1 | L11 wave mel0 vox1 s07 k=2 w=6 aug=0 limit=30 code@422eddc+dirty 2026-12-08 22:28 | lab_11 wave smoke (allowed) |

@@ -1,17 +1,25 @@
-"""verify11.py — check downloaded lab_11 S-mel session folders before upload; ALL OK or a list of problems.
+"""verify11.py — check one downloaded lab_11 extraction wave before upload; ALL OK or a list of problems.
 
-Per session folder (<out>/<corpus>_<part>/): fp_P2M_s{0,1,2}__<corpus>__<stem>.npz + fp_C0M__<corpus>__<stem>.npz +
-  ecapa__<corpus>__<stem>/ (frames) + summary.json.
+  python verify11.py --wave snn outputs_snn/*        (wave 1; on ALL OK writes kernels/l11_rows_ref.json)
+  python verify11.py --wave zca outputs_zca/*        (then mel0 / mel1 / mel2: checked against that reference)
+
+snn, per session folder (<out>/<corpus>_<part>/): fp_P2M_s{0,1,2}__<corpus>__<stem>.npz + fp_C0M__<corpus>__<stem>.npz +
+  summary.json.
   rows:   the 4 files have the same labels in the same order; N = n_jobs (no failed rows); N = lab_09's rows for the
           part (lab_09 outputs_w*/<part>/summary.json P2_s0 N); no unfinished parts; meta = P2M version, mel20 calibration
   P2M:    weights (N, 4, 20, 24) finite, >= 0; clean input ~20 Hz, hidden ~20 Hz; all 3 networks share in_counts
   C0M:    (N, 4, 20, 80) finite, |c| <= 1, symmetric, diagonal 1 (0 for a silent input); in_counts = hid_counts
   vox2:   every window = clean + #aug1 + #aug2; vox1: clean only
   ids:    vox1 / vox2 speakers disjoint
-
-  python verify11.py outputs_one/*
+  -> reference per part: N, and per copy (0 clean, 1, 2) the row count + sha256 of the labels and of aug_kind, in order.
+frame waves (ecapa-<wave>__<corpus>__<stem>/): meta front mel20, wave, thirds (vox2 only), rows = n_jobs; labels and
+  aug_kind = the reference's (zca: every row; melC: the copy-C rows), same order; offsets consistent, no empty row;
+  zca (F, 20) in [-120, 120] / mel (F, 80); third.npy = the thirds rule recomputed from each label (vox2), -1 (vox1);
+  mel: frames per copy = zca's (+-1 per row, needs the zca wave verified first).
 """
+import argparse
 import glob
+import hashlib
 import json
 import os
 import sys
@@ -20,6 +28,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 L9 = os.path.join(HERE, "..", "..", "lab_09_fullscale_2pass")
+REF = os.path.join(HERE, "kernels", "l11_rows_ref.json")
+sys.path.insert(0, HERE)
 VERS = ("P2M_s0", "P2M_s1", "P2M_s2")
 
 
@@ -36,40 +46,84 @@ def lab09_rows():
     return n
 
 
-def check_ecapa(folder, corpus, lab, N):
-    """ECAPA frames (= lab_10 verify10): same rows as the fingerprints, offsets consistent, zca / mel frame counts per
-    row equal (+-1), zca in [-120, 120]; vox2: every window's 3 rows hold thirds 0+1+2 (a permutation), vox1 whole."""
-    ecs = glob.glob(os.path.join(folder, f"ecapa__{corpus}__*", "meta.json"))
-    if len(ecs) != 1:
-        return [f"expected one ecapa__{corpus}__*/meta.json, found {len(ecs)}"]
+def h(a):
+    return hashlib.sha256("\n".join(map(str, a)).encode()).hexdigest()[:16]
+
+
+def copy_of(lab):
+    return np.array([int(x.split("#aug")[1]) if "#aug" in x else 0 for x in lab])
+
+
+def ref_entry(lab, aug):
+    c = copy_of(lab)
+    return dict(N=int(len(lab)), copies={str(k): dict(n=int((c == k).sum()), labels=h(lab[c == k]), aug_kind=h(aug[c == k]))
+                                         for k in sorted(set(c.tolist()))})
+
+
+def check_frames(folder, wave, ref, spk):
+    """One frame wave's folder against the snn wave's reference (see the module docstring)."""
+    from fullscale import third_of
+    name = os.path.basename(folder.rstrip("/"))
+    corpus = name.split("_", 1)[0]
+    ecs = glob.glob(os.path.join(folder, f"ecapa-{wave}__{corpus}__*", "meta.json"))
+    other = [p for p in glob.glob(os.path.join(folder, "*")) if os.path.basename(p) != "summary.json"
+             and not os.path.basename(p).startswith(f"ecapa-{wave}__")]
+    if len(ecs) != 1 or other or not os.path.exists(os.path.join(folder, "summary.json")):
+        return [f"expected one ecapa-{wave}__{corpus}__*/meta.json + summary.json only, found {ecs} + {other}"]
+    if name not in ref:
+        return ["no snn-wave reference for this part (run verify11.py --wave snn first)"]
     ec, bad = os.path.dirname(ecs[0]), []
+    s = json.load(open(os.path.join(folder, "summary.json")))
+    if s.get("unfinished_parts"):
+        bad.append(f"unfinished {s['unfinished_parts']}")
     m = json.load(open(ecs[0]))
-    if m.get("front") != "mel20" or m.get("thirds") != (corpus == "vox2") or m.get("rows") != N:
-        bad.append(f"ecapa meta front {m.get('front')} thirds {m.get('thirds')} rows {m.get('rows')}")
-    if not np.array_equal(np.load(os.path.join(ec, "label.npy")), lab):
-        bad.append("ecapa rows != fingerprint rows")
-    zo, mo = np.load(os.path.join(ec, "zca_off.npy")), np.load(os.path.join(ec, "mel_off.npy"))
-    zq = np.load(os.path.join(ec, "zca.npy"), mmap_mode="r")
-    mq = np.load(os.path.join(ec, "mel.npy"), mmap_mode="r")
-    if len(zo) != N + 1 or len(mo) != N + 1 or zo[-1] != len(zq) or mo[-1] != len(mq) or (np.diff(zo) <= 0).any():
-        bad.append("ecapa offsets inconsistent")
-    elif np.abs(np.diff(zo) - np.diff(mo)).max() > 1:
-        bad.append("zca / mel frame counts differ by > 1")
-    if zq.shape[1:] != (20,) or mq.shape[1:] != (80,):
-        bad.append(f"ecapa shapes zca {zq.shape} mel {mq.shape}")
-    smp = zq[:: max(len(zq) // 200000, 1)]
-    if smp.min() < -120 or smp.max() > 120:
-        bad.append("zca out of range")
+    key = "zca" if wave == "zca" else "mel"
+    lab = np.load(os.path.join(ec, "label.npy"))
+    aug = np.load(os.path.join(ec, "aug_kind.npy"))
+    if m.get("front") != "mel20" or m.get("wave") != wave or m.get("thirds") != (corpus == "vox2") \
+            or m.get("rows") != len(lab) or m.get("n_jobs") != len(lab):
+        bad.append(f"meta front {m.get('front')} wave {m.get('wave')} thirds {m.get('thirds')} rows {m.get('rows')} "
+                   f"n_jobs {m.get('n_jobs')} labels {len(lab)}")
+    r = ref[name]
+    want = r["copies"] if wave == "zca" else {wave[3:]: r["copies"].get(wave[3:])}
+    if wave == "zca":
+        if len(lab) != r["N"] or ref_entry(lab, aug)["copies"] != r["copies"]:
+            bad.append(f"rows / labels / aug_kind != the snn wave's ({len(lab)} vs {r['N']})")
+    elif want[wave[3:]] is None or (len(lab), h(lab), h(aug)) != tuple(want[wave[3:]][k] for k in ("n", "labels", "aug_kind")):
+        bad.append(f"rows / labels / aug_kind != the snn wave's copy-{wave[3:]} rows ({len(lab)})")
+    if len(np.load(os.path.join(ec, "person.npy"))) != len(lab) or len(np.load(os.path.join(ec, "session.npy"))) != len(lab):
+        bad.append("person / session length")
+    off = np.load(os.path.join(ec, f"{key}_off.npy"))
+    q = np.load(os.path.join(ec, f"{key}.npy"), mmap_mode="r")
+    if len(off) != len(lab) + 1 or off[0] != 0 or off[-1] != len(q) or (np.diff(off) <= 0).any():
+        bad.append("offsets inconsistent / empty rows")
+    if q.shape[1:] != ((20,) if key == "zca" else (80,)):
+        bad.append(f"{key} shape {q.shape}")
+    if key == "zca":
+        smp = q[:: max(len(q) // 200000, 1)]
+        if smp.min() < -120 or smp.max() > 120:
+            bad.append("zca out of range")
+    for k in ("zca.npy", "mel.npy"):
+        if k[:3] != key and os.path.exists(os.path.join(ec, k)):
+            bad.append(f"{k} written in the {wave} wave")
     th = np.load(os.path.join(ec, "third.npy"))
-    base = np.array([x.split("#aug")[0] for x in lab])
     if corpus == "vox2":
-        u, inv = np.unique(base, return_inverse=True)
-        tsum = np.bincount(inv, weights=th, minlength=len(u))
-        tsq = np.bincount(inv, weights=th.astype(float) ** 2, minlength=len(u))
-        if (th < 0).any() or (tsum != 3).any() or (tsq != 5).any():
-            bad.append("windows whose thirds are not a permutation of 0/1/2")
+        exp = np.array([third_of(x.split("#aug")[0], c) for x, c in zip(lab, copy_of(lab))])
+        if not np.array_equal(th, exp):
+            bad.append(f"third.npy != the thirds rule ({(th != exp).sum()} rows)")
     elif (th != -1).any():
-        bad.append("vox1 ecapa rows not whole windows")
+        bad.append("vox1 rows not whole windows")
+    nf = np.diff(off)
+    c = copy_of(lab)
+    frames = {str(k): int(nf[c == k].sum()) for k in sorted(set(c.tolist()))}
+    if wave == "zca":
+        r["zca_frames"] = frames
+    elif "zca_frames" not in r:
+        bad.append("no zca frame counts in the reference (verify the zca wave first)")
+    elif abs(frames[wave[3:]] - r["zca_frames"][wave[3:]]) > len(lab):
+        bad.append(f"mel frames {frames[wave[3:]]} vs zca {r['zca_frames'][wave[3:]]} (> 1 per row apart)")
+    for p in set(np.load(os.path.join(ec, "person.npy")).astype(str)):
+        spk.setdefault(p, set()).add(corpus)
     return bad
 
 
@@ -77,7 +131,7 @@ def rate(z, key, clean):
     return float((z[key].astype(float) / (z["T_ms"][:, None] / 1000))[clean].mean())
 
 
-def check(folder, ref, spk):
+def check(folder, ref, spk, refs):
     bad = []
     name = os.path.basename(folder.rstrip("/"))
     corpus = name.split("_", 1)[0]
@@ -140,19 +194,27 @@ def check(folder, ref, spk):
             bad.append(f"windows without exactly clean + #aug1 + #aug2: {(cnt != 3).sum()}")
     elif (~clean).any():
         bad.append("vox1 rows not clean")
-    bad += check_ecapa(folder, corpus, lab, N)
+    if glob.glob(os.path.join(folder, "ecapa*")):
+        bad.append("frames folder in the snn wave")
+    refs[name] = ref_entry(lab, z0["aug_kind"])
     for p in set(z0["person_ids"].astype(str)):
         spk.setdefault(p, set()).add(corpus)
     return bad
 
 
 def main():
-    ref = lab09_rows()
-    spk, problems, n, rows = {}, {}, 0, 0
-    for f in sorted(sys.argv[1:]):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--wave", required=True, choices=("snn", "zca", "mel0", "mel1", "mel2"))
+    ap.add_argument("folders", nargs="+")
+    a = ap.parse_args()
+    ref09 = lab09_rows()
+    rows_ref = json.load(open(REF)) if os.path.exists(REF) else {}
+    new = {}
+    spk, problems, n = {}, {}, 0
+    for f in sorted(a.folders):
         if not os.path.isdir(f):
             continue
-        b = check(f, ref, spk)
+        b = check(f, ref09, spk, new) if a.wave == "snn" else check_frames(f, a.wave, rows_ref, spk)
         n += 1
         print(f"{os.path.basename(f)}: {'OK' if not b else b}", flush=True)
         if b:
@@ -160,7 +222,19 @@ def main():
     both = [p for p, c in spk.items() if len(c) > 1]
     if both:
         problems["speakers"] = f"{len(both)} speakers in vox1 and vox2"
+    if a.wave in ("mel1", "mel2"):
+        missing = sorted(k for k in rows_ref if k.startswith("vox2") and k not in {os.path.basename(f.rstrip("/")) for f in a.folders})
+    else:
+        missing = sorted(set(rows_ref) - {os.path.basename(f.rstrip("/")) for f in a.folders}) if a.wave != "snn" else []
+    if missing:
+        problems["missing"] = missing
     print(f"\n{n} folders: " + ("ALL OK" if not problems else f"{len(problems)} with problems: {list(problems)}"))
+    if not problems and a.wave in ("snn", "zca"):
+        if a.wave == "snn":
+            assert n == 38 or os.environ.get("L11_PARTIAL"), "the reference is written from all 38 parts only"
+            rows_ref = new
+        json.dump(rows_ref, open(REF, "w"), indent=1, sort_keys=True)
+        print(f"reference -> {REF}")
 
 
 if __name__ == "__main__":

@@ -1,11 +1,12 @@
-"""fetch11.py — download the lab_11 S-mel wave outputs (fp_P2M_s0/1/2 + fp_C0M npz + ecapa__ frames folder per session) (one folder per session, any notebook version).
+"""fetch11.py — download one lab_11 extraction wave (one folder per session, any notebook version):
+  snn: fp_P2M_s0/1/2 + fp_C0M npz | zca / mel0 / mel1 / mel2: the ecapa-<wave>__<corpus>__<part>/ frames folder.
 
 Sessions = the schedule rows + the version each push got (launch.py's log: "#NN ... -> owner/slug ..." then
 "... logged version N"). Uses fetch_outputs.list_files / download (resumable). Kernel output keeps sub-folders
 (ecapa__<corpus>__<part>/mel.npy ...): they are recreated. A folder is complete when its summary.json is here
 (downloaded last). Sessions without summary.json on Kaggle are reported, not downloaded.
 
-  python fetch11.py --schedule kernels/schedule_L11_one.json --log kernels/launch_L11_one.log --out outputs_one [--list] [--rows 1-20]
+  python fetch11.py --wave W --schedule kernels/schedule_L11_W.json --log kernels/launch_L11_W.log --out outputs_W [--list]
 """
 import argparse
 import json
@@ -48,6 +49,7 @@ def part_tag(r):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--wave", required=True, choices=("snn", "zca", "mel0", "mel1", "mel2"))
     ap.add_argument("--schedule", required=True)
     ap.add_argument("--log", required=True)
     ap.add_argument("--out", required=True)
@@ -74,8 +76,11 @@ def main():
             continue
         names = [f.file_name for f in files]
         want = [x for x in names if x.startswith(("fp_P2M_s", "fp_C0M__")) and x.endswith(".npz")]
-        ec = [x for x in names if x.startswith("ecapa__") and x.endswith("/meta.json")]
-        if len(want) != 4 or len(ec) != 1 or "summary.json" not in names:
+        ec = [x for x in names if x.startswith("ecapa") and x.endswith("/meta.json")]
+        ok = (len(want), len(ec)) == ((4, 0) if a.wave == "snn" else (0, 1))
+        if ec and not ec[0].startswith(f"ecapa-{a.wave}__"):
+            ok = False
+        if not ok or "summary.json" not in names:
             print(f"{name}: not finished / unexpected ({len(names)} files, {len(want)} of 4 npz, {len(ec)} ecapa folder, "
                   f"{'summary.json' in names=})", flush=True)
             pending.append(name)

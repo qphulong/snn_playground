@@ -198,11 +198,12 @@ def l2_calibration(spec, c, cal_root, max_ms, n_cal, n_drive):
 _W = {}
 
 
-def _init(versions, zca, exc_scales, max_ms, babble_paths, c0=False, ecapa=False, thirds=False):
+def _init(versions, zca, exc_scales, max_ms, babble_paths, c0=False, ecapa=False, thirds=False, wave="all"):
     _W["ex"] = [X.Extractor(V.get(v), zca, k) for v, k in zip(versions, exc_scales)]
     _W["max_ms"] = max_ms
     _W["c0"] = c0
     _W["ecapa"], _W["thirds"], _W["zca"] = ecapa, thirds, zca
+    _W["snn"], _W["keys"] = WAVES[wave]
     pool = [s for s in (audio.load(p, max_ms) for p in babble_paths) if s is not None]
     _W["aug"] = audio.Augmenter(babble_pool=pool)
 
@@ -220,6 +221,9 @@ def _one(job):
         # except by chance; drop it to noise if the shard is tiny.
         sig, kind = _W["aug"](sig, rng)
         label = f"{label}#aug{copy}"
+    ec = ecapa_frames(sig, e["label"], copy) if _W["ecapa"] else None
+    if not _W["snn"]:                               # lab_11 frame-only waves: no network run
+        return e, copy, [], kind, ec
     feat = _W["ex"][0].features(sig)                # the input is the same for every network
     s = X.label_seed(label)
     I = _W["ex"][0].current(feat, s)
@@ -228,7 +232,6 @@ def _one(job):
         r = _W["ex"][0].net.run(I, s, frame_ms=C0_BIN_MS, plastic=False, n_epochs=1)
         fps.append(dict(C0=c0_matrix(r["in_frames"].astype(np.float64)).astype(np.float16),
                         in_counts=np.minimum(r["in_counts"], 65535).astype(np.uint16), T=r["T"]))
-    ec = ecapa_frames(sig, e["label"], copy) if _W["ecapa"] else None
     return e, copy, fps, kind, ec
 
 
@@ -236,6 +239,11 @@ def _one(job):
 ZQ = 40.0                         # zca: z = q / ZQ
 MQ, M0 = 0.15, -14.0              # mel: logmel = q * MQ + M0
 THIRD_SEED = 77
+# lab_11 --wave: which outputs one extraction session writes (every wave runs the same shard / rows / augmentation):
+#   all = fingerprints + C0 + every frame kind (one-pass layout) | snn = fp_P2M_s* + fp_C0M only
+#   zca = zca frames, every row | mel0 / mel1 / mel2 = log-mel frames of the clean / #aug1 / #aug2 rows only
+WAVES = {"all": (True, ("zca", "mel")), "snn": (True, ()), "zca": (False, ("zca",)),
+         "mel0": (False, ("mel",)), "mel1": (False, ("mel",)), "mel2": (False, ("mel",))}
 _MEL = {}
 
 
@@ -264,16 +272,22 @@ def ecapa_frames(sig, window_label, copy):
     = features10's z for the cochlea) and log-mel 80 (E1 / E3), 10 ms; --thirds keeps one third of the window."""
     cal = _W["zca"]
     front = cal.get("front", "coch")
-    raw = E.front_dbn(sig, front) if front != "coch" else E.coch20_dbn(E.filterbank(sig))
-    zt = (cal["W"] @ (raw - cal["mu"][:, None])).T
+    keys = _W.get("keys", ("zca", "mel"))
+    zq = mq = None
     seg, third = sig, -1
     if _W["thirds"]:
         third = third_of(window_label, copy)
-        nf, ns = len(zt), len(sig)
-        zt = zt[third * nf // 3:(third + 1) * nf // 3]
+        ns = len(sig)
         seg = sig[third * ns // 3:(third + 1) * ns // 3]
-    zq = np.clip(np.rint(zt * ZQ), -E.Z_CLIP * ZQ, E.Z_CLIP * ZQ).astype(np.int8)
-    mq = np.clip(np.rint((logmel(seg) - M0) / MQ), 0, 255).astype(np.uint8)
+    if "zca" in keys:
+        raw = E.front_dbn(sig, front) if front != "coch" else E.coch20_dbn(E.filterbank(sig))
+        zt = (cal["W"] @ (raw - cal["mu"][:, None])).T
+        if _W["thirds"]:
+            nf = len(zt)
+            zt = zt[third * nf // 3:(third + 1) * nf // 3]
+        zq = np.clip(np.rint(zt * ZQ), -E.Z_CLIP * ZQ, E.Z_CLIP * ZQ).astype(np.int8)
+    if "mel" in keys:
+        mq = np.clip(np.rint((logmel(seg) - M0) / MQ), 0, 255).astype(np.uint8)
     return third, zq, mq
 
 
@@ -305,11 +319,13 @@ def run_shard(args, root, zca, exc_scales):
     si, sn = (int(x) for x in args.split.split("/"))
     fname = name if sn == 1 else f"{name}-h{si}of{sn}"
     versions = args.version.split(",")
-    outs = [os.path.join(args.out, f"fp_{v}__{args.corpus}__{fname}.npz") for v in versions]
-    if args.c0:
+    snn, keys = WAVES[args.wave]
+    outs = [os.path.join(args.out, f"fp_{v}__{args.corpus}__{fname}.npz") for v in versions] if snn else []
+    if args.c0 and snn:
         outs.append(os.path.join(args.out, f"fp_{args.c0}__{args.corpus}__{fname}.npz"))
-    out = outs[0]
-    out_ec = os.path.join(args.out, f"ecapa__{args.corpus}__{fname}") if args.ecapa else None
+    ec_tag = "ecapa" if args.wave == "all" else f"ecapa-{args.wave}"
+    out_ec = os.path.join(args.out, f"{ec_tag}__{args.corpus}__{fname}") if args.ecapa and keys else None
+    out = outs[0] if outs else out_ec + ".npz"
     if all(os.path.exists(o) for o in outs) and (not out_ec or os.path.exists(os.path.join(out_ec, "meta.json"))):
         log(f"[{name}] exists, skip")
         return True
@@ -325,6 +341,8 @@ def run_shard(args, root, zca, exc_scales):
         ents = [e for e in ents if e["person_id"] in keep]
         log(f"[{name}] split {args.split}: {len(spk)} speakers, {len(ents)} of {n_all} utterances")
     jobs = [(e, c) for e in ents for c in range(1 + args.aug_copies)]
+    if args.wave.startswith("mel"):                 # lab_11: one copy per mel wave (vox1 is clean: mel0 = every row)
+        jobs = [j for j in jobs if j[1] == int(args.wave[3:])]
     chunks = [jobs[k:k + args.chunk] for k in range(0, len(jobs), args.chunk)]
     parts = out[:-4] + ".parts"
     os.makedirs(parts, exist_ok=True)
@@ -337,7 +355,7 @@ def run_shard(args, root, zca, exc_scales):
     t_work, n_work, last = 0.0, 0, 0.0
     with mp.get_context("fork").Pool(args.workers, _init,
                                      (versions, zca, exc_scales, args.max_ms, babble, bool(args.c0),
-                                      args.ecapa, args.thirds)) as pool:
+                                      args.ecapa, args.thirds, args.wave)) as pool:
         for c in todo:
             if args.stop_at and time.time() + 1.2 * last > args.stop_at:
                 log(f"[{name}] [stop-at] {len(chunks) - todo.index(c)} chunks left, parts kept "
@@ -359,11 +377,11 @@ def run_shard(args, root, zca, exc_scales):
             rows += pickle.load(f)
     rows.sort(key=lambda r: (r[0]["label"], r[1]))
     if out_ec:
-        write_ecapa(args, rows, zca, out_ec, Path(root).name, len(jobs))
-    if args.c0:
+        write_ecapa(args, rows, zca, out_ec, Path(root).name, len(jobs), t_work * args.workers / max(n_work, 1))
+    if args.c0 and snn:
         write_c0(args, rows, len(versions), versions[0], zca, exc_scales[0], outs[-1], Path(root).name, len(jobs),
                  t_work * args.workers / max(n_work, 1))
-    for i, (version, exc_scale, out_v) in enumerate(zip(versions, exc_scales, outs)):
+    for i, (version, exc_scale, out_v) in enumerate(zip(versions if snn else [], exc_scales, outs)):
         fp = [r[2][i] for r in rows]
         nf = max(f["in_frames"].shape[1] for f in fp) if args.frames else 0
 
@@ -409,7 +427,7 @@ def run_shard(args, root, zca, exc_scales):
     return True
 
 
-def write_ecapa(args, rows, zca, out_ec, shard, n_jobs):
+def write_ecapa(args, rows, zca, out_ec, shard, n_jobs, spr=None):
     """lab_11 E1-E4: ecapa__<corpus>__<shard>/ in lab_10 features10's layout (ecapa10.py reads it unchanged):
     zca.npy int8 (F, 20) + zca_off.npy, mel.npy uint8 (F, 80) + mel_off.npy, person / session / label / aug_kind /
     third .npy, meta.json; same rows / labels / order as the fingerprints."""
@@ -418,6 +436,8 @@ def write_ecapa(args, rows, zca, out_ec, shard, n_jobs):
     os.makedirs(tmp)
     off = lambda arrs: np.concatenate([[0], np.cumsum([len(x) for x in arrs])]).astype(np.int64)  # noqa: E731
     for key, k in (("zca", 1), ("mel", 2)):
+        if key not in WAVES[args.wave][1]:
+            continue
         arrs = [r[4][k] for r in rows]
         np.save(os.path.join(tmp, f"{key}.npy"), np.concatenate(arrs))
         np.save(os.path.join(tmp, f"{key}_off.npy"), off(arrs))
@@ -428,10 +448,10 @@ def write_ecapa(args, rows, zca, out_ec, shard, n_jobs):
                    ("label", labels), ("aug_kind", np.array([r[3] for r in rows]))):
         np.save(os.path.join(tmp, f"{key}.npy"), v)
     np.save(os.path.join(tmp, "third.npy"), np.array([r[4][0] for r in rows], np.int8))
-    json.dump(dict(arm="E1/E2/E3/E4", front=(zca or {}).get("front", "coch"), bin_ms=10, corpus=args.corpus, shard=shard,
+    json.dump(dict(arm="E1/E2/E3/E4", wave=args.wave, keys=list(WAVES[args.wave][1]), front=(zca or {}).get("front", "coch"), bin_ms=10, corpus=args.corpus, shard=shard,
                    split=args.split, per_session=args.per_session, window=args.window, aug_copies=args.aug_copies,
                    max_ms=args.max_ms, n_jobs=n_jobs, ZQ=ZQ, MQ=MQ, M0=M0, z_clip=E.Z_CLIP, thirds=args.thirds,
-                   rows=len(rows)), open(os.path.join(tmp, "meta.json"), "w"), indent=1)
+                   rows=len(rows), sec_per_row_worker=spr), open(os.path.join(tmp, "meta.json"), "w"), indent=1)
     shutil.rmtree(out_ec, ignore_errors=True)
     os.replace(tmp, out_ec)
     mb = sum(os.path.getsize(os.path.join(out_ec, f)) for f in os.listdir(out_ec)) / 1e6
@@ -489,9 +509,12 @@ def main():
     ap.add_argument("--ecapa", action="store_true",
                     help="lab_11: also write the ECAPA arms' frames (log-mel 80 + this front end's whitened 20 bands)")
     ap.add_argument("--thirds", action="store_true", help="with --ecapa, training corpus: one third of each window")
+    ap.add_argument("--wave", default="all", choices=tuple(WAVES),
+                    help="lab_11: outputs of this session (snn | zca | mel0 | mel1 | mel2; all = everything)")
     ap.add_argument("--part", default="1/1",
                     help="i/n: this session takes shards i, i+n, i+2n, ... (parallel sessions)")
     args = ap.parse_args()
+    assert args.wave in ("all", "snn") or args.ecapa, "frame waves need --ecapa"
     t_start = time.time()
     roots = sorted(r for r in glob.glob(args.roots) if os.path.isdir(r))
     assert roots, f"no directory matches {args.roots}"

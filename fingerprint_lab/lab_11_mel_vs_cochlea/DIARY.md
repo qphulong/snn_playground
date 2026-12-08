@@ -122,3 +122,24 @@ Step 6 total: 72/72 sessions, ~30.0 GB. Not downloaded yet (step 7 waits for the
   Size: ~83 KB of frames per vox2 row -> ~90 GB frames + ~30 GB fingerprints ~ 120 GB in all.
 - GPU plan prepared (prepare_gpu11.py, build only): R1 E1 x3, E2-mel x3, E3 s1234/5, S-mel x3 + C2-mel x3;
   R2 E1/E2-mel resumes, E3 s1236, C1-mel x3; R3 E4-mel x3.
+
+## Phase 2 plan v3: 5 extraction waves by output type (user, 2026-12-08) — prep done
+- Why: ~120 GB in one wave does not fit the local disk (~50 GB usable). Each wave covers every shard and writes one output
+  type; download -> verify -> flatten -> user upload -> local delete, one wave at a time (<= ~30 GB local).
+  snn (fp_P2M_s0/1/2 + fp_C0M, 38 pushes) | zca (38) | mel0 clean + vox1 (38) | mel1 (31) | mel2 (31; vox1 has no #aug rows).
+- Precompute kept (user agreed): end-to-end on the GPU = decode + augment + log-mel of ~1.1 M rows per epoch on 4 CPU cores.
+- fullscale.py --wave: local test (vox1 dev_07 as a vox2-style shard, 4 windows x 3 copies) — snn / zca / mel0-2 together
+  = the one-pass --wave all run, byte for byte (test_waves11.py).
+- Kaggle smokes (limit 30, vox2 s31 x 5 waves, vox1 s07 x 3 waves), all COMPLETE, 0 failed rows:
+  every wave = the earlier one-pass Kaggle smoke v2, byte for byte (fingerprints, rows, zca, mel, thirds) — 90 + 30 rows.
+  Rates vox2 in 19.7 / hidden 19.8 / 19.2 / 19.7 Hz (= step 5 smokes); vox1 in 21.5.
+  s/row/worker x rows: vox2 snn 3.02 x 90, zca 1.47 x 90, mel 2.42-2.67 x 30; vox1 snn 3.82 x 30, zca 2.38 x 30, mel0 2.06 x 30
+  -> schedule factors vs snn: zca 0.65, mel 0.55 (upper bounds, tiny smokes carry the start-up cost).
+  Est (session-h, max per session): snn 131 / 5.25 h, zca 85 / 3.42, mel0 72 / 2.89, mel1 70 / 2.89, mel2 70 / 2.89.
+- verify11 --wave on the smoke files: ALL OK each wave (snn writes the row reference; frame waves match it label for label,
+  thirds recomputed, mel frames = zca frames). flatten11 --wave: no name clash across waves (56 files).
+- ecapa10 loader on the flattened wave layout = on the one-pass layout (test_loader11.py: rows, frames, speaker codes, 5
+  epoch draws); ecapa10 CPU run (small, 3 steps) reads mel80 (93-prefix pattern) and zca80 fine.
+- GPU rounds re-ordered: R1 (after snn) longquanph S-mel x3 + C2-mel x3, jselena C1-mel x3, leak check; R2 (after zca +
+  mel0-2) E1 x3, E2-mel x3, jselena E3 s1234/5, longquanph E3 s1236; R3 resumes x6, jselena E4-mel s1234/5, longquanph
+  E4-mel s1236. Next: wave snn waits for the user's go.

@@ -4,9 +4,11 @@ so a notebook is always the code in this directory.
 
   calib:   python build_l11_notebook.py calib --account qphulong
            -> calib_full.py --check-coch on vox2 shard01 (mel constants + cochlea check)
-  extract: python build_l11_notebook.py extract --corpus vox2 --shard 31 --account qphulong --limit 40 --tag -smoke
+  extract: python build_l11_notebook.py extract --corpus vox2 --shard 31 --account qphulong --limit 30 --wave zca --tag=-smoke-zca
            python build_l11_notebook.py extract --corpus vox2 --shard 1 --split 1/2 --account qphulong --kernel SLUG TITLE
-           -> fullscale.py --version P2M_s0,P2M_s1,P2M_s2 --c0 C0M with the shipped calibration/mel/*.json
+           -> fullscale.py --version P2M_s0,P2M_s1,P2M_s2 --c0 C0M --ecapa --wave W with the shipped calibration/mel/*.json
+  waves (lab_11, 2026-12-08): snn = fp_P2M_s0/1/2 + fp_C0M | zca = zca frames | mel0/mel1/mel2 = log-mel of the
+  clean / #aug1 / #aug2 rows (vox1 is clean: snn, zca, mel0 only)
 Rows: vox2 = lab_09 B (--per-session 0 --window 6 --aug-copies 2); vox1 = lab_09 eval (--per-session 2 --window 6, clean).
 """
 import argparse
@@ -51,24 +53,25 @@ AUG_COPIES  = {aug}
 LIMIT       = {limit}
 SPLIT       = {split!r}
 THIRDS      = {thirds!r}       # ECAPA frames: training corpus keeps one third of each window (lab_10)
+WAVE        = {wave!r}       # lab_11 wave: snn (fp + C0) | zca | mel0 | mel1 | mel2 (frames only)
 CHUNK       = 2000 // WINDOW
 OUT         = "/kaggle/working"
 STOP_AT     = T_START + {stop_h} * 3600
 ROOT        = find("{root}")
 print(CORPUS, ROOT, "k", PER_SESSION, "aug", AUG_COPIES, "split", SPLIT, "limit", LIMIT)
 for pat in ("/kaggle/input/*/{{n}}", "/kaggle/input/notebooks/*/*/{{n}}"):    # resume from an attached earlier run
-    for n in ("fp_*.npz", "fp_*.parts"):
+    for n in ("fp_*.npz", "fp_*.parts", "ecapa*__*"):
         for f in glob.glob(pat.format(n=n)):
             d = os.path.join(OUT, os.path.basename(f))
             if not os.path.exists(d):
                 (shutil.copytree if os.path.isdir(f) else shutil.copy)(f, d); print("resume:", f)"""
 
 EXTRACT_RUN = """# ── Run (resumable chunk by chunk; calibration jsons shipped, so --cal-root is never read) ──
-!python -u fullscale.py --version {VERSIONS} --c0 {C0TAG} --corpus {CORPUS} --roots "{ROOT}" --cal-root shipped --out {OUT} --aug-copies {AUG_COPIES} --per-session {PER_SESSION} --window {WINDOW} --max-ms 8000 --chunk {CHUNK} --limit {LIMIT} --split {SPLIT} --stop-at {STOP_AT} --ecapa {THIRDS}"""
+!python -u fullscale.py --version {VERSIONS} --c0 {C0TAG} --corpus {CORPUS} --roots "{ROOT}" --cal-root shipped --out {OUT} --aug-copies {AUG_COPIES} --per-session {PER_SESSION} --window {WINDOW} --max-ms 8000 --chunk {CHUNK} --limit {LIMIT} --split {SPLIT} --stop-at {STOP_AT} --ecapa {THIRDS} --wave {WAVE}"""
 
 SUMMARY = """# ── Summary -> summary.json ──
 import numpy as np
-summ = dict(corpus=CORPUS, root=ROOT, per_session=PER_SESSION, window=WINDOW, aug_copies=AUG_COPIES, split=SPLIT,
+summ = dict(wave=WAVE, corpus=CORPUS, root=ROOT, per_session=PER_SESSION, window=WINDOW, aug_copies=AUG_COPIES, split=SPLIT,
             limit=LIMIT, session_h=(time.time() - T_START) / 3600, files={{}})
 for f in sorted(glob.glob(f"{{OUT}}/fp_*.npz")):
     z = np.load(f); m = json.loads(str(z["meta_json"]))
@@ -86,14 +89,15 @@ for f in sorted(glob.glob(f"{{OUT}}/fp_*.npz")):
     print(os.path.basename(f), json.dumps({{k: v for k, v in s.items() if k != "shapes"}}))
 labs = [json.loads(json.dumps(sorted(np.load(f)["labels"].tolist()))) for f in sorted(glob.glob(f"{{OUT}}/fp_*.npz"))]
 summ["rows_equal_across_files"] = all(l == labs[0] for l in labs)
-summ["unfinished_parts"] = sorted(os.path.basename(p) for p in glob.glob(f"{{OUT}}/fp_*.parts"))
+summ["unfinished_parts"] = sorted(os.path.basename(p) for p in glob.glob(f"{{OUT}}/*.parts"))
 summ["ecapa"] = {{}}
-for d in sorted(glob.glob(f"{{OUT}}/ecapa__*/meta.json")):
+for d in sorted(glob.glob(f"{{OUT}}/ecapa*__*/meta.json")):
     d = os.path.dirname(d); m = json.load(open(f"{{d}}/meta.json"))
     lab = np.load(f"{{d}}/label.npy").tolist()
-    summ["ecapa"][os.path.basename(d)] = dict(rows=m["rows"], front=m["front"], thirds=m["thirds"],
-        same_rows_as_fp=(sorted(lab) == labs[0]) if labs else None,
-        zca_frames=int(np.load(f"{{d}}/zca_off.npy")[-1]), mel_frames=int(np.load(f"{{d}}/mel_off.npy")[-1]),
+    summ["ecapa"][os.path.basename(d)] = dict(rows=m["rows"], n_jobs=m["n_jobs"], wave=m.get("wave"), front=m["front"],
+        thirds=m["thirds"], sec_per_row_worker=m.get("sec_per_row_worker"), same_rows_as_fp=(sorted(lab) == labs[0]) if labs else None,
+        **{{f"{{k}}_frames": int(np.load(f"{{d}}/{{k}}_off.npy")[-1]) for k in ("zca", "mel")
+           if os.path.exists(f"{{d}}/{{k}}_off.npy")}},
         MB=sum(os.path.getsize(f"{{d}}/{{f}}") for f in os.listdir(d)) / 1e6)
     print(os.path.basename(d), summ["ecapa"][os.path.basename(d)])
 json.dump(summ, open(f"{{OUT}}/summary.json", "w"), indent=1)
@@ -141,7 +145,16 @@ def build_calib(account, slug="l11-calib"):
     return _write(account, slug, slug, cells, {f"{OWNER}/vox2-voices-200person-shard01"})
 
 
-def build_extract(corpus, shard, account, split="1/1", limit=0, kernel=None, tag="", resume_from=None):
+WAVE_TEXT = {"snn": "F_sparse24x3 2-pass fingerprints on the mel20 front end ({V}) + the C2 arm ({C}, input co-activation)",
+             "zca": "frames of the E2-mel / E4-mel arms: the mel SNN input's whitened 20 bands (zca), every row",
+             "mel0": "frames of the E1 / E3 arms: log-mel 80 of the clean rows",
+             "mel1": "frames of the E1 / E3 arms: log-mel 80 of the #aug1 rows",
+             "mel2": "frames of the E1 / E3 arms: log-mel 80 of the #aug2 rows",
+             "all": "fingerprints + C2 + every frame kind in one pass"}
+
+
+def build_extract(corpus, shard, account, split="1/1", limit=0, kernel=None, tag="", resume_from=None, wave="snn"):
+    assert wave in WAVE_TEXT and not (corpus == "vox1" and wave in ("mel1", "mel2")), "vox1 is clean: no #aug rows"
     cals = sorted(glob.glob(os.path.join(CAL_DIR, "calibration_P2M_s*.json")))
     assert len(cals) == 3, f"need the 3 shipped mel calibrations in {CAL_DIR}"
     for p in cals:
@@ -156,17 +169,17 @@ def build_extract(corpus, shard, account, split="1/1", limit=0, kernel=None, tag
     if kernel:
         slug, title = kernel
     files = FILES + [os.path.relpath(p, HERE) for p in cals]
-    label = (f"L11 S-mel {corpus} s{shard:02d} k={per_session or 'all'} w=6 aug={aug}{f' limit={limit}' if limit else ''}"
+    label = (f"L11 wave {wave} {corpus} s{shard:02d} k={per_session or 'all'} w=6 aug={aug}{f' limit={limit}' if limit else ''}"
              f"{'' if split == '1/1' else ' h' + split.replace('/', 'of')} code@{git_rev(files)} "
              f"{time.strftime('%Y-%m-%d %H:%M')}")
-    cells = [md(f"# lab_11 S-mel extraction — {corpus} shard {shard:02d} ({split})\n\n**Version label:** `{label}`\n\n"
-                f"F_sparse24x3 2-pass fingerprints on the mel20 front end ({VERSIONS}) + the C2 arm ({C0TAG}, input "
-                "co-activation) + the ECAPA arms' frames (log-mel 80 for E1/E3, the mel SNN input's whitened 20 bands for E2/E4) in the same pass. Generated by `fingerprint_lab/lab_11_mel_vs_cochlea/full/"
+    cells = [md(f"# lab_11 extraction wave {wave} — {corpus} shard {shard:02d} ({split})\n\n**Version label:** `{label}`\n\n"
+                + WAVE_TEXT[wave].format(V=VERSIONS, C=C0TAG) + ". Every wave runs the same rows and augmentation. "
+                "Generated by `fingerprint_lab/lab_11_mel_vs_cochlea/full/"
                 "build_l11_notebook.py`; every push is logged in `kernels/PUSH_LOG.md`."),
              code(HEARTBEAT), code(SETUP), code(TORCH),
              code(FIND.format(owner=OWNER) + "\n" + EXTRACT_CONFIG.format(
                  corpus=corpus, per_session=per_session, aug=aug, limit=limit, split=split, stop_h=STOP_H, root=root,
-                 thirds="--thirds" if corpus == "vox2" else ""))]
+                 thirds="--thirds" if corpus == "vox2" else "", wave=wave))]
     # calibration jsons go to OUT (fullscale.py loads <out>/calibration_<version>.json)
     for p in cals:
         cells.append(code(f"%%writefile /kaggle/working/{os.path.basename(p)}\n{open(p).read()}\n"))
@@ -187,11 +200,13 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--kernel", nargs=2, metavar=("SLUG", "TITLE"), default=None)
     ap.add_argument("--resume-from", default=None)
+    ap.add_argument("--wave", default="snn", choices=list(WAVE_TEXT))
     a = ap.parse_args()
     if a.mode == "calib":
         print("wrote", build_calib(a.account))
     else:
-        print("wrote", build_extract(a.corpus, a.shard, a.account, a.split, a.limit, a.kernel, a.tag, a.resume_from))
+        print("wrote", build_extract(a.corpus, a.shard, a.account, a.split, a.limit, a.kernel, a.tag, a.resume_from,
+                                         a.wave))
 
 
 if __name__ == "__main__":

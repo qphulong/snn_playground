@@ -86,7 +86,7 @@ kernel and the jsons are shipped fixed, lab_03 lesson): mel ZCA + encoder gains 
 input 20 Hz (the cochlea's B_hz20_in20 rule), exc per routing to hidden 20 Hz at 2 passes on 30 s windows. The same
 kernel recomputes the cochlea's constants with the same code as a check.
 
-Steps (status table kept by Claude; (go) = needs the user's go):
+Steps (HISTORY; superseded by "Phase 2 — agreed plan v3" below):
 1. Write phase 2 into this PLAN.
 2. Port mel into the full-scale code, cochlea path byte-identical (checked against lab_09 / lab_10 code).
 3. Full-scale calibration for mel: gains, input gain and excitation per routing.
@@ -105,6 +105,71 @@ Steps (status table kept by Claude; (go) = needs the user's go):
 10. Seed 1237 runs (go): S backend, ECAPA E3 and ECAPA E1. These can run during the extraction.
 11. Leak check on S-mel.
 12. Final table, in chat and in DIARY.md.
+
+## Phase 2 — agreed plan v3 (user, 2026-12-08): lab_10 re-run fresh, the SNN on mel; 5 extraction waves
+
+lab_11 = a completely new run of lab_10 with the SNN on mel instead of the cochlea. The dataset
+qphulong/vox1and2-fingerprints-tripletstdp gets a fresh version holding ONLY lab_11's files. The frames are
+precomputed (end-to-end on the GPU would mean decoding, augmenting and computing log-mel for ~1.1 M rows per epoch on
+4 CPU cores, ~20-58 h per epoch, and rebuilding the augmentation in the loader; agreed with the user).
+
+### Arms (3 seeds each: 1234, 1235, 1236)
+| arm | what | reads | wave |
+|---|---|---|---|
+| S-mel | F_sparse24x3 2-pass fingerprints (3 networks joined) -> ann backend | fp_P2M_s0/1/2 | snn |
+| C1-mel | S-mel with shuffled weights (control) | fp_P2M_s0/1/2 | snn |
+| C2-mel | input co-activation, no STDP (control) | fp_C0M | snn |
+| E1 | ECAPA C1024 on log-mel 80 | mel frames + labels | mel0, mel1, mel2 |
+| E2-mel | ECAPA C1024 on the mel SNN input (zca80) | zca frames + labels | zca |
+| E3 | ECAPA C184 (backend size) on log-mel 80 | mel frames + labels | mel0, mel1, mel2 |
+| E4-mel | ECAPA C184 on the mel SNN input = the fair same-input / same-size test vs S-mel | zca frames + labels | zca |
+
+### A. Prep (local; no go needed) — DONE 2026-12-08
+1. `fullscale.py --wave snn|zca|mel0|mel1|mel2` (and `all` = the one-pass layout). Every wave runs the same rows and
+   augmentation; checked locally (`test_waves11.py`): the 5 waves together = the one-pass run byte for byte.
+2. ECAPA loader: no code change; a window's clean / #aug1 / #aug2 rows sit in 3 prefixes and are matched by label
+   (ann_backend.window_table). Checked (`test_loader11.py`): same rows, frames, speaker codes and epoch draws as the
+   one-pass layout. `build_ecapa_notebook.py` globs: mel80 `vox2_*-mel?__` (93) + `vox1_*-mel0__` (7); zca80
+   `vox2_*-zca__` (31) + `vox1_*-zca__` (7).
+3. `fetch11.py / verify11.py / flatten11.py --wave W`. verify of wave snn writes kernels/l11_rows_ref.json (per part:
+   rows, per copy the label / aug_kind hashes); later waves are checked against it label for label, the thirds rule is
+   recomputed per row, mel frame counts = zca's (+-1 per row). `prepare_gpu11.py` rounds re-ordered (below).
+4. Kaggle smokes of every wave type (vox2 shard 31 x 5 waves, vox1 dev_07 x 3 waves, 30 windows): timings set
+   `make_schedule11.py` FACTOR.
+
+### B. Extraction: 5 waves, one push per shard (lab_10 wave-1 order / accounts, split 1/1)
+| wave | writes | size | feeds | pushes |
+|---|---|---|---|---|
+| 1 snn | fp_P2M_s0/1/2 + fp_C0M | ~30 GB | S, C1, C2 | 38 (go) |
+| 2 zca | zca frames, every row | ~18 GB | E2-mel, E4-mel | 38 (go) |
+| 3a mel0 | log-mel, clean rows + all of vox1 | ~26 GB | E1, E3 | 38 (go) |
+| 3b mel1 | log-mel, #aug1 rows | ~24 GB | E1, E3 | 31 (go; vox1 has no #aug rows) |
+| 3c mel2 | log-mel, #aug2 rows | ~24 GB | E1, E3 | 31 (go) |
+
+Per wave W:
+```
+python make_schedule11.py --wave W --start HH:MM:SS                       # -> kernels/schedule_L11_W.json
+python launch.py --wave W --schedule kernels/schedule_L11_W.json > kernels/launch_L11_W.log      # (go)
+python fetch11.py --wave W --schedule kernels/schedule_L11_W.json --log kernels/launch_L11_W.log --out outputs_W   # (go)
+python verify11.py --wave W outputs_W/*                                   # snn first: writes the row reference
+python flatten11.py --wave W outputs_W/* --dest upload                    # -> upload/lab11-W/
+```
+then the user uploads upload/lab11-W/ (wave snn: a NEW version with every old file deleted; later waves add files),
+then the local copy is deleted (keep the vox1 snn npz for the leak check). Local disk <= ~30 GB at a time.
+
+### C. GPU (`prepare_gpu11.py --round N [--push]`; every push = the user's go; smokes allowed)
+| round | needs | runs |
+|---|---|---|
+| smoke | the matching upload | backend + ECAPA on the new dataset |
+| R1 | wave snn | longquanph S-mel x3 + C2-mel x3; jselena C1-mel x3; then leak check on S-mel (local) |
+| R2 | waves zca + mel0/1/2 | E1 x3, E2-mel x3 (6 accounts, session 1 of 2); jselena E3 s1234+s1235; longquanph E3 s1236 |
+| R3 | R2 | E1 / E2-mel resumes x6 (l11-ecapa-cont); jselena E4-mel s1234+s1235; longquanph E4-mel s1236 |
+| R4 | only if needed | a 3rd E1 / E2-mel session |
+~120 T4 hours in total, inside the 8 accounts' weekly quota.
+
+### D. End
+Table of the 7 arms on mel next to lab_10's cochlea values, with the S-mel -> E1 gap split into method x capacity x
+input; in chat and DIARY.md.
 
 ## Decisions for the user (my defaults in brackets)
 1. Rate matching as above [yes]. Alternative: keep the cochlea's in_gain for every front end (rates differ by ~1-2 %).

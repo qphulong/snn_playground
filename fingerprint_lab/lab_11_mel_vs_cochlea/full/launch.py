@@ -5,6 +5,7 @@ Each row (optional "per_session" / "aug_copies" / "split" override the flags for
 until the row's time, push via push.py (which logs to kernels/PUSH_LOG.md), and record the
 actual push time; a push more than 10 s late is flagged.
 
+  lab_11: python launch.py --wave snn|zca|mel0|mel1|mel2 --schedule kernels/schedule_L11_<wave>.json [--dry-run]
   python launch.py [--per-session 8] [--versions B_final] [--aug-copies 0] [--schedule ...] [--dry-run]
 """
 import argparse
@@ -45,6 +46,8 @@ def main():
     ap.add_argument("--calibration", nargs="+", default=None, help="calibration json(s) shipped in every notebook")
     ap.add_argument("--together", action="store_true", help="the versions run together in one session")
     ap.add_argument("--window", type=int, default=0, help="lab_06: one row = this many consecutive pieces joined")
+    ap.add_argument("--wave", required=True, choices=("snn", "zca", "mel0", "mel1", "mel2"),
+                    help="lab_11 extraction wave (each wave = every schedule row, one push each)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     rows = json.load(open(a.schedule))
@@ -55,12 +58,12 @@ def main():
         kd = os.path.join(HERE, "kernels", f"{r['account']}__{slug}")
         subprocess.run([PY, os.path.join(HERE, "build_l11_notebook.py"), "extract", "--corpus", r["corpus"],   # lab_11
                         "--shard", str(r["shard"]), "--account", r["account"], "--kernel", slug, title]
-                       + (["--split", r["split"]] if r.get("split") else []),
+                       + (["--split", r["split"]] if r.get("split") else []) + ["--wave", a.wave],
                        check=True, capture_output=True)
         meta = json.load(open(os.path.join(kd, "kernel-metadata.json")))
         target = dt.datetime.combine(today, dt.time.fromisoformat(r["time"]))
         wait = (target - dt.datetime.now()).total_seconds()
-        print(f"#{r['n']:2d} {r['time']} {r['account']:14s} {r['corpus']} {r['shard']:02d} {r.get('split', '')} "
+        print(f"#{r['n']:2d} {r['time']} {r['account']:14s} {r['corpus']} {r['shard']:02d} {r.get('split', '')} {a.wave} "
               f"-> {meta['id']} {meta['dataset_sources']} (wait {wait:.0f}s)", flush=True)
         if a.dry_run:
             continue
@@ -77,7 +80,7 @@ def main():
             time.sleep(wait)
         t_push = dt.datetime.now()
         late = (t_push - target).total_seconds()
-        note = (f"scheduled {r['time']}, pushed {t_push:%H:%M:%S}"
+        note = (f"wave {a.wave}, scheduled {r['time']}, pushed {t_push:%H:%M:%S}"
                 + (f" LATE {late:.0f}s" if late > 10 else ""))
         p = subprocess.run([PY, os.path.join(HERE, "push.py"), kd, "--note", note],
                            capture_output=True, text=True)
