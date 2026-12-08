@@ -1,5 +1,5 @@
-"""launch.py — push sessions at scheduled times (kernels/schedule_draft.json). lab_10: builds features10 notebooks
-(build_features_notebook.py); --per-session / --versions / --aug-copies / --calibration / --together / --window are ignored.
+"""launch.py — push sessions at scheduled times (kernels/schedule_draft.json). lab_11: builds S-mel extraction notebooks
+(build_l11_notebook.py extract); --per-session / --versions / --aug-copies / --calibration / --together / --window are ignored.
 
 Each row (optional "per_session" / "aug_copies" / "split" override the flags for that row): build that account's Prepare_fingerprint notebook for the shard (new version), wait
 until the row's time, push via push.py (which logs to kernels/PUSH_LOG.md), and record the
@@ -53,7 +53,7 @@ def main():
     for r in rows:
         slug, title = NOTEBOOK[r["account"]]
         kd = os.path.join(HERE, "kernels", f"{r['account']}__{slug}")
-        subprocess.run([PY, os.path.join(HERE, "build_features_notebook.py"), "--corpus", r["corpus"],   # lab_10
+        subprocess.run([PY, os.path.join(HERE, "build_l11_notebook.py"), "extract", "--corpus", r["corpus"],   # lab_11
                         "--shard", str(r["shard"]), "--account", r["account"], "--kernel", slug, title]
                        + (["--split", r["split"]] if r.get("split") else []),
                        check=True, capture_output=True)
