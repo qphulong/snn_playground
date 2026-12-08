@@ -198,10 +198,11 @@ def l2_calibration(spec, c, cal_root, max_ms, n_cal, n_drive):
 _W = {}
 
 
-def _init(versions, zca, exc_scales, max_ms, babble_paths, c0=False):
+def _init(versions, zca, exc_scales, max_ms, babble_paths, c0=False, ecapa=False, thirds=False):
     _W["ex"] = [X.Extractor(V.get(v), zca, k) for v, k in zip(versions, exc_scales)]
     _W["max_ms"] = max_ms
     _W["c0"] = c0
+    _W["ecapa"], _W["thirds"], _W["zca"] = ecapa, thirds, zca
     pool = [s for s in (audio.load(p, max_ms) for p in babble_paths) if s is not None]
     _W["aug"] = audio.Augmenter(babble_pool=pool)
 
@@ -227,7 +228,53 @@ def _one(job):
         r = _W["ex"][0].net.run(I, s, frame_ms=C0_BIN_MS, plastic=False, n_epochs=1)
         fps.append(dict(C0=c0_matrix(r["in_frames"].astype(np.float64)).astype(np.float16),
                         in_counts=np.minimum(r["in_counts"], 65535).astype(np.uint16), T=r["T"]))
-    return e, copy, fps, kind
+    ec = ecapa_frames(sig, e["label"], copy) if _W["ecapa"] else None
+    return e, copy, fps, kind, ec
+
+
+# ── lab_11 ECAPA arms = lab_10 features10 frames (same layout, quantisation and thirds rule) ──
+ZQ = 40.0                         # zca: z = q / ZQ
+MQ, M0 = 0.15, -14.0              # mel: logmel = q * MQ + M0
+THIRD_SEED = 77
+_MEL = {}
+
+
+def logmel(sig):
+    """(F, 80) ECAPA (TaoRuijie) fbank, no mean normalisation (= lab_10 features10.logmel)."""
+    import torch
+    import torchaudio
+    if "fb" not in _MEL:
+        torch.set_num_threads(1)
+        _MEL["fb"] = torchaudio.transforms.MelSpectrogram(
+            sample_rate=16000, n_fft=512, win_length=400, hop_length=160, f_min=20, f_max=7600,
+            window_fn=torch.hamming_window, n_mels=80)
+    x = torch.from_numpy(sig.astype(np.float32))[None]
+    x = torch.cat([x[:, :1], x[:, 1:] - 0.97 * x[:, :-1]], 1)
+    with torch.no_grad():
+        m = _MEL["fb"](x)[0] + 1e-6
+    return m.log().T.numpy()
+
+
+def third_of(window_label, copy):
+    return int(np.random.default_rng(X.label_seed(window_label, THIRD_SEED)).permutation(3)[copy % 3])
+
+
+def ecapa_frames(sig, window_label, copy):
+    """-> (third, zca int8 (F, 20), mel uint8 (F, 80)): the SNN's whitened 20 bands of THIS front end (E2 / E4 input,
+    = features10's z for the cochlea) and log-mel 80 (E1 / E3), 10 ms; --thirds keeps one third of the window."""
+    cal = _W["zca"]
+    front = cal.get("front", "coch")
+    raw = E.front_dbn(sig, front) if front != "coch" else E.coch20_dbn(E.filterbank(sig))
+    zt = (cal["W"] @ (raw - cal["mu"][:, None])).T
+    seg, third = sig, -1
+    if _W["thirds"]:
+        third = third_of(window_label, copy)
+        nf, ns = len(zt), len(sig)
+        zt = zt[third * nf // 3:(third + 1) * nf // 3]
+        seg = sig[third * ns // 3:(third + 1) * ns // 3]
+    zq = np.clip(np.rint(zt * ZQ), -E.Z_CLIP * ZQ, E.Z_CLIP * ZQ).astype(np.int8)
+    mq = np.clip(np.rint((logmel(seg) - M0) / MQ), 0, 255).astype(np.uint8)
+    return third, zq, mq
 
 
 C0_BIN_MS = 10
@@ -262,7 +309,8 @@ def run_shard(args, root, zca, exc_scales):
     if args.c0:
         outs.append(os.path.join(args.out, f"fp_{args.c0}__{args.corpus}__{fname}.npz"))
     out = outs[0]
-    if all(os.path.exists(o) for o in outs):
+    out_ec = os.path.join(args.out, f"ecapa__{args.corpus}__{fname}") if args.ecapa else None
+    if all(os.path.exists(o) for o in outs) and (not out_ec or os.path.exists(os.path.join(out_ec, "meta.json"))):
         log(f"[{name}] exists, skip")
         return True
     ents = enumerate_shard(root, args.per_session, args.window)
@@ -288,7 +336,8 @@ def run_shard(args, root, zca, exc_scales):
         f"{len(chunks)} chunks, {len(chunks) - len(todo)} already done")
     t_work, n_work, last = 0.0, 0, 0.0
     with mp.get_context("fork").Pool(args.workers, _init,
-                                     (versions, zca, exc_scales, args.max_ms, babble, bool(args.c0))) as pool:
+                                     (versions, zca, exc_scales, args.max_ms, babble, bool(args.c0),
+                                      args.ecapa, args.thirds)) as pool:
         for c in todo:
             if args.stop_at and time.time() + 1.2 * last > args.stop_at:
                 log(f"[{name}] [stop-at] {len(chunks) - todo.index(c)} chunks left, parts kept "
@@ -309,6 +358,8 @@ def run_shard(args, root, zca, exc_scales):
         with open(p, "rb") as f:
             rows += pickle.load(f)
     rows.sort(key=lambda r: (r[0]["label"], r[1]))
+    if out_ec:
+        write_ecapa(args, rows, zca, out_ec, Path(root).name, len(jobs))
     if args.c0:
         write_c0(args, rows, len(versions), versions[0], zca, exc_scales[0], outs[-1], Path(root).name, len(jobs),
                  t_work * args.workers / max(n_work, 1))
@@ -356,6 +407,35 @@ def run_shard(args, root, zca, exc_scales):
         log(f"[{name}] {len(rows)} fingerprints -> {out_v} ({os.path.getsize(out_v) / 1e6:.0f} MB)")
     shutil.rmtree(parts)
     return True
+
+
+def write_ecapa(args, rows, zca, out_ec, shard, n_jobs):
+    """lab_11 E1-E4: ecapa__<corpus>__<shard>/ in lab_10 features10's layout (ecapa10.py reads it unchanged):
+    zca.npy int8 (F, 20) + zca_off.npy, mel.npy uint8 (F, 80) + mel_off.npy, person / session / label / aug_kind /
+    third .npy, meta.json; same rows / labels / order as the fingerprints."""
+    tmp = out_ec + ".tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp)
+    off = lambda arrs: np.concatenate([[0], np.cumsum([len(x) for x in arrs])]).astype(np.int64)  # noqa: E731
+    for key, k in (("zca", 1), ("mel", 2)):
+        arrs = [r[4][k] for r in rows]
+        np.save(os.path.join(tmp, f"{key}.npy"), np.concatenate(arrs))
+        np.save(os.path.join(tmp, f"{key}_off.npy"), off(arrs))
+        del arrs
+    labels = np.array([r[0]["label"] + (f"#aug{r[1]}" if r[1] else "") for r in rows])
+    for key, v in (("person", np.array([r[0]["person_id"] for r in rows])),
+                   ("session", np.array([r[0]["session_id"] for r in rows])),
+                   ("label", labels), ("aug_kind", np.array([r[3] for r in rows]))):
+        np.save(os.path.join(tmp, f"{key}.npy"), v)
+    np.save(os.path.join(tmp, "third.npy"), np.array([r[4][0] for r in rows], np.int8))
+    json.dump(dict(arm="E1/E2/E3/E4", front=(zca or {}).get("front", "coch"), bin_ms=10, corpus=args.corpus, shard=shard,
+                   split=args.split, per_session=args.per_session, window=args.window, aug_copies=args.aug_copies,
+                   max_ms=args.max_ms, n_jobs=n_jobs, ZQ=ZQ, MQ=MQ, M0=M0, z_clip=E.Z_CLIP, thirds=args.thirds,
+                   rows=len(rows)), open(os.path.join(tmp, "meta.json"), "w"), indent=1)
+    shutil.rmtree(out_ec, ignore_errors=True)
+    os.replace(tmp, out_ec)
+    mb = sum(os.path.getsize(os.path.join(out_ec, f)) for f in os.listdir(out_ec)) / 1e6
+    log(f"[{shard}] {len(rows)} ECAPA rows -> {out_ec}/ ({mb:.0f} MB)")
 
 
 def write_c0(args, rows, i, version, zca, exc, out, shard, n_jobs, spr):
@@ -406,6 +486,9 @@ def main():
                     help="i/n: only every n-th speaker of each shard, from the i-th (lab_05: halves of a shard)")
     ap.add_argument("--c0", default="",
                     help="lab_11: also write the C2 arm (input co-activation, lab_10 definition) as fp_<tag>__... (e.g. C0M)")
+    ap.add_argument("--ecapa", action="store_true",
+                    help="lab_11: also write the ECAPA arms' frames (log-mel 80 + this front end's whitened 20 bands)")
+    ap.add_argument("--thirds", action="store_true", help="with --ecapa, training corpus: one third of each window")
     ap.add_argument("--part", default="1/1",
                     help="i/n: this session takes shards i, i+n, i+2n, ... (parallel sessions)")
     args = ap.parse_args()
