@@ -80,3 +80,12 @@ Full table: results/summary.md. Trio join (2-pass, 3 routings), weights, clean t
   qphulong/l11-vox1-s07-smoke v1 COMPLETE: 30 clean rows, input 21.5 Hz, hidden 21.1-21.3 Hz (vox1 runs ~1.5 Hz above
   vox2 as with the cochlea), finite, rows equal. torch / torchaudio 2.11.0+cpu on Kaggle.
 - Sizes: P2M npz 0.41 MB / 90 rows (= lab_09 format), C0M 1.26 MB / 90 rows.
+
+## 2026-12-08 — step 6 (user: "step 6 go"): extraction wave
+- Rows / accounts = lab_10's (= lab_09's) two waves; notebooks = each account's prepare-fingerprint notebook (new versions),
+  built by full/build_l11_notebook.py extract (P2M_s0,1,2 + --c0 C0M). Schedule est = lab_09 hours x 0.45.
+- Wave 1: 38 pushes 09:18-09:55, none late, none failed (full/kernels/launch_L11_w1.log). All 38 finished by ~12:15
+  (vox1 sessions in < 50 min; vox2 halves ~2-2.5 h); outputs 15.1 GB on Kaggle (fetch11.py --list).
+- Wave 2: 34 pushes from 12:20 (full/kernels/launch_L11_w2.log).
+- Step 7 tools: full/fetch11.py (per-version download, 4 npz + summary.json per session), full/verify11.py (rows = lab_09's
+  per part, same rows in the 4 files, rates, finite / symmetric C0, 3 rows per vox2 window, vox1 clean, speakers disjoint).
