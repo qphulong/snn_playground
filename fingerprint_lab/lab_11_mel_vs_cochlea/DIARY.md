@@ -106,3 +106,19 @@ Step 6 total: 72/72 sessions, ~30.0 GB. Not downloaded yet (step 7 waits for the
   Measured hours kept in full/kernels/l11_split_run_hours.json (used as est_h).
 - New: kernels/schedule_L11_one.json, 38 sessions split 1/1, est 131 session-h, max 5.25 h, <= 5 per account.
   Dry run OK (38 notebooks build, split 1/1, no tokens). verify11 now compares a whole shard to the sum of lab_09's parts.
+
+## Phase 2 re-scoped (user, 2026-12-08): lab_11 = lab_10 re-run fresh with the SNN on mel
+- Arms: S-mel, C1-mel (shuffled), C2-mel (input co-activation), E1 (ECAPA C1024 log-mel), E2-mel (C1024 on the mel SNN
+  input), E3 (C184 log-mel), E4-mel (C184 on the mel SNN input; S-mel vs E4-mel = same input + size). 3 seeds each.
+  No cochlea / seed-1237 reruns; the new dataset version holds only lab_11 files.
+- Extraction now writes all inputs in one pass (fullscale.py --ecapa [--thirds]): fp_P2M_s0/1/2, fp_C0M and
+  ecapa__<corpus>__<shard>/ (lab_10 layout: log-mel 80 uint8 + the mel front's whitened 20 bands int8, thirds on vox2).
+- Local test (vox1 dev_01, 3 windows x 3 copies): frame rows = fingerprint rows, thirds a permutation per window,
+  ecapa10.Bank reads the folder.
+- Smokes v2 (code@a4a9d5f, limit 30): vox2 s31 90 rows, vox1 s07 30 rows, all COMPLETE; fingerprint rates identical to
+  the step 5 smokes (input 19.69, hidden 19.76 / 19.24 / 19.66 Hz) -> adding frames does not change the fingerprints;
+  ECAPA folders same rows as fp, front mel20, thirds vox2 only; verify11 only flags the limit-30 row counts.
+  Cost: 2.6 vs 1.84 s/row/worker (vox2) -> wave est x1.41: max 7.4 h (shard 19), 186 session-h.
+  Size: ~83 KB of frames per vox2 row -> ~90 GB frames + ~30 GB fingerprints ~ 120 GB in all.
+- GPU plan prepared (prepare_gpu11.py, build only): R1 E1 x3, E2-mel x3, E3 s1234/5, S-mel x3 + C2-mel x3;
+  R2 E1/E2-mel resumes, E3 s1236, C1-mel x3; R3 E4-mel x3.

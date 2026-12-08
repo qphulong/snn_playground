@@ -1,6 +1,7 @@
 """verify11.py — check downloaded lab_11 S-mel session folders before upload; ALL OK or a list of problems.
 
-Per session folder (<out>/<corpus>_<part>/): fp_P2M_s{0,1,2}__<corpus>__<stem>.npz + fp_C0M__<corpus>__<stem>.npz + summary.json.
+Per session folder (<out>/<corpus>_<part>/): fp_P2M_s{0,1,2}__<corpus>__<stem>.npz + fp_C0M__<corpus>__<stem>.npz +
+  ecapa__<corpus>__<stem>/ (frames) + summary.json.
   rows:   the 4 files have the same labels in the same order; N = n_jobs (no failed rows); N = lab_09's rows for the
           part (lab_09 outputs_w*/<part>/summary.json P2_s0 N); no unfinished parts; meta = P2M version, mel20 calibration
   P2M:    weights (N, 4, 20, 24) finite, >= 0; clean input ~20 Hz, hidden ~20 Hz; all 3 networks share in_counts
@@ -8,7 +9,7 @@ Per session folder (<out>/<corpus>_<part>/): fp_P2M_s{0,1,2}__<corpus>__<stem>.n
   vox2:   every window = clean + #aug1 + #aug2; vox1: clean only
   ids:    vox1 / vox2 speakers disjoint
 
-  python verify11.py outputs_w1/* outputs_w2/*
+  python verify11.py outputs_one/*
 """
 import glob
 import json
@@ -33,6 +34,43 @@ def lab09_rows():
             whole[part.split("-h")[0]] = whole.get(part.split("-h")[0], 0) + rows
     n.update(whole)
     return n
+
+
+def check_ecapa(folder, corpus, lab, N):
+    """ECAPA frames (= lab_10 verify10): same rows as the fingerprints, offsets consistent, zca / mel frame counts per
+    row equal (+-1), zca in [-120, 120]; vox2: every window's 3 rows hold thirds 0+1+2 (a permutation), vox1 whole."""
+    ecs = glob.glob(os.path.join(folder, f"ecapa__{corpus}__*", "meta.json"))
+    if len(ecs) != 1:
+        return [f"expected one ecapa__{corpus}__*/meta.json, found {len(ecs)}"]
+    ec, bad = os.path.dirname(ecs[0]), []
+    m = json.load(open(ecs[0]))
+    if m.get("front") != "mel20" or m.get("thirds") != (corpus == "vox2") or m.get("rows") != N:
+        bad.append(f"ecapa meta front {m.get('front')} thirds {m.get('thirds')} rows {m.get('rows')}")
+    if not np.array_equal(np.load(os.path.join(ec, "label.npy")), lab):
+        bad.append("ecapa rows != fingerprint rows")
+    zo, mo = np.load(os.path.join(ec, "zca_off.npy")), np.load(os.path.join(ec, "mel_off.npy"))
+    zq = np.load(os.path.join(ec, "zca.npy"), mmap_mode="r")
+    mq = np.load(os.path.join(ec, "mel.npy"), mmap_mode="r")
+    if len(zo) != N + 1 or len(mo) != N + 1 or zo[-1] != len(zq) or mo[-1] != len(mq) or (np.diff(zo) <= 0).any():
+        bad.append("ecapa offsets inconsistent")
+    elif np.abs(np.diff(zo) - np.diff(mo)).max() > 1:
+        bad.append("zca / mel frame counts differ by > 1")
+    if zq.shape[1:] != (20,) or mq.shape[1:] != (80,):
+        bad.append(f"ecapa shapes zca {zq.shape} mel {mq.shape}")
+    smp = zq[:: max(len(zq) // 200000, 1)]
+    if smp.min() < -120 or smp.max() > 120:
+        bad.append("zca out of range")
+    th = np.load(os.path.join(ec, "third.npy"))
+    base = np.array([x.split("#aug")[0] for x in lab])
+    if corpus == "vox2":
+        u, inv = np.unique(base, return_inverse=True)
+        tsum = np.bincount(inv, weights=th, minlength=len(u))
+        tsq = np.bincount(inv, weights=th.astype(float) ** 2, minlength=len(u))
+        if (th < 0).any() or (tsum != 3).any() or (tsq != 5).any():
+            bad.append("windows whose thirds are not a permutation of 0/1/2")
+    elif (th != -1).any():
+        bad.append("vox1 ecapa rows not whole windows")
+    return bad
 
 
 def rate(z, key, clean):
@@ -102,6 +140,7 @@ def check(folder, ref, spk):
             bad.append(f"windows without exactly clean + #aug1 + #aug2: {(cnt != 3).sum()}")
     elif (~clean).any():
         bad.append("vox1 rows not clean")
+    bad += check_ecapa(folder, corpus, lab, N)
     for p in set(z0["person_ids"].astype(str)):
         spk.setdefault(p, set()).add(corpus)
     return bad

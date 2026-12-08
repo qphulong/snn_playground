@@ -1,11 +1,11 @@
-"""fetch11.py — download the lab_11 S-mel wave outputs (fp_P2M_s0/1/2 + fp_C0M npz per session) (one folder per session, any notebook version).
+"""fetch11.py — download the lab_11 S-mel wave outputs (fp_P2M_s0/1/2 + fp_C0M npz + ecapa__ frames folder per session) (one folder per session, any notebook version).
 
 Sessions = the schedule rows + the version each push got (launch.py's log: "#NN ... -> owner/slug ..." then
 "... logged version N"). Uses fetch_outputs.list_files / download (resumable). Kernel output keeps sub-folders
-(none in lab_11): they are recreated. A folder is complete when its summary.json is here
+(ecapa__<corpus>__<part>/mel.npy ...): they are recreated. A folder is complete when its summary.json is here
 (downloaded last). Sessions without summary.json on Kaggle are reported, not downloaded.
 
-  python fetch10.py --schedule kernels/schedule_L11_w1.json --log kernels/launch_L11_w1.log --out outputs_w1 [--list] [--rows 1-20]
+  python fetch11.py --schedule kernels/schedule_L11_one.json --log kernels/launch_L11_one.log --out outputs_one [--list] [--rows 1-20]
 """
 import argparse
 import json
@@ -74,8 +74,9 @@ def main():
             continue
         names = [f.file_name for f in files]
         want = [x for x in names if x.startswith(("fp_P2M_s", "fp_C0M__")) and x.endswith(".npz")]
-        if len(want) != 4 or "summary.json" not in names:
-            print(f"{name}: not finished / unexpected ({len(names)} files, {len(want)} of 4 npz, "
+        ec = [x for x in names if x.startswith("ecapa__") and x.endswith("/meta.json")]
+        if len(want) != 4 or len(ec) != 1 or "summary.json" not in names:
+            print(f"{name}: not finished / unexpected ({len(names)} files, {len(want)} of 4 npz, {len(ec)} ecapa folder, "
                   f"{'summary.json' in names=})", flush=True)
             pending.append(name)
             continue

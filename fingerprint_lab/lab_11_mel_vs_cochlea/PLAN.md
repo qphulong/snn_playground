@@ -94,8 +94,11 @@ Steps (status table kept by Claude; (go) = needs the user's go):
 5. Smoke push (allowed without go).
 6. Extraction wave (go): S-mel fingerprints plus C2-mel features in the same pass.
    REDO (user, 2026-12-08): ONE wave of 38 whole-part sessions (31 vox2 shards + 7 vox1 parts, split 1/1), kernels/schedule_L11_one.json. The first run (two waves, 72 split sessions copied from lab_10) is discarded.
-   Ready: `python launch.py --schedule kernels/schedule_L11_one.json` (set times with make_schedule11.py --start); fetch: `python fetch11.py --schedule kernels/schedule_L11_one.json --log kernels/launch_L11_one.log --out outputs_one`; `python verify11.py outputs_one/*`; `python flatten11.py outputs_one/* --dest upload` (152 files).
-7b. Upload (user): a new dataset version with ONLY these files (old files removed); step 10 pins the old version v36.
+   Ready: `python launch.py --schedule kernels/schedule_L11_one.json` (set times with make_schedule11.py --start); fetch: `python fetch11.py --schedule kernels/schedule_L11_one.json --log kernels/launch_L11_one.log --out outputs_one`; `python verify11.py outputs_one/*`; `python flatten11.py outputs_one/* --dest upload` (38 x (4 npz + 10 frame files) = 532 files).
+   RE-SCOPED (user, 2026-12-08): lab_11 = lab_10 re-run fresh with the SNN on mel. Arms S-mel, C1-mel, C2-mel, E1,
+   E2-mel, E3, E4-mel, 3 seeds each; the wave also writes the ECAPA frames (fullscale.py --ecapa, vox2 --thirds), ~120 GB.
+   GPU: `python prepare_gpu11.py --round 1|2|3 [--push]` (push = user's go). No seed-1237 cochlea reruns.
+7b. Upload (user): a new dataset version with ONLY these files (old files removed).
 7. Download and verify (go), then the user uploads the dataset.
 8. Backend smoke (allowed without go).
 9. S-mel, C1-mel shuffled and C2-mel, 3 seeds each (go).

@@ -77,3 +77,5 @@
 | 2026-12-08 12:51 | jselena | prepare-fingerprint-tripletstdp | 112 | L11 S-mel vox2 s28 k=all w=6 aug=2 h2of2 code@cf58285 2026-12-08 12:50 | scheduled 12:51:00, pushed 12:51:00 |
 | 2026-12-08 12:52 | jselena | prepare-fingerprint-tripletstdp | 113 | L11 S-mel vox2 s29 k=all w=6 aug=2 h2of2 code@cf58285 2026-12-08 12:51 | scheduled 12:52:00, pushed 12:52:00 |
 | 2026-12-08 12:53 | jselena | prepare-fingerprint-tripletstdp | 114 | L11 S-mel vox2 s30 k=all w=6 aug=2 h2of2 code@cf58285 2026-12-08 12:52 | scheduled 12:53:00, pushed 12:53:00 |
+| 2026-12-08 21:54 | qphulong | l11-vox2-s31-smoke | 2 | L11 S-mel vox2 s31 k=all w=6 aug=2 limit=30 code@a4a9d5f 2026-12-08 21:54 | lab_11 ECAPA-frames smoke |
+| 2026-12-08 21:55 | qphulong | l11-vox1-s07-smoke | 2 | L11 S-mel vox1 s07 k=2 w=6 aug=0 limit=30 code@a4a9d5f 2026-12-08 21:54 | lab_11 ECAPA-frames smoke |
