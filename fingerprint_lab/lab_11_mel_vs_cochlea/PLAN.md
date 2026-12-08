@@ -64,16 +64,41 @@ Disk: ~10 GB per 30 s cache (float16), 4 caches ~40 GB (777 GB free). CPU: 4 cor
 - mixed -> report, user decides.
 Z must reproduce P2 exactly (or within float noise); if not, stop and investigate before reading any arm.
 
-## Phase 2 — full scale (Kaggle, only if phase 1 passes AND the user says go)
+## Phase 2 — full scale (agreed with the user 2026-12-08; screen result: M20 better on both readers, every seed)
 
-Same protocol as lab_09 B (every 30 s vox2 window, 2 augmented copies, 2-pass trio, vox1 eval, 3 backend seeds),
-only the front end changes; compare with S 0.0679 ± 0.0003 (and shuffled control C1, leak check).
-Work: port the chosen front end into the full-scale code (lab_10 snnfp copy: new functions only, cochlea path unchanged),
-full-scale calibration (encoder gains + exc per routing on the full-scale calibration clips, as lab_09), local check on
-a few windows, Kaggle smokes (allowed), then the extraction wave (lab_09: ~72 CPU sessions in 2 waves of ~7-9 h; the
-mel front end makes the encoder ~8x cheaper, so sessions are shorter), dataset upload by the user, backend 3 seeds,
-shuffled control, leak check. Each push / download / upload: user's go.
-Option: if E-arm comparison wanted, S-mel can be put next to lab_10 E1/E3 (same mel input) directly.
+Front end: mel20 (M20). Seed check on new routings dropped by the user (3/3 routing seeds already agree).
+Code: `full/` = lab_10's full-scale code (lab_09-identical extraction) + the lab_11 mel functions in snnfp/encoders.py
+(cochlea path unchanged, checked bit for bit against lab_10's code). Versions P2M_s0/1/2 = P2_s0/1/2 (same network,
+2 passes); the front end is carried by the calibration json (zca.front = "mel20").
+
+Arms (vox1 EER, 3 backend seeds each unless noted; compare with S 0.0679 ± 0.0003):
+| arm | what |
+|---|---|
+| S-mel | F_sparse24x3 2-pass fingerprint on mel20, every 30 s vox2 window + 2 augmented copies (lab_09 B rows) |
+| C1-mel | S-mel backend with shuffled fingerprints (shuffled control) |
+| C2-mel | input co-activation of the mel input spikes (lab_10 C2 definition), written in the same extraction pass |
+| leak check | lab_09 / lab_10 leak_check.py on S-mel |
+| seed 1237 | S (cochlea) backend, ECAPA E3 and ECAPA E1 with training seed 1237 (lab_10 had 1234-1236) |
+Not redone: E2, E4 (side questions, answered in lab_10).
+
+Calibration (full scale, on vox2 shard01 as lab_01/09 — not on disk locally, so it runs once in a Kaggle CPU calibration
+kernel and the jsons are shipped fixed, lab_03 lesson): mel ZCA + encoder gains on the same 64 clips (8 s), in_gain to
+input 20 Hz (the cochlea's B_hz20_in20 rule), exc per routing to hidden 20 Hz at 2 passes on 30 s windows. The same
+kernel recomputes the cochlea's constants with the same code as a check.
+
+Steps (status table kept by Claude; (go) = needs the user's go):
+1. Write phase 2 into this PLAN.
+2. Port mel into the full-scale code, cochlea path byte-identical (checked against lab_09 / lab_10 code).
+3. Full-scale calibration for mel: gains, input gain and excitation per routing.
+4. Local check on a few windows: rates and finite fingerprints.
+5. Smoke push (allowed without go).
+6. Extraction wave (go): S-mel fingerprints plus C2-mel features in the same pass.
+7. Download and verify (go), then the user uploads the dataset.
+8. Backend smoke (allowed without go).
+9. S-mel, C1-mel shuffled and C2-mel, 3 seeds each (go).
+10. Seed 1237 runs (go): S backend, ECAPA E3 and ECAPA E1. These can run during the extraction.
+11. Leak check on S-mel.
+12. Final table, in chat and in DIARY.md.
 
 ## Decisions for the user (my defaults in brackets)
 1. Rate matching as above [yes]. Alternative: keep the cochlea's in_gain for every front end (rates differ by ~1-2 %).
