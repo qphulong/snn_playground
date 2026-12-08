@@ -93,6 +93,9 @@ Steps (status table kept by Claude; (go) = needs the user's go):
 4. Local check on a few windows: rates and finite fingerprints.
 5. Smoke push (allowed without go).
 6. Extraction wave (go): S-mel fingerprints plus C2-mel features in the same pass.
+   REDO (user, 2026-12-08): ONE wave of 38 whole-part sessions (31 vox2 shards + 7 vox1 parts, split 1/1), kernels/schedule_L11_one.json. The first run (two waves, 72 split sessions copied from lab_10) is discarded.
+   Ready: `python launch.py --schedule kernels/schedule_L11_one.json` (set times with make_schedule11.py --start); fetch: `python fetch11.py --schedule kernels/schedule_L11_one.json --log kernels/launch_L11_one.log --out outputs_one`; `python verify11.py outputs_one/*`; `python flatten11.py outputs_one/* --dest upload` (152 files).
+7b. Upload (user): a new dataset version with ONLY these files (old files removed); step 10 pins the old version v36.
 7. Download and verify (go), then the user uploads the dataset.
 8. Backend smoke (allowed without go).
 9. S-mel, C1-mel shuffled and C2-mel, 3 seeds each (go).

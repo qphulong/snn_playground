@@ -98,3 +98,11 @@ Step 6 total: 72/72 sessions, ~30.0 GB. Not downloaded yet (step 7 waits for the
 - fetch11: w1 38/38, w2 34/34 downloaded, 0 problems.
 - verify11 on all 72 folders: ALL OK (rows = lab_09's N, P2M/C0M shapes and rates, aug copies, vox1/vox2 speakers disjoint).
 - flatten11 -> full/upload/lab11-mel-fingerprints/: 288 files (72 x fp_P2M_s0/s1/s2 + fp_C0M), 29.9 GB, hard links. Upload = user (web UI).
+
+## Phase 2 step 6 REDO decided (2026-12-08)
+- User: one wave, start fresh. The two-wave run split shards in halves/thirds because the schedule was copied from
+  lab_10 (cochlea needed it); mel does not: measured whole-shard hours max 5.25 h (vox2 shard 19), well under 11.3 h.
+- Discarded: local outputs_w1/w2 + upload folder (deleted), schedules/launch logs w1/w2 (removed).
+  Measured hours kept in full/kernels/l11_split_run_hours.json (used as est_h).
+- New: kernels/schedule_L11_one.json, 38 sessions split 1/1, est 131 session-h, max 5.25 h, <= 5 per account.
+  Dry run OK (38 notebooks build, split 1/1, no tokens). verify11 now compares a whole shard to the sum of lab_09's parts.

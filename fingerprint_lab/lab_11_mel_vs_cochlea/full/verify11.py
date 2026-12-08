@@ -23,10 +23,15 @@ VERS = ("P2M_s0", "P2M_s1", "P2M_s2")
 
 
 def lab09_rows():
-    n = {}
+    n, whole = {}, {}
     for d in glob.glob(os.path.join(L9, "outputs_w*", "*", "summary.json")):
         s = json.load(open(d))
-        n[os.path.basename(os.path.dirname(d))] = sum(v["N"] for k, v in s["files"].items() if "P2_s0" in k)
+        part = os.path.basename(os.path.dirname(d))                    # vox2_shard01-h1of2
+        rows = sum(v["N"] for k, v in s["files"].items() if "P2_s0" in k)
+        n[part] = rows
+        if "-h" in part:                                                # whole shard (one-wave run) = sum of its parts
+            whole[part.split("-h")[0]] = whole.get(part.split("-h")[0], 0) + rows
+    n.update(whole)
     return n
 
 
