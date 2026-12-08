@@ -49,3 +49,34 @@ Full table: results/summary.md. Trio join (2-pass, 3 routings), weights, clean t
 - Plain: mel is at least as good as the cochlea for our fingerprint and probably a little better (~5 %), at ~1/7 of the
   front-end compute and the same input as ECAPA. Phase 2 (full scale) = user's call (rule: mixed).
 - Disk: 4 caches x 10 GB (git-ignored), runs/ 0.97 GB.
+
+## 2026-12-08 — phase 2 started (user: "finish up to step 5"); steps 1-2
+- Agreed arms: S-mel, C1-mel (shuffled), C2-mel (input co-activation), leak check, seed 1237 for S / ECAPA E3 / ECAPA E1.
+  New routing-seed screen dropped by the user. Step table in PLAN.md (Phase 2).
+- Step 2: `full/` = lab_10's full-scale code + lab_11's snnfp/encoders.py (mel functions; lab_10's encoders.py = lab_08pp's,
+  so the only diff is the additions). Versions P2M_s0/1/2 = P2_s0/1/2; front carried by the calibration json (zca.front).
+  fullscale.py: zca.front passed through (calibration + full_exc_calibration); `--c0 TAG` writes the C2 arm in the same
+  pass (lab_10 features10 definition: first network's input layer, one frozen pass, 10 ms bins, same npz format).
+- Identity check (vox1 dev_01, 2 windows x (clean + 1 aug), P2_s0..2 with the shipped exc_p2 calibration): lab_10
+  fullscale.py vs lab_11 full/fullscale.py --c0 C0 -> every array of the 3 fingerprint npz bit-identical; the C0 npz
+  bit-identical to lab_10 features10.py's fp_C0 on the same rows.
+- Step 3 code: `full/calib_full.py` (encoder: 64 shard01 clips, ZCA + gains from the mel bands, in_gain to input 20 Hz =
+  B_hz20_in20 rule; hidden: exc per routing to 20 Hz at 2 passes on 30 s windows; --check-coch reruns the cochlea through
+  the same code). Local dry run on vox1 (16 clips, 2 drives) OK in 33 s. vox2 shard01 is only on Kaggle -> kernel
+  qphulong/l11-calib v1 pushed 2026-12-08 (smoke-type, code@13b827d).
+
+## 2026-12-08 — phase 2 steps 3-5 done (calibration, local check, Kaggle smokes)
+- Step 3: qphulong/l11-calib v1 COMPLETE (7.2 min). vox2 shard01, 64 clips. Cochlea check through the same code: in_gain
+  3.19085 = shipped (identical), ZCA mu / W within 1.3e-7 / 1e-8 of calibration_B_hz20_in20 (float noise); the 2-pass
+  exc rule on 30 s windows gives exactly the shipped P2 exc for all 3 routings (23.2378 / 22.9153 / 23.2378).
+  Mel20: gains sust 0.5126 onset 15.12 (in_gain folded), in_gain 3.1340 -> input 20.13 Hz; exc 23.2378 for all 3
+  routings -> hidden 19.97 / 20.02 / 20.08 Hz. Shipped as full/calibration/mel/calibration_P2M_s{0,1,2}.json.
+- Step 4 (local, vox1 dev_01, 6 windows, mel vs cochlea on the same rows): input 19.64 vs 19.53 Hz, hidden 19.0-19.4 vs
+  19.0-19.3 Hz, weights finite, mean 0.0759 both (sd 0.031 vs 0.033); 3.38 vs 6.04 s per row per worker (mel incl. the
+  C2 pass).
+- Step 5 smokes (code@74248c4, limit 30 windows): qphulong/l11-vox2-s31-smoke v1 COMPLETE: 90 rows (30 clean + 60 aug,
+  babble 12 / noise 18 / reverb 18 / reverb+noise 12), input 19.69 Hz, hidden 19.76 / 19.24 / 19.66 Hz, finite, same
+  rows in all 4 files; 1.84 s per row per worker (lab_09 cochlea on the same shard: 4.07) -> wave ~0.45x lab_09's.
+  qphulong/l11-vox1-s07-smoke v1 COMPLETE: 30 clean rows, input 21.5 Hz, hidden 21.1-21.3 Hz (vox1 runs ~1.5 Hz above
+  vox2 as with the cochlea), finite, rows equal. torch / torchaudio 2.11.0+cpu on Kaggle.
+- Sizes: P2M npz 0.41 MB / 90 rows (= lab_09 format), C0M 1.26 MB / 90 rows.
