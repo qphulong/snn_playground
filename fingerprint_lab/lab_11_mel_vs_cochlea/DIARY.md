@@ -93,3 +93,8 @@ Full table: results/summary.md. Trio join (2-pass, 3 routings), weights, clean t
 ### Phase 2 step 6 done (2026-12-08 ~15:55)
 Wave 2: 34/34 sessions COMPLETE (no failed chunks, none stalled), every session 9 output files, 14.9 GB on Kaggle.
 Step 6 total: 72/72 sessions, ~30.0 GB. Not downloaded yet (step 7 waits for the user's go).
+
+## Phase 2 step 7 download + verify + flatten (2026-12-08)
+- fetch11: w1 38/38, w2 34/34 downloaded, 0 problems.
+- verify11 on all 72 folders: ALL OK (rows = lab_09's N, P2M/C0M shapes and rates, aug copies, vox1/vox2 speakers disjoint).
+- flatten11 -> full/upload/lab11-mel-fingerprints/: 288 files (72 x fp_P2M_s0/s1/s2 + fp_C0M), 29.9 GB, hard links. Upload = user (web UI).
