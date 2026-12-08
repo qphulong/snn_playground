@@ -89,3 +89,7 @@ Full table: results/summary.md. Trio join (2-pass, 3 routings), weights, clean t
 - Wave 2: 34 pushes from 12:20 (full/kernels/launch_L11_w2.log).
 - Step 7 tools: full/fetch11.py (per-version download, 4 npz + summary.json per session), full/verify11.py (rows = lab_09's
   per part, same rows in the 4 files, rates, finite / symmetric C0, 3 rows per vox2 window, vox1 clean, speakers disjoint).
+
+### Phase 2 step 6 done (2026-12-08 ~15:55)
+Wave 2: 34/34 sessions COMPLETE (no failed chunks, none stalled), every session 9 output files, 14.9 GB on Kaggle.
+Step 6 total: 72/72 sessions, ~30.0 GB. Not downloaded yet (step 7 waits for the user's go).
