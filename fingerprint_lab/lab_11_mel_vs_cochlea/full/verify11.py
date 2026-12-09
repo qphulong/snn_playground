@@ -66,7 +66,8 @@ def check_frames(folder, wave, ref, spk):
     name = os.path.basename(folder.rstrip("/"))
     corpus = name.split("_", 1)[0]
     ecs = glob.glob(os.path.join(folder, f"ecapa-{wave}__{corpus}__*", "meta.json"))
-    other = [p for p in glob.glob(os.path.join(folder, "*")) if os.path.basename(p) != "summary.json"
+    keep = {"summary.json", "fullscale.py", *(f"calibration_P2M_s{i}.json" for i in range(3))}   # every session's code + calibration
+    other = [p for p in glob.glob(os.path.join(folder, "*")) if os.path.basename(p) not in keep
              and not os.path.basename(p).startswith(f"ecapa-{wave}__")]
     if len(ecs) != 1 or other or not os.path.exists(os.path.join(folder, "summary.json")):
         return [f"expected one ecapa-{wave}__{corpus}__*/meta.json + summary.json only, found {ecs} + {other}"]
@@ -235,6 +236,7 @@ def main():
             rows_ref = new
         json.dump(rows_ref, open(REF, "w"), indent=1, sort_keys=True)
         print(f"reference -> {REF}")
+    sys.exit(1 if problems else 0)
 
 
 if __name__ == "__main__":
