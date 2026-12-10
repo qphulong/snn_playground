@@ -639,9 +639,9 @@ def main():
     reg = a.w_noise > 0 or a.neuron_drop > 0
     assert not (reg and a.features == "rates"), "--w-noise/--neuron-drop are moot with --features rates"
     a.version = a.version or f"{a.family}_final"
-    assert a.version.startswith(a.family) or (a.family == "F" and a.version.startswith("P2_")) \
-        or (a.family == "F" and a.version == "C0"), \
-        "--version must belong to --family (geometry)"   # B_*, B2_*; lab_09: P2_* are F networks; lab_10: C0 (arm C2)
+    assert a.version.startswith(a.family) or (a.family == "F" and a.version.startswith(("P2_", "P2M_"))) \
+        or (a.family == "F" and a.version in ("C0", "C0M")), \
+        "--version must belong to --family (geometry)"   # B_*, B2_*; lab_09: P2_* are F networks; lab_10: C0 (arm C2); lab_11: P2M_*, C0M
     assert not (a.mmap and (a.per_session_epoch or a.k_subset)), "--mmap: not with --per-session-epoch / --k-subset"
     assert not (a.smoke and a.per_session_epoch), "--smoke: not with --per-session-epoch"
     if a.smoke:

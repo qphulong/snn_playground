@@ -11,7 +11,7 @@ Push with push.py (logs to kernels/PUSH_LOG.md).
   python build_ecapa_notebook.py --runs "--input mel80 --arch c1024 --seed 1234" --owner jselena \
       --resume-from phlongquan/ann-backend-triplet-fingerprints                                           # session 2+
 Data (lab_11, real runs): qphulong/vox1and2-fingerprints-tripletstdp (snn, zca, mel0) + qphulong/snn-lab-11-temp-dataset
-(mel1, mel2), flatten11.py names; the notebook globs <parent>/*/<pattern> over both mounts:
+(mel1, mel2), flatten11.py names; the notebook globs /kaggle/input/**/<pattern> (mount paths differ per account):
   mel80: vox2_<shard>-mel0/1/2__* (93 prefixes, a window's clean / #aug1 / #aug2 rows matched by label) + vox1_<part>-mel0__*
   zca80: vox2_<shard>-zca__* (31) + vox1_<part>-zca__* (7). One input kind per session.
 """
@@ -75,11 +75,9 @@ def build(runs, owner, resume_from=None, kernel_sources=(), epochs=40, slug=SLUG
                 "        if os.path.isdir(f\"{base}/{rel}\"):\n"
                 "            return f\"{base}/{rel}\"\n"
                 "    raise FileNotFoundError((rel, os.listdir(\"/kaggle/input\")))\n"
-                f"DATAS = [find(d) for d in {list(dss)!r}]\n"
-                "PARENT = os.path.dirname(DATAS[0])\n"
-                "assert all(os.path.dirname(d) == PARENT for d in DATAS), DATAS   # one glob over every mounted dataset\n"
-                f"TRAIN, EVAL = f'{{PARENT}}/*/{PATTERNS[inputs[0]][0]}', f'{{PARENT}}/*/{PATTERNS[inputs[0]][1]}'\n"
-                "n_tr, n_ev = len(glob.glob(TRAIN)), len(glob.glob(EVAL))\n"
+                f"DATAS = [find(d) for d in {list(dss)!r}]   # every dataset mounted (owner: datasets/<owner>/, others: /kaggle/input/)\n"
+                f"TRAIN, EVAL = '/kaggle/input/**/{PATTERNS[inputs[0]][0]}', '/kaggle/input/**/{PATTERNS[inputs[0]][1]}'\n"
+                "n_tr, n_ev = len(glob.glob(TRAIN, recursive=True)), len(glob.glob(EVAL, recursive=True))\n"
                 "print(DATAS, n_tr, 'train prefixes', n_ev, 'eval prefixes', flush=True)\n"
                 f"assert (n_tr, n_ev) == {PATTERNS[inputs[0]][2:]}, (n_tr, n_ev)      # lab_11 5-wave layout\n")
         datasets = [f"{DATA_OWNER}/{d}" for d in dss]
