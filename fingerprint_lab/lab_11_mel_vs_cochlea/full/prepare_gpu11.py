@@ -2,7 +2,8 @@
 
 Data: qphulong/vox1and2-fingerprints-tripletstdp, lab_11's FRESH version, filled wave by wave (latest version mounted):
 fp_P2M_s{0,1,2}__*.npz (S-mel, C1-mel), fp_C0M__*.npz (C2-mel) from wave snn; <part>-zca__* (E2-mel, E4-mel) from
-wave zca; <part>-mel0/1/2__* (E1, E3) from waves mel0 / mel1 / mel2.
+wave zca; <part>-mel0__* (E1, E3) from wave mel0. mel1 / mel2 are in qphulong/snn-lab-11-temp-dataset (adding them to
+the main dataset gave a Kaggle internal server error): E1 / E3 notebooks mount both and glob <parent>/*/ (93 + 7 parts).
 Times from lab_10 (T4): E1/E2 C1024 ~20-23 min/epoch -> 40 epochs ~13-15 h = 2 sessions; E3/E4 C184 ~7.5 min/epoch
 -> ~5 h per seed; backend (S / C1 / C2) ~1 h per seed. One GPU session per account per round.
 

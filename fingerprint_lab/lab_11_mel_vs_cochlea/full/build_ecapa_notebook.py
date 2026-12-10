@@ -10,7 +10,8 @@ Push with push.py (logs to kernels/PUSH_LOG.md).
   python build_ecapa_notebook.py --runs "--input mel80 --arch c1024 --seed 1234" --owner phlongquan        # session 1
   python build_ecapa_notebook.py --runs "--input mel80 --arch c1024 --seed 1234" --owner jselena \
       --resume-from phlongquan/ann-backend-triplet-fingerprints                                           # session 2+
-Data (lab_11, real runs): qphulong/vox1and2-fingerprints-tripletstdp, lab_11's fresh version (flatten11.py, 5 waves):
+Data (lab_11, real runs): qphulong/vox1and2-fingerprints-tripletstdp (snn, zca, mel0) + qphulong/snn-lab-11-temp-dataset
+(mel1, mel2), flatten11.py names; the notebook globs <parent>/*/<pattern> over both mounts:
   mel80: vox2_<shard>-mel0/1/2__* (93 prefixes, a window's clean / #aug1 / #aug2 rows matched by label) + vox1_<part>-mel0__*
   zca80: vox2_<shard>-zca__* (31) + vox1_<part>-zca__* (7). One input kind per session.
 """
@@ -26,7 +27,9 @@ from build_kaggle_notebook import HEARTBEAT
 HERE = os.path.dirname(os.path.abspath(__file__))
 SLUG, TITLE = "ann-backend-triplet-fingerprints", "ANN backend Triplet Fingerprints"   # existing GPU notebooks
 DATA_OWNER = "qphulong"
-DATASETS = {"mel80": "vox1and2-fingerprints-tripletstdp", "zca80": "vox1and2-fingerprints-tripletstdp"}   # lab_11: every wave, one dataset
+MAIN, TEMP = "vox1and2-fingerprints-tripletstdp", "snn-lab-11-temp-dataset"
+# lab_11: snn / zca / mel0 in MAIN; mel1 / mel2 in TEMP (adding them to MAIN gave a Kaggle internal server error, 2026-12-10)
+DATASETS = {"mel80": (MAIN, TEMP), "zca80": (MAIN,)}
 # lab_11 file patterns: (train glob, eval glob, train prefixes, eval prefixes)
 PATTERNS = {"mel80": ("vox2_*-mel?__meta.json", "vox1_*-mel0__meta.json", 93, 7),
             "zca80": ("vox2_*-zca__meta.json", "vox1_*-zca__meta.json", 31, 7)}
@@ -63,18 +66,20 @@ def build(runs, owner, resume_from=None, kernel_sources=(), epochs=40, slug=SLUG
                 )
         datasets = []
     else:
-        ds = DATASETS[inputs[0]]
+        dss = DATASETS[inputs[0]]
         data = ("def find(rel):\n"
                 f"    for base in (\"/kaggle/input/datasets/{DATA_OWNER}\", \"/kaggle/input\"):\n"
                 "        if os.path.isdir(f\"{base}/{rel}\"):\n"
                 "            return f\"{base}/{rel}\"\n"
                 "    raise FileNotFoundError((rel, os.listdir(\"/kaggle/input\")))\n"
-                f"DATA = find(\"{ds}\")\n"
-                f"TRAIN, EVAL = f'{{DATA}}/{PATTERNS[inputs[0]][0]}', f'{{DATA}}/{PATTERNS[inputs[0]][1]}'\n"
+                f"DATAS = [find(d) for d in {list(dss)!r}]\n"
+                "PARENT = os.path.dirname(DATAS[0])\n"
+                "assert all(os.path.dirname(d) == PARENT for d in DATAS), DATAS   # one glob over every mounted dataset\n"
+                f"TRAIN, EVAL = f'{{PARENT}}/*/{PATTERNS[inputs[0]][0]}', f'{{PARENT}}/*/{PATTERNS[inputs[0]][1]}'\n"
                 "n_tr, n_ev = len(glob.glob(TRAIN)), len(glob.glob(EVAL))\n"
-                "print(DATA, n_tr, 'train prefixes', n_ev, 'eval prefixes', flush=True)\n"
+                "print(DATAS, n_tr, 'train prefixes', n_ev, 'eval prefixes', flush=True)\n"
                 f"assert (n_tr, n_ev) == {PATTERNS[inputs[0]][2:]}, (n_tr, n_ev)      # lab_11 5-wave layout\n")
-        datasets = [f"{DATA_OWNER}/{ds}"]
+        datasets = [f"{DATA_OWNER}/{d}" for d in dss]
     resume = ("RESUME = '--resume ' + os.path.dirname(glob.glob('/kaggle/input/**/ckpt_*.pt', recursive=True)[0])\n"
               "print(RESUME, glob.glob('/kaggle/input/**/ckpt_*.pt', recursive=True), flush=True)\n"
               if resume_from else "RESUME = ''\n")
