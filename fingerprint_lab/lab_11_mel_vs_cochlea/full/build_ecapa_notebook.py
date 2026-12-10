@@ -47,12 +47,15 @@ def lines(s):
     return s.splitlines(keepends=True)
 
 
-def build(runs, owner, resume_from=None, kernel_sources=(), epochs=40, slug=SLUG, title=TITLE):
+def build(runs, owner, resume_from=None, kernel_sources=(), epochs=40, slug=SLUG, title=TITLE, fresh=()):
+    """runs resume from resume_from's ckpt (if given); fresh = runs started from scratch after them, same session."""
+    n_res = len(runs) if resume_from else 0
+    runs = list(runs) + list(fresh)
     inputs = sorted({re.search(r"--input (\S+)", r).group(1) for r in runs})
     if not kernel_sources:
         assert len(inputs) == 1, "one input kind (= one dataset) per real session"
     flags = [r + ("" if "--smoke" in r or "--epochs" in r else f" --epochs {epochs}") for r in runs]
-    label = (f"L11 ECAPA {' | '.join(flags)}{f' resume<{resume_from}' if resume_from else ''} "
+    label = (f"L11 ECAPA {' | '.join(flags)}{f' resume<{resume_from} (first {n_res})' if resume_from else ''} "
              f"code@{git_rev()} {time.strftime('%Y-%m-%d %H:%M')}")
     src = open(os.path.join(HERE, "ecapa10.py")).read()
     doc = src.split('"""')[1].strip()
@@ -101,7 +104,7 @@ def build(runs, owner, resume_from=None, kernel_sources=(), epochs=40, slug=SLUG
                  f"STOP_AT = T_START + {STOP_H} * 3600     # no epoch starts if it would end after this\n" + data + resume),
         *[("code", f"FL = FLAGS[{i}]\n"
                    "!python -u ecapa10.py $FL --train \"{TRAIN}\" --eval \"{EVAL}\" --out /kaggle/working --frames local "
-                   "--stop-at {STOP_AT} {RESUME}\n") for i in range(len(flags))],
+                   "--stop-at {STOP_AT}" + (" {RESUME}" if i < n_res else "") + "\n") for i in range(len(flags))],
         ("code", "import json\n"
                  "for f in sorted(glob.glob('/kaggle/working/history_*.json')):\n"
                  "    h = json.load(open(f))\n"

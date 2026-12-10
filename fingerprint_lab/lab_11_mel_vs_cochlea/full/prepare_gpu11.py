@@ -5,21 +5,21 @@ fp_P2M_s{0,1,2}__*.npz (S-mel, C1-mel), fp_C0M__*.npz (C2-mel) from wave snn; <p
 wave zca; <part>-mel0__* (E1, E3) from wave mel0. mel1 / mel2 are in qphulong/snn-lab-11-temp-dataset (adding them to
 the main dataset gave a Kaggle internal server error): E1 / E3 notebooks mount both and glob <parent>/*/ (93 + 7 parts).
 Times from lab_10 (T4): E1/E2 C1024 ~20-23 min/epoch -> 40 epochs ~13-15 h = 2 sessions; E3/E4 C184 ~7.5 min/epoch
--> ~5 h per seed; backend (S / C1 / C2) ~1 h per seed. One GPU session per account per round.
+-> ~5 h per seed; backend (S / C1 / C2) ~1 h per seed. One GPU session per account per wave.
 
-Round 1 (needs wave snn uploaded):
-  longquanph S-mel s1234-1236 + C2-mel s1234-1236 (ann_backend, ~6 h) | jselena C1-mel (shuffled) s1234-1236 (~3 h)
-  then leak_check.py on S-mel (local: keep the vox1 snn npz after the upload)
-Round 2 (needs waves zca + mel0/1/2 uploaded):
-  qphulong E1 s1234 | phlongquan E1 s1235 | phulongquan02 E1 s1236          (ECAPA C1024 log-mel 80, session 1 of 2)
+Two synchronized waves (user, 2026-12-10), every account pushed together:
+Wave 1 (~11.5 h):
+  qphulong E1 s1234 | phlongquan E1 s1235 | phulongquan02 E1 s1236             (ECAPA C1024 log-mel 80, session 1 of 2)
   quanphulong03 E2-mel s1234 | selenajexin E2-mel s1235 | jexinselena E2-mel s1236   (ECAPA C1024 on the mel SNN input)
-  jselena E3 s1234 + s1235 (~10 h) | longquanph E3 s1236 (~5 h)               (ECAPA C184 log-mel 80)
-Round 3 (after round 2): the 6 E1 / E2-mel runs resume in l11-ecapa-cont (same account, mounts round 2's output);
-  jselena E4-mel s1234 + s1235 | longquanph E4-mel s1236                      (ECAPA C184 on the mel SNN input)
-Round 4 only if round 3 does not finish an E1 / E2-mel run: a 3rd session resuming from l11-ecapa-cont.
+  longquanph S-mel + C2-mel + C1-mel (shuffled) s1234-1236 (ann_backend, ~9 h) -> then leak_check.py locally
+  jselena E3 s1234 + s1235 (~10 h)                                             (ECAPA C184 log-mel 80)
+Wave 2 (after wave 1, ~8.5 h): the 6 E1 / E2-mel runs resume in l11-ecapa-cont (same account, mounts wave 1's output);
+  qphulong's also runs E3 s1236 fresh after the resume, quanphulong03's E4-mel s1236 (same input kind, same session);
+  longquanph E4-mel s1234 | jselena E4-mel s1235 (l11-ecapa-e4)                (ECAPA C184 on the mel SNN input)
+Wave 3 only if wave 2 does not finish an E1 / E2-mel run: a 3rd session resuming from l11-ecapa-cont.
 
-  python prepare_gpu11.py --round 1            # build only, print the plan
-  python prepare_gpu11.py --round 1 --push     # USER'S GO ONLY
+  python prepare_gpu11.py --wave 1            # build only, print the plan
+  python prepare_gpu11.py --wave 1 --push     # USER'S GO ONLY
 """
 import argparse
 import json
@@ -41,40 +41,40 @@ S_FLAGS = "--version P2M_s0 --join P2M_s1,P2M_s2 --per-session-epoch 2"        #
 ARM = {"mel80": "E1", "zca80": "E2-mel"}
 
 
-def build_round(rnd):
+def build_wave(w):
     kds = []
-    if rnd == 1:
-        runs = [f"{S_FLAGS} --seed {s}" for s in SEEDS] + [f"--version C0M --per-session-epoch 2 --seed {s}" for s in SEEDS]
-        kds.append((A1, BA.build("F", False, 40, runs=runs, owner=A1), "lab_11 S-mel s1234-1236 + C2-mel s1234-1236"))
-        kds.append((A2, BA.build("F", False, 40, runs=[f"{S_FLAGS} --shuffle-weights --seed {s}" for s in SEEDS],
-                                 owner=A2), "lab_11 C1-mel (shuffled) s1234-1236"))
-    elif rnd == 2:
+    if w == 1:
         for acc, (inp, s) in BIG.items():
             kds.append((acc, BE.build([f"--input {inp} --arch c1024 --seed {s}"], acc, epochs=40),
                         f"lab_11 {ARM[inp]} s{s} session 1"))
+        runs = ([f"{S_FLAGS} --seed {s}" for s in SEEDS] + [f"--version C0M --per-session-epoch 2 --seed {s}" for s in SEEDS]
+                + [f"{S_FLAGS} --shuffle-weights --seed {s}" for s in SEEDS])
+        kds.append((A1, BA.build("F", False, 40, runs=runs, owner=A1), "lab_11 S-mel + C2-mel + C1-mel s1234-1236"))
         kds.append((A2, BE.build([f"--input mel80 --arch small --seed {s}" for s in SEEDS[:2]], A2, epochs=40),
                     "lab_11 E3 s1234 s1235"))
-        kds.append((A1, BE.build(["--input mel80 --arch small --seed 1236"], A1, epochs=40), "lab_11 E3 s1236"))
-    elif rnd in (3, 4):
-        src = f"{{acc}}/{BE.SLUG}" if rnd == 3 else f"{{acc}}/{CONT[0]}"
+    else:
+        src = f"{{acc}}/{BE.SLUG}" if w == 2 else f"{{acc}}/{CONT[0]}"
+        extra = {"qphulong": ("--input mel80 --arch small --seed 1236", "E3 s1236"),
+                 "quanphulong03": ("--input zca80 --arch small --seed 1236", "E4-mel s1236")} if w == 2 else {}
         for acc, (inp, s) in BIG.items():
-            kw = dict(slug=CONT[0], title=CONT[1]) if rnd == 3 else {}
+            kw = dict(slug=CONT[0], title=CONT[1]) if w == 2 else {}
+            fr, fr_note = extra.get(acc, ((), ""))
             kds.append((acc, BE.build([f"--input {inp} --arch c1024 --seed {s}"], acc, resume_from=src.format(acc=acc),
-                                      epochs=40, **kw), f"lab_11 {ARM[inp]} s{s} session {rnd - 1} (resume)"))
-        if rnd == 3:
-            kds.append((A2, BE.build([f"--input zca80 --arch small --seed {s}" for s in SEEDS[:2]], A2, epochs=40,
-                                     slug=E4_NB[0], title=E4_NB[1]), "lab_11 E4-mel s1234 s1235"))
-            kds.append((A1, BE.build(["--input zca80 --arch small --seed 1236"], A1, epochs=40, slug=E4_NB[0],
-                                     title=E4_NB[1]), "lab_11 E4-mel s1236"))
+                                      epochs=40, fresh=[fr] if fr else (), **kw),
+                        f"lab_11 {ARM[inp]} s{s} session {w} (resume)" + (f" + {fr_note}" if fr else "")))
+        if w == 2:
+            for acc, s in ((A1, 1234), (A2, 1235)):
+                kds.append((acc, BE.build([f"--input zca80 --arch small --seed {s}"], acc, epochs=40, slug=E4_NB[0],
+                                          title=E4_NB[1]), f"lab_11 E4-mel s{s}"))
     return kds
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--round", type=int, choices=(1, 2, 3, 4), required=True)
-    ap.add_argument("--push", action="store_true", help="push every notebook of the round (user's go only)")
+    ap.add_argument("--wave", type=int, choices=(1, 2, 3), required=True)
+    ap.add_argument("--push", action="store_true", help="push every notebook of the wave (user's go only)")
     a = ap.parse_args()
-    kds = build_round(a.round)
+    kds = build_wave(a.wave)
     for acc, kd, note in kds:
         meta = json.load(open(os.path.join(kd, "kernel-metadata.json")))
         print(f"{acc:14s} {meta['id']:48s} data {meta['dataset_sources']} kernels {meta['kernel_sources']} | {note}")
