@@ -97,7 +97,7 @@ Steps (HISTORY; superseded by "Phase 2 — agreed plan v3" below):
    Ready: `python launch.py --schedule kernels/schedule_L11_one.json` (set times with make_schedule11.py --start); fetch: `python fetch11.py --schedule kernels/schedule_L11_one.json --log kernels/launch_L11_one.log --out outputs_one`; `python verify11.py outputs_one/*`; `python flatten11.py outputs_one/* --dest upload` (38 x (4 npz + 10 frame files) = 532 files).
    RE-SCOPED (user, 2026-12-08): lab_11 = lab_10 re-run fresh with the SNN on mel. Arms S-mel, C1-mel, C2-mel, E1,
    E2-mel, E3, E4-mel, 3 seeds each; the wave also writes the ECAPA frames (fullscale.py --ecapa, vox2 --thirds), ~120 GB.
-   GPU: `python prepare_gpu11.py --round 1|2|3 [--push]` (push = user's go). No seed-1237 cochlea reruns.
+   GPU: `python prepare_gpu11.py --wave 1|2|3 [--push]` (was --round) (push = user's go). No seed-1237 cochlea reruns.
 7b. Upload (user): a new dataset version with ONLY these files (old files removed).
 7. Download and verify (go), then the user uploads the dataset.
 8. Backend smoke (allowed without go).
@@ -157,15 +157,21 @@ python flatten11.py --wave W outputs_W/* --dest upload                    # -> u
 then the user uploads upload/lab11-W/ (wave snn: a NEW version with every old file deleted; later waves add files),
 then the local copy is deleted (keep the vox1 snn npz for the leak check). Local disk <= ~30 GB at a time.
 
-### C. GPU (`prepare_gpu11.py --round N [--push]`; every push = the user's go; smokes allowed)
-| round | needs | runs |
-|---|---|---|
-| smoke | the matching upload | backend + ECAPA on the new dataset |
-| R1 | wave snn | longquanph S-mel x3 + C2-mel x3; jselena C1-mel x3; then leak check on S-mel (local) |
-| R2 | waves zca + mel0/1/2 | E1 x3, E2-mel x3 (6 accounts, session 1 of 2); jselena E3 s1234+s1235; longquanph E3 s1236 |
-| R3 | R2 | E1 / E2-mel resumes x6 (l11-ecapa-cont); jselena E4-mel s1234+s1235; longquanph E4-mel s1236 |
-| R4 | only if needed | a 3rd E1 / E2-mel session |
-~120 T4 hours in total, inside the 8 accounts' weekly quota.
+### C. GPU — 2 synchronized waves (user, 2026-12-10; replaces rounds R1-R4) (`prepare_gpu11.py --wave N [--push]`; push = the user's go)
+Data: main dataset (snn npz, zca, mel0) + `qphulong/snn-lab-11-temp-dataset` (mel1, mel2: adding them to the main
+dataset gave a Kaggle internal server error); E1 / E3 notebooks mount both (fake-mount check: mel80 93+7, zca80 31+7).
+| wave | account | runs | ~h |
+|---|---|---|---|
+| G1 | qphulong / phlongquan / phulongquan02 | E1 s1234 / s1235 / s1236, session 1 | 11.5 |
+| G1 | quanphulong03 / selenajexin / jexinselena | E2-mel s1234 / s1235 / s1236, session 1 | 11.5 |
+| G1 | longquanph | S-mel + C2-mel + C1-mel (shuffled) x3 (one notebook, 9 runs) -> leak check locally | ~8 |
+| G1 | jselena | E3 s1234 + s1235 | ~10 |
+| G2 | qphulong | E1 s1234 resume + E3 s1236 fresh (l11-ecapa-cont) | ~8.5 |
+| G2 | quanphulong03 | E2-mel s1234 resume + E4-mel s1236 fresh (l11-ecapa-cont) | ~8.5 |
+| G2 | other 4 big accounts | E1 / E2-mel resume (l11-ecapa-cont) | ~3.5 |
+| G2 | longquanph / jselena | E4-mel s1234 / s1235 (l11-ecapa-e4) | ~5 |
+| G3 | only if needed | a 3rd E1 / E2-mel session resuming from l11-ecapa-cont | |
+~20 h end to end. History: the R1-R4 round plan (R1 backends, R2 E1/E2/E3, R3 resumes + E4) was replaced before any GPU push.
 
 ### D. End
 Table of the 7 arms on mel next to lab_10's cochlea values, with the S-mel -> E1 gap split into method x capacity x
