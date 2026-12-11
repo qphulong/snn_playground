@@ -232,3 +232,15 @@ Same run, cochlea S (option A code): 0.76 s/window (front 0.092 vs mel 0.016; SN
 than E4 because its frames are data-bound (3 mel prefixes per window; ~2x the frame bytes of zca int8).
 Extraction (Kaggle CPU, from the wave smokes, s per row per worker): SNN wave 3.02 (S-mel + C2-mel features of a 30 s
 window incl. aug decode), zca frames 1.47, log-mel frames 2.4-2.7.
+
+## 2026-12-11 — lab_11 CLOSED (user: "close lab 11 and write this week report")
+**Verdict: POSITIVE for the front-end change.** The mel20 front end is at least as good as the cochlea for every arm that
+reads the SNN input, and better for all of them (S 0.0679 -> 0.0670, every seed; E2 0.0244 -> 0.0228; E4 0.0408 ->
+0.0393), at ~1/5 of the front-end compute (complexity11: front 0.016 vs 0.092 s per 30 s window). E1 / E3 reproduce
+lab_10, so the change is the front end. Unchanged: C2 (input co-activation) still beats S by ~0.005; the gap to E1 is
+method 1.71 x capacity 1.72 x input 1.29 (input factor down from 1.39). Leak check clean.
+- New default system for later labs: S-mel = F_sparse24x3, 2 passes, mel20 front end, every 30 s window, lab_09 backend.
+- Left in place: full/outputs_snn (vox1 npz, 825 MB), full/outputs_gpu (histories + 2 best ckpts), full/leak_data
+  (symlinks + 2 ckpts); Kaggle datasets: main (snn npz, zca, mel0) + snn-lab-11-temp-dataset (mel1, mel2; PUBLIC per API).
+- Leads (user's call): ablations on the final system (audio length, rates, hidden size, STDP rate, passes, networks),
+  standard VoxCeleb1-O/E/H trials, an op-count energy estimate, an over-time reader (the 1.71x method factor).
