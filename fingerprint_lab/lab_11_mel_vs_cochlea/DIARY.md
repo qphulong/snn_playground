@@ -189,3 +189,46 @@ end (`full/make_table11.py` -> `full/results/final_table11.json`; histories in `
   re-scoring reproduces Kaggle (0.0666); same-shard impostors 0.0674, cross-shard 0.0664 (C1-mel 0.1468 / 0.1444) ->
   **no leak**.
 Lab close / next step = the user's call.
+
+## Phase 2 full-detail table (2026-12-11; user asked: every comparable number, full arm names)
+Sources: `full/outputs_gpu/*/history_*.json` (best epoch on vox1, mean ± sd over seeds 1234-1236; GPU time = sum of
+train + eval seconds over 40 epochs on a Kaggle T4), `full/results/complexity11.json` (`complexity11.py`: 8 vox1 30 s
+windows, this machine's CPU, 1 thread, S-mel / S-cochlea (option A code) / E1 / E3 timed in the same run; E2-mel /
+E4-mel / C2-mel = parts sum, not run end to end), lab_10 numbers from its final table.
+
+**Arms**
+| arm | full name | input | model |
+|---|---|---|---|
+| S-mel | STDP fingerprint + attention backend | mel20 -> dB -> ZCA -> ON/OFF + onset, 80 input neurons at 1 ms | 3 x F_sparse24 STDP networks x 2 passes (no labels) -> weights + rates -> AttnNet backend |
+| C1-mel | S-mel with weights shuffled across speakers (control) | same | same backend; each clip keeps its own rates, gets another speaker's weights |
+| C2-mel | input co-activation C0 + attention backend (control) | same SNN input, whole clip | offline co-activation summary (no STDP) -> same backend family |
+| E1 | ECAPA-TDNN C1024 on log-mel 80 | log-mel 80 (ECAPA recipe) | ECAPA-TDNN C=1024, D=1536 |
+| E2-mel | ECAPA-TDNN C1024 on the SNN's mel input | the S-mel input at 10 ms (80 channels) | ECAPA-TDNN C=1024 |
+| E3 | ECAPA-TDNN C184 (small, = backend size) on log-mel 80 | log-mel 80 | ECAPA-TDNN C=184 |
+| E4-mel | ECAPA-TDNN C184 on the SNN's mel input | S-mel input | ECAPA-TDNN C=184 |
+
+**Accuracy (vox1, 33,055 rows, 1,251 speakers)**
+| arm | EER | EER leaky | minDCF p0.01 | minDCF p0.05 | rank-1 | best epoch | lab_10 EER (cochlea) | mel/cochlea |
+|---|---|---|---|---|---|---|---|---|
+| S-mel | 0.0670 ± 0.0004 | 0.0662 ± 0.0004 | 0.521 ± 0.002 | 0.363 ± 0.002 | 0.843 | 33 / 29 / 39 | 0.0679 ± 0.0003 | 0.987 |
+| C1-mel | 0.1448 ± 0.0002 | 0.1432 ± 0.0002 | 0.882 ± 0.004 | 0.739 ± 0.007 | 0.488 | 6 / 6 / 10 | 0.1508 (1 seed) | 0.960 |
+| C2-mel | 0.0619 ± 0.0001 | 0.0612 ± 0.0001 | 0.492 ± 0.004 | 0.339 ± 0.003 | 0.866 | 32 / 31 / 26 | 0.0624 ± 0.0002 | 0.992 |
+| E1 | 0.0177 ± 0.0003 | 0.0174 ± 0.0003 | 0.171 ± 0.002 | 0.105 ± 0.002 | 0.990 | 39 / 39 / 38 | 0.0175 ± 0.0001 | 1.010 |
+| E2-mel | 0.0228 ± 0.0003 | 0.0226 ± 0.0004 | 0.232 ± 0.002 | 0.142 ± 0.002 | 0.981 | 39 / 38 / 38 | 0.0244 ± 0.0004 | 0.936 |
+| E3 | 0.0327 ± 0.0010 | 0.0323 ± 0.0009 | 0.319 ± 0.010 | 0.202 ± 0.006 | 0.968 | 39 / 39 / 38 | 0.0332 ± 0.0007 | 0.986 |
+| E4-mel | 0.0393 ± 0.0002 | 0.0388 ± 0.0002 | 0.381 ± 0.002 | 0.245 ± 0.001 | 0.950 | 39 / 39 / 38 | 0.0408 ± 0.0005 | 0.962 |
+
+**Size and cost**
+| arm | backprop weights | no-label (STDP) weights | AAM (training only) | front end MAC/s | encoder | GPU train min/epoch (+eval) | GPU h per seed | CPU s per 30 s window (1 thread) | lab_10 CPU s/window |
+|---|---|---|---|---|---|---|---|---|---|
+| S-mel | 0.63M (634,881) | 5,760 | 1.56M | 1.78M (mel20) + 0.12M | SNN 1.11M events/s (1,723 input + 1,500 hidden spikes/s); backend 2.14M MAC per embedding | 1.15 (+0.03) | 0.79 | **0.67** = decode 0.32 + front 0.016 + current 0.037 + SNN 0.286 + backend 0.015 | 0.85 (option A) / 1.84 orig. |
+| C1-mel | 0.63M | (shuffled) | 1.56M | same | same | 1.15 (+0.03) | 0.79 | = S-mel | – |
+| C2-mel | 0.64M (lab_10) | 0 | ~1.56M | same | offline co-activation (no SNN) | 1.23 (+0.04) | 0.85 | ~0.39 (parts sum: decode + front + current + backend) | not measured |
+| E1 | 15.4M (15,444,544) | 0 | 1.17M | 3.32M (log-mel 80) | 1.40G MAC/s of audio | 16.3 (+5.9) | 14.5-15.0 (2 sessions) | **1.26** = decode 0.32 + log-mel 0.009 + ECAPA 0.94; GPU b1 0.014 s | 1.52 |
+| E2-mel | 15.4M | 0 | 1.17M | 1.78M + 0.12M | 1.40G MAC/s | 15.9 (+5.4) | 13.7-14.8 (2 sessions) | ~1.27 (parts sum); GPU b1 0.016 s | ~1.6 |
+| E3 | 0.65M (652,879) | 0 | 1.17M | 3.32M | 51.3M MAC/s | 6.1 (+1.4) | 4.9-5.0 | **0.39** = decode 0.32 + log-mel 0.009 + ECAPA 0.061; GPU b1 0.007 s | 0.40 |
+| E4-mel | 0.65M | 0 | 1.17M | 1.78M + 0.12M | 51.3M MAC/s | 2.5 (+0.8) | 2.2 | ~0.39 (parts sum); GPU b1 0.009 s | ~0.5 |
+Same run, cochlea S (option A code): 0.76 s/window (front 0.092 vs mel 0.016; SNN 0.294 vs 0.286). E3 GPU h higher
+than E4 because its frames are data-bound (3 mel prefixes per window; ~2x the frame bytes of zca int8).
+Extraction (Kaggle CPU, from the wave smokes, s per row per worker): SNN wave 3.02 (S-mel + C2-mel features of a 30 s
+window incl. aug decode), zca frames 1.47, log-mel frames 2.4-2.7.

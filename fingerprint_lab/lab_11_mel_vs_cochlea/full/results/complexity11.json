@@ -1,0 +1,42 @@
+{
+ "windows": 8,
+ "threads": 1,
+ "decode_s": 0.3162582586251119,
+ "time_s_per_30s_window": {
+  "mel_front": 0.01607657799968365,
+  "mel_current": 0.03746634374965652,
+  "mel_snn": 0.28581009262506996,
+  "backend": 0.014941437125798984,
+  "coch_front": 0.09247654599994348,
+  "coch_current": 0.04049138762457005,
+  "coch_snn": 0.2938711311253428,
+  "logmel": 0.008688393000284123,
+  "ecapa_c1024": 0.9359224397503567,
+  "ecapa_small": 0.06068011437582754
+ },
+ "totals": {
+  "S_mel": 0.670552710125321,
+  "S_coch_optionA": 0.7580387605007672,
+  "E1": 1.2608690913757528,
+  "E3": 0.3856267660012236
+ },
+ "S_mel": {
+  "weights_backprop": 634881,
+  "weights_aam_training_only": 1564672,
+  "weights_no_labels": 5760,
+  "front_end_macs_per_s": {
+   "mel20": 1775400.0,
+   "rest": 120000
+  },
+  "snn_events_per_s": {
+   "syn_in_to_hid": 248043.4358085944,
+   "syn_inhibition": 69000.6426415883,
+   "stdp_updates": 488045.6710836842,
+   "neuron_updates": 304000.0
+  },
+  "snn_events_per_s_total": 1109089.749533867,
+  "input_spikes_per_s": 1722.5238597819057,
+  "hidden_spikes_per_s_all_72": 1500.013970469311,
+  "backend_macs_per_embedding": 2143744.0
+ }
+}
