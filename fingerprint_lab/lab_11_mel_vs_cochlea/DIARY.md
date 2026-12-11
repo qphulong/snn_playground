@@ -143,3 +143,49 @@ Step 6 total: 72/72 sessions, ~30.0 GB. Not downloaded yet (step 7 waits for the
 - GPU rounds re-ordered: R1 (after snn) longquanph S-mel x3 + C2-mel x3, jselena C1-mel x3, leak check; R2 (after zca +
   mel0-2) E1 x3, E2-mel x3, jselena E3 s1234/5, longquanph E3 s1236; R3 resumes x6, jselena E4-mel s1234/5, longquanph
   E4-mel s1236. Next: wave snn waits for the user's go.
+
+## Phase 2 run log (2026-12-09 .. 12-11): extraction waves, GPU waves, incidents
+- Waves snn / zca / mel0 / mel1 / mel2: 38 / 38 / 38 / 31 / 31 sessions, all COMPLETE, verify ALL OK on every wave
+  (verify11 fix 8734b04: frame waves now accept each session's fullscale.py + calibration copies, exit 1 on problems).
+  mel0-2 ran overnight via chain11.sh (no failures). Dataset: main `vox1and2-fingerprints-tripletstdp` = snn npz + zca
+  + mel0 (760 files, 78.1 GB); adding mel1 gave a Kaggle internal server error -> mel1 + mel2 in
+  `snn-lab-11-temp-dataset` (496 files, 47.0 GB).
+- GPU re-planned by the user into 2 synchronized waves; then (user: 2 GPU sessions per account) the fresh E3 s1236 /
+  E4-mel x3 moved to each account's 2nd slot (wave 12); wave 2 = 6 E1 / E2-mel resumes only.
+- G1 incidents (no training lost): (1) ann_backend's family check knew only P2_* / C0 -> all 9 backend runs stopped at
+  start; fixed to accept P2M_* / C0M (de0ee0e). (2) E1 / E3 notebooks assumed both datasets mount under one parent;
+  non-owner accounts mount the temp dataset at /kaggle/input/<slug> -> 3 sessions failed at start; fixed with a
+  /kaggle/input/** glob, checked on owner / other / flat fake mounts, then Kaggle smokes on phlongquan (93+7 mel
+  parts) and longquanph (3 backend arms) passed; the 4 sessions re-pushed. My error: I had reported the lab_11 backend
+  smoke (step 8) as done; it had never run on lab_11 names.
+- WSL crashed overnight (local checks lost, Kaggle unaffected): the 6 resumes went out at 08:24 instead of ~04:00.
+  Every resume continued from its checkpoint (epoch 30-33 done); all 21 runs reached 40 epochs.
+
+## Phase 2 RESULT (2026-12-11): 7 arms x 3 seeds, mel front end vs lab_10's cochlea
+Best vox1 EER per seed (s1234 / s1235 / s1236), mean ± sd; minDCF(0.01) mean; lab_10 = same arm on the cochlea front
+end (`full/make_table11.py` -> `full/results/final_table11.json`; histories in `full/outputs_gpu/`).
+
+| arm | best EER per seed | mean ± sd | minDCF0.01 | lab_10 cochlea | mel / cochlea |
+|---|---|---|---|---|---|
+| S-mel (STDP fingerprint, backend) | 0.0666 / 0.0671 / 0.0673 | 0.0670 ± 0.0004 | 0.521 | 0.0679 ± 0.0003 | 0.987 |
+| C1-mel (shuffled weights) | 0.1447 / 0.1450 / 0.1446 | 0.1448 ± 0.0002 | 0.882 | 0.1508 (1 seed) | 0.960 |
+| C2-mel (input co-activation) | 0.0620 / 0.0618 / 0.0620 | 0.0619 ± 0.0001 | 0.492 | 0.0624 ± 0.0002 | 0.992 |
+| E1 (ECAPA C1024, log-mel 80) | 0.0177 / 0.0173 / 0.0179 | 0.0177 ± 0.0003 | 0.171 | 0.0175 ± 0.0001 | 1.010 |
+| E2-mel (ECAPA C1024, SNN input) | 0.0232 / 0.0228 / 0.0225 | 0.0228 ± 0.0003 | 0.232 | 0.0244 ± 0.0004 | 0.936 |
+| E3 (ECAPA C184, log-mel 80) | 0.0337 / 0.0327 / 0.0318 | 0.0327 ± 0.0010 | 0.319 | 0.0332 ± 0.0007 | 0.986 |
+| E4-mel (ECAPA C184, SNN input) | 0.0391 / 0.0394 / 0.0393 | 0.0393 ± 0.0002 | 0.381 | 0.0408 ± 0.0005 | 0.962 |
+
+- E1 / E3 do not use the SNN front end (same input as lab_10): 0.0177 vs 0.0175 and 0.0327 vs 0.0332 = the re-run
+  reproduces lab_10 within ~1 sd -> the changes below come from the front end, not from a different run.
+- S-mel 0.0670 vs cochlea 0.0679: lower on every seed, ~2-3 sd of either arm (-1.3 %).
+- Shuffled-weights gap 0.0778 (lab_10 0.0829): the weights still carry the identity the backend uses; the shuffled
+  control is also better on mel (more is in the rates), so the gap is a bit smaller.
+- C2-mel 0.0619 still beats S-mel by 0.0051 (lab_10 0.0055): the ordering S > C2 is unchanged.
+- The SNN-input ECAPA arms gain most: E2-mel 0.0228 vs 0.0244 (-6.4 %), E4-mel 0.0393 vs 0.0408 (-3.8 %).
+- Gap S-mel -> E1 x3.79 (lab_10 x3.88) = method x1.71 (S-mel / E4-mel; lab_10 1.66) x capacity x1.72 (E4-mel / E2-mel;
+  1.67) x input x1.29 (E2-mel / E1; 1.39). The mel front end shrinks the input factor; method and capacity unchanged.
+- Leak check S-mel s1234 (`full/results/leak_check_Smel.json`, CPU ~7 min, 33,055 rows, 1,251 speakers, chance 0.162):
+  shard decoding input rates 0.177, hidden 0.175, weights 0.166, input+hidden 0.177 -> weights not above the input;
+  re-scoring reproduces Kaggle (0.0666); same-shard impostors 0.0674, cross-shard 0.0664 (C1-mel 0.1468 / 0.1444) ->
+  **no leak**.
+Lab close / next step = the user's call.
