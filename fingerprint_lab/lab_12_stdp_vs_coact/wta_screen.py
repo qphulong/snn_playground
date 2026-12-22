@@ -111,7 +111,8 @@ def main():
     name, H, inh, target = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
     over = {k: (v if k in ("init", "cache", "mode", "pass_order") else float(v)) for k, v in (a.split("=") for a in sys.argv[5:])}
     init = over.pop("init", "rand")
-    exc_fixed = over.pop("exc", None)     # lab_08_pass_protocol: a given exc_scale (no calibration)
+    exc_fixed = over.pop("exc", None)
+    cal_hi = float(over.pop("cal_hi", 64.0))   # lab_12: upper end of the exc_scale search (big H needs more than 64)     # lab_08_pass_protocol: a given exc_scale (no calibration)
     cache = os.path.join(HERE, over.pop("cache")) if "cache" in over else CACHE
     ms = int(over.pop("ms", 0))
     in_gain = float(over.pop("in_gain", IN_GAIN))     # lab_11: input-rate knob per front end (default = the cochlea's)
@@ -175,7 +176,7 @@ def main():
     WP._W0["x"] = w0
     WP._W0["fixed"] = w0
     if exc_fixed is None:
-        exc, hz = WP.calibrate(H, inh, cal_cur, target, **over, init="x", alpha=alpha)
+        exc, hz = WP.calibrate(H, inh, cal_cur, target, hi=cal_hi, **over, init="x", alpha=alpha)
     else:
         exc, hz = float(exc_fixed), float("nan")
     log(f"[{name}] exc_scale {exc:.3f} -> hidden {hz:.2f} Hz (target {target})")

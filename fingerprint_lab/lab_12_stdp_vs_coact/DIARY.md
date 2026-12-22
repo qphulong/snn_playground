@@ -84,3 +84,11 @@ Single seeds H48_s0/1/2 lda 0.1318 / 0.1335 / 0.1329, mlp 0.1275 / 0.1312 / 0.13
 joinH48 (11,520 dims): lda 0.1256 / mlp 0.1285 ± 0.0020 vs H24 trio 0.1304 / 0.1332 -> better on both by ~0.005.
 Gap to C2 (0.1165 / 0.1223): 0.014 / 0.011 -> 0.009 / 0.006. Closer, NOT a match (rule: within 0.003).
 Capacity-matched (144 neurons each): H48 trio beats the 6-routing join on mlp (0.1285 vs 0.1383), ties on lda.
+
+## 2026-12-23 04:50 — H96 trio CONFOUNDED (rate), re-run queued; H192 stopped
+H96_s0/1/2 calibration hit the top of the exc_scale search (64): hidden 16.8 / 16.9 / 16.7 Hz instead of 20.
+Numbers kept for the record, not for the verdict: single seeds lda 0.1310 / 0.1315 / 0.1305, mlp 0.1274 / 0.1312 /
+0.1301; joinH96 (23,040 dims) lda 0.1225 / mlp 0.1281 ± 0.0050.
+Fix: `wta_screen.py cal_hi=` (upper end of the search; default 64 = unchanged). H192_s0 (same problem) stopped by me
+after ~2 min (PIDs of my own run_lab12e/f + its workers). Phase G (run_lab12g.sh): H96r trio with cal_hi=512 + join,
+compare12 for H96r / H48 / base, then H192_s0 with cal_hi=1024.
