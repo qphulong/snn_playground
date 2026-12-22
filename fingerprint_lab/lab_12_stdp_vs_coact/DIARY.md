@@ -72,3 +72,9 @@ weights vs C2's 3,240 numbers (both read through 200 PCA dims per block).
 | CENA5 (cen=1, alpha 0.5) | 0.1621 | 0.1496 |
 Subtracting each trace's running mean (the local analogue of C2's centring) costs ~0.015-0.02 on both readers.
 The uncentred rule's rate-driven potentiation is useful here; centring is not the way to C2. Idea dropped.
+
+## 2026-12-23 02:43 — phase C1 done: 6 routings (H24 x 6 = 144 neurons) MIXED
+Single seeds X_s3/4/5: lda 0.1433 / 0.1419 / 0.1396, mlp 0.1410 / 0.1419 / 0.1362 (seed 0..2: 0.1448 / 0.1359 etc.).
+join6 (11,520 dims, 200 PCA): lda 0.1263 / mlp 0.1383 ± 0.0021 vs trio 0.1304 / 0.1332 -> lda better, mlp worse.
+More independent routings do not give what more neurons per network gives (H48 single seed 0.1318 / 0.1275).
+Same neuron count as an H48 trio, so the H48 trio (queued) is the capacity-matched comparison.
