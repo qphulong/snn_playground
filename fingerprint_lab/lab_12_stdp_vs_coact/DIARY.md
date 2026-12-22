@@ -35,3 +35,6 @@ Reading:
 - A2 input rates: no clear gain (mlp -0.003, lda +0.003). Not the gap.
 - A3 timing: a 10 ms lag adds to C2 (0.1115 / 0.1158, better on both readers) -> the input does carry lag information,
   and lagged C2 is a STRONGER control than C2. The bar for STDP rises to ~0.112 if lagged C2 is the comparison.
+
+## 2026-12-22 22:42 — R0 reproduces lab_11 M20_s0 exactly (Wraw identical, weights lda 0.1448 / mlp 0.1359)
+Queue: phase B (12 more arms, ~14 min each, H48 / LR ~2x) -> B2 centred (run_lab12b.sh) -> C1 6 routings (run_lab12c.sh).
