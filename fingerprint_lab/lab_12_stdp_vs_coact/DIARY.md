@@ -62,3 +62,13 @@ Reading: only capacity helps. Coverage through weaker competition HURTS (inhibit
 depression balance and step noise do nothing. Fits phase A (trio ~ C2 cut to 8 patterns): more neurons = more patterns.
 Next (queued, run_lab12d.sh after B2 / C1): H48 trio + join, H96 trio + join. Caveat to report: H48 trio = 11,520
 weights vs C2's 3,240 numbers (both read through 200 PCA dims per block).
+
+## 2026-12-23 02:03 — phase B2 done: centred STDP NEGATIVE (all exit 0, hidden 20 Hz)
+| arm | lda | mlp |
+|---|---|---|
+| R0 base | 0.1448 | 0.1359 |
+| CEN (cen=1, tau_bar 1 s) | 0.1596 | 0.1544 |
+| CEN3 (tau_bar 0.3 s) | 0.1633 | 0.1551 |
+| CENA5 (cen=1, alpha 0.5) | 0.1621 | 0.1496 |
+Subtracting each trace's running mean (the local analogue of C2's centring) costs ~0.015-0.02 on both readers.
+The uncentred rule's rate-driven potentiation is useful here; centring is not the way to C2. Idea dropped.
