@@ -78,3 +78,9 @@ Single seeds X_s3/4/5: lda 0.1433 / 0.1419 / 0.1396, mlp 0.1410 / 0.1419 / 0.136
 join6 (11,520 dims, 200 PCA): lda 0.1263 / mlp 0.1383 ± 0.0021 vs trio 0.1304 / 0.1332 -> lda better, mlp worse.
 More independent routings do not give what more neurons per network gives (H48 single seed 0.1318 / 0.1275).
 Same neuron count as an H48 trio, so the H48 trio (queued) is the capacity-matched comparison.
+
+## 2026-12-23 03:20 — H48 trio done
+Single seeds H48_s0/1/2 lda 0.1318 / 0.1335 / 0.1329, mlp 0.1275 / 0.1312 / 0.1324 (H24: 0.1448/0.1359, lab_11 s1/s2).
+joinH48 (11,520 dims): lda 0.1256 / mlp 0.1285 ± 0.0020 vs H24 trio 0.1304 / 0.1332 -> better on both by ~0.005.
+Gap to C2 (0.1165 / 0.1223): 0.014 / 0.011 -> 0.009 / 0.006. Closer, NOT a match (rule: within 0.003).
+Capacity-matched (144 neurons each): H48 trio beats the 6-routing join on mlp (0.1285 vs 0.1383), ties on lda.
