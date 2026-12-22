@@ -92,3 +92,11 @@ Numbers kept for the record, not for the verdict: single seeds lda 0.1310 / 0.13
 Fix: `wta_screen.py cal_hi=` (upper end of the search; default 64 = unchanged). H192_s0 (same problem) stopped by me
 after ~2 min (PIDs of my own run_lab12e/f + its workers). Phase G (run_lab12g.sh): H96r trio with cal_hi=512 + join,
 compare12 for H96r / H48 / base, then H192_s0 with cal_hi=1024.
+
+## 2026-12-23 06:20 — H96r trio (20 Hz) done: no gain over H48
+Hidden 19.88 / 19.96 / 20.11 Hz (cal_hi=512). Single seeds lda 0.1335 / 0.1331 / 0.1335, mlp 0.1285 / 0.1305 / 0.1327
+(H48: 0.1318 / 0.1335 / 0.1329, 0.1275 / 0.1312 / 0.1324) -> tie.
+joinH96r (23,040 dims, 200 PCA per block): lda 0.1244 / mlp 0.1322 ± 0.0076 (seeds 0.1307 / 0.1254 / 0.1404) vs
+joinH48 0.1256 / 0.1285 ± 0.0020 -> lda tie, mlp worse and noisy. Capacity gain stops at 48 neurons per network
+(at this reader). The 16.8 Hz H96 (0.1225 / 0.1281) looked slightly better: a lower hidden rate may help at H96;
+not tested, noted only.
