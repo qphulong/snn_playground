@@ -38,3 +38,27 @@ Reading:
 
 ## 2026-12-22 22:42 — R0 reproduces lab_11 M20_s0 exactly (Wraw identical, weights lda 0.1448 / mlp 0.1359)
 Queue: phase B (12 more arms, ~14 min each, H48 / LR ~2x) -> B2 centred (run_lab12b.sh) -> C1 6 routings (run_lab12c.sh).
+
+## 2026-12-23 01:27 — phase B done (12 single-seed arms, routing seed 0, all exit 0, hidden 20 Hz, no silent neurons)
+Weights EER (lda / mlp), paired with R0 = 0.1448 / 0.1359. Rule: mlp better by >= 0.003, lda not worse by > 0.003.
+
+| arm | change | lda | mlp | verdict |
+|---|---|---|---|---|
+| R0 | base | 0.1448 | 0.1359 | — |
+| I05 | inh 0.5 | 0.1469 | 0.1430 | worse |
+| I02 | inh 0.25 | 0.1500 | 0.1576 | worse |
+| A05 | alpha 0.5 | 0.1502 | 0.1332 | mixed (lda worse) |
+| A09 | alpha 0.9 | 0.1408 | 0.1377 | mixed (mlp worse) |
+| T10 | STDP window 10 ms | 0.1450 | 0.1362 | tie |
+| T40 | STDP window 40 ms | 0.1433 | 0.1379 | tie |
+| K16 | 16 strong inputs | 0.1423 | 0.1420 | mlp worse |
+| K4 | 4 strong inputs | 0.1435 | 0.1353 | tie |
+| RA10 | depression ratio 1.0 | 0.1444 | 0.1369 | tie |
+| RA14 | depression ratio 1.4 | 0.1450 | 0.1363 | tie |
+| H48 | 48 hidden neurons | **0.1318** | **0.1275** | **PASS** (-0.013 / -0.008) |
+| LR | lr 0.1, 4 passes | 0.1454 | 0.1365 | tie |
+
+Reading: only capacity helps. Coverage through weaker competition HURTS (inhibition is doing useful work); window,
+depression balance and step noise do nothing. Fits phase A (trio ~ C2 cut to 8 patterns): more neurons = more patterns.
+Next (queued, run_lab12d.sh after B2 / C1): H48 trio + join, H96 trio + join. Caveat to report: H48 trio = 11,520
+weights vs C2's 3,240 numbers (both read through 200 PCA dims per block).
