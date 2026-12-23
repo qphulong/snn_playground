@@ -267,11 +267,59 @@ def score():
     run("best_trioH48", sets[best] + ("WJ",))
 
 
+def score_norm():
+    """phase H2: the raw weights are rate-dominated (F_AB grows with rate_A x rate_B). Rescale with the two input rates
+    only (what a synapse can track locally; counts n_A, n_B per pass, T steps):
+      N1  F_AB / sqrt(n_A n_B)                                   (rate-normalised)
+      N2  (F_AB - E_AB) / sqrt(n_A n_B),  E_AB = n_B n_A / T * d / (1 - d)   (minus the chance level, d = exp(-1/tau))
+    then W = apre N + apost N^T, as the raw rule. Sets with input rates (C2 has them)."""
+    import evaluate as EV
+    f = np.load(os.path.join(HERE, "runs", "c0_M20.npz"))
+    p = np.load(NPZ)
+    z0, _ = C0.trio_weights(["H48_s0", "H48_s1", "H48_s2"])
+    assert np.array_equal(f["idx"], p["idx"]) and np.array_equal(f["idx"], z0["idx"])
+    n = f["in_counts"].astype(np.float64)                      # (clips, 80) spikes in one pass
+    d = dict(IA=EV._norm_act(f["in_counts"].astype(np.float32)), C0all=f["C0all"],
+             pid=z0["person_ids"].astype(str), sid=z0["session_ids"].astype(str),
+             split=z0["split"].astype(str), aug=z0["aug"].astype(bool))
+    Tms = np.load(os.path.join(HERE, "runs", "wta_H48_s0.npz"))["T"].astype(np.float64)   # clip length (steps)
+    sq = np.sqrt(n[:, :, None] * n[:, None, :]) + 1e-9
+    sets = {}
+    for tau in TAUS:
+        F = np.zeros((len(n), 80, 80)); F[:, OFF] = p[f"F{tau}"] * (Tms[:, None] / 1000.0)   # back to per pass
+        dd = np.exp(-1.0 / tau)
+        E = n[:, :, None] * n[:, None, :] / Tms[:, None, None] * dd / (1 - dd)
+        for nm, N in (("N1", F / sq), ("N2", (F - E) / sq)):
+            W = APRE * N + APOST * N.transpose(0, 2, 1)
+            d[f"{nm}_{tau}"] = W[:, OFF].astype(np.float32)
+            d[f"{nm}S_{tau}"] = (W + W.transpose(0, 2, 1))[:, IU[0], IU[1]].astype(np.float32)
+            EV.PCA_DIMS[f"{nm}_{tau}"] = EV.PCA_DIMS[f"{nm}S_{tau}"] = 200
+            sets[f"{nm}_{tau}_rates"] = (f"{nm}_{tau}", "IA")
+        sets[f"N2S_{tau}_rates"] = (f"N2S_{tau}", "IA")
+    EV.PCA_DIMS["C0all"] = 200
+    tr = (d["split"] == "train") & ~d["aug"]
+    te = (d["split"] == "test") & ~d["aug"]
+    out = dict(dims={}, lda={}, mlp={})
+    path = os.path.join(HERE, "results", "inpair12_norm.json")
+    for name, blk in sets.items():
+        out["dims"][name] = int(sum(d[b].shape[1] for b in blk))
+        Em = EV.LDAReader().fit(d, blk, tr).embed(d, te)
+        e, sd = EV.eer_with_floor(Em, d["pid"][te], d["sid"][te])
+        v = [EV.mlp_eer(d, blk, s) for s in (1, 2, 3)]
+        out["lda"][name] = dict(eer=e, sd=sd)
+        out["mlp"][name] = dict(eer=float(np.mean(v)), sd=float(np.std(v, ddof=1)), seeds=v)
+        log(f"[norm] {name:14s} dims {out['dims'][name]:6d} lda {e:.4f} (±{sd:.4f})  mlp {np.mean(v):.4f} ± "
+            f"{np.std(v, ddof=1):.4f} {np.round(v, 4).tolist()}")
+        json.dump(out, open(path, "w"), indent=1)
+
+
 def main():
     from screen import split, zca_cal
     cmd = sys.argv[1]
     if cmd == "score":
         return score()
+    if cmd == "norm":
+        return score_norm()
     entries = split()
     cal = zca_cal(entries, None, os.path.dirname(CACHE))
     if cmd == "check":

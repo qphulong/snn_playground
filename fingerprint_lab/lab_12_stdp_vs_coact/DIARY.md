@@ -116,3 +116,50 @@ Verdict against the PLAN rule: no MATCH (best STDP H48 trio is 0.009 / 0.006 beh
 STDP still adds a little to C2 on lda (0.1165 -> ~0.109) and much less on mlp.
 H192_s0 was mid-calibration when the user said stop; I killed run_lab12g.sh (PID 298040) and its 5 H192 workers by PID.
 No H192 result.
+
+## 2026-12-23 08:57 — phase H idea 2: input -> input STDP layer (6,320 synapses, learn only), first scoring
+Check (inpair12.py check): replayed input spikes = Network.run counts and 10 ms frames exactly; F by matrix vs event loop
+rel diff 2e-7. Build 6000 clips in 6 min.
+| set (+ "rates" = 80 input rates appended) | lda | mlp |
+|---|---|---|
+| C2 (c0all) | 0.1165 | 0.1223 |
+| C2 + 10 ms lag | 0.1115 | 0.1158 |
+| raw pair STDP P10 / P20 / P40 | 0.1691 / 0.1612 / 0.1596 | 0.1511 / 0.1510 / 0.1509 |
+| P10 / P20 / P40 + rates | 0.1679 / 0.1625 / 0.1592 | 0.1581 / 0.1495 / 0.1464 |
+| symmetric part PS20 + rates | 0.1531 | 0.1467 |
+| antisymmetric part PA20 + rates | 0.1598 | 0.1640 |
+| soft-bound rule SB / + rates | 0.1800 / 0.1571 | 0.1847 / 0.1728 |
+| kernel C2 (same window, z-scored spikes) K10 / K20 / K40 + rates | 0.1154 / 0.1133 / 0.1156 | 0.1183 / 0.1191 / 0.1180 |
+| best pair (PS20_rates) + C2 | 0.1171 | 0.1229 |
+| best pair + H48 trio | 0.1217 | 0.1342 |
+Reading: the raw STDP weights are far worse than both C2 and the hidden trio, but the SAME window on z-scored spikes
+beats C2 by ~0.003 on both readers (K20: -0.0032 / -0.0032; at the MATCH/WIN edge). The timing information is there;
+the raw weights are swamped by the rates (F_AB grows with rate_A x rate_B, the readers cannot undo a product).
+Soft bounds make it worse (weights saturate toward rate-set values). Next (H2, run alongside the queue): rescale
+F by the two input rates only (sqrt(n_A n_B)), with and without the chance level subtracted.
+
+## 2026-12-23 12:10 — phase H idea 1 (weights over time) SG24 done; SG48 reader killed (memory); controls queued
+Trios with snap_seg=6 (exact: test_seg_exact.py PASS; w diff 1e-16 = summation order). SG24_s0..2 lda 0.1448 / 0.1440
+/ 0.1444, mlp 0.1359 / 0.1384 / 0.1373 (= M20 seeds); SG48_s0..2 = H48 seeds (0.1318 / 0.1335 / 0.1329, 0.1275 / 0.1312 /
+0.1324). Hidden 19.95-20.11 Hz.
+seq12 SG24 (blocks of 200 PCA dims for lda; the mlp reads raw features with BatchNorm, no PCA):
+| set | lda | mlp |
+|---|---|---|
+| final trio (= join M20) | 0.1304 | 0.1332 |
+| 6 pieces (34,560 dims) | 0.1204 | 0.1546 |
+| final + spread over pieces | 0.1469 | 0.1531 |
+| final + drift (last - first) | 0.1871 | 0.1685 |
+| first piece / last piece | 0.1914 / 0.1825 | 0.1599 / 0.1639 |
+| C2 whole clip | 0.1165 | 0.1223 |
+| C2 on the same 6 pieces | 0.1473 | 0.1455 |
+| C2 + spread / + drift | 0.1200 / 0.1265 | 0.1304 / 0.1349 |
+Reading: on lda the STDP pieces beat the final trio by 0.010 while C2 pieces lose 0.031 to whole-clip C2; mlp gets worse
+for both (34k raw dims). Needs the
+dims control (6 x 200 PCA dims vs 200; the trio at PCA 400 was 0.1273). Queued: ctrl12 dims (final trio and C2 at one
+block of 1200 PCA dims; SG48 pieces). seq12 SG48 exit 137 (out of memory: ran next to inpair12 norm); its "final"
+line 0.1256 / 0.1285 = joinH48 (check OK).
+Idea 2 H2 so far (rate-normalised pair weights, N1 = F/sqrt(n_A n_B), N2 = minus chance, + rates):
+N1_10 0.1613 / 0.1556, N2_10 0.1585 / 0.1576, N2S_10 (symmetric part of N2) 0.1140 / 0.1792, N1_20 0.1562 / 0.1449,
+N2_20 0.1533 / 0.1431. N2S_10 lda beats C2 (0.1165) but its mlp is far off: outliers from small counts suspected (mlp
+standardises raw features with BatchNorm). Queued: ctrl12 clip (same features clipped to the train 1..99th percentile).
+Note: inpair12 norm ran 40 min per set next to the trio runs (I started it in parallel; should have queued it).
