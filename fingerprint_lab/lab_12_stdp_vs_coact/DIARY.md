@@ -100,3 +100,19 @@ joinH96r (23,040 dims, 200 PCA per block): lda 0.1244 / mlp 0.1322 ± 0.0076 (se
 joinH48 0.1256 / 0.1285 ± 0.0020 -> lda tie, mlp worse and noisy. Capacity gain stops at 48 neurons per network
 (at this reader). The 16.8 Hz H96 (0.1225 / 0.1281) looked slightly better: a lower hidden rate may help at H96;
 not tested, noted only.
+
+## 2026-12-23 ~07:10 — compares done; run STOPPED by user; lab_12 screen verdict so far
+compare12 (lda / mlp; mlp numbers for *_pca400 equal the PCA-200 ones, i.e. the MLP path ignores that PCA setting):
+| set | M20 (H24) | H48 | H96r |
+|---|---|---|---|
+| STDP trio | 0.1304 / 0.1332 | 0.1256 / 0.1285 | 0.1244 / 0.1322 |
+| STDP trio, PCA 400 (lda) | 0.1273 | 0.1200 | 0.1233 |
+| C2 zero-lag | 0.1165 / 0.1223 | same | same |
+| C2 zero-lag, PCA 400 (lda) | 0.1135 | same | same |
+| C2 + 10 ms lag | 0.1115 / 0.1158 | same | same |
+| C2 + 10 ms lag, PCA 400 (lda) | 0.1038 | same | same |
+| trio + C2 | 0.1096 / 0.1195 | 0.1088 / 0.1217 | 0.1098 / 0.1260 |
+Verdict against the PLAN rule: no MATCH (best STDP H48 trio is 0.009 / 0.006 behind C2, 0.016 / 0.013 behind lagged C2).
+STDP still adds a little to C2 on lda (0.1165 -> ~0.109) and much less on mlp.
+H192_s0 was mid-calibration when the user said stop; I killed run_lab12g.sh (PID 298040) and its 5 H192 workers by PID.
+No H192 result.
