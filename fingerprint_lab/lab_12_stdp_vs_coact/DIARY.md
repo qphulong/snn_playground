@@ -188,3 +188,32 @@ SG48 0.1227 (0.1256); C2 at 1200 dims 0.1177 (0.1165). So more dims do not expla
 SG48 6 pieces: lda **0.1073** (final 0.1256; C2 0.1165; lagged C2 0.1115), mlp raw 0.1647 (69k raw dims overfit).
 C2 on the same pieces got worse (0.1473): the gain is specific to the STDP weights over time.
 Running: ctrl12 pcamlp = the mlp fed by the lda reader's own per-block PCA front, for every set (fair mlp for pieces).
+
+## 2026-12-23 13:08 — phase H final: fair mlp (PCA front), leaky-C2 twin for idea 1, combos. Verdict
+Fair mlp = the lda reader's own per-block PCA front feeding the mlp (ctrl12 pcamlp, leaky12, combo12); it also helps
+C2 (0.1223 -> 0.1182), so every set below uses it:
+| set | lda | mlp |
+|---|---|---|
+| C2 | 0.1165 | 0.1182 |
+| C2 + 10 ms lag | 0.1115 | 0.1130 |
+| kernel C2 K20 | 0.1133 | 0.1214 |
+| **idea 2: N2S_20 (rate-normalised pair STDP, symmetric) + rates** | **0.1123** | **0.1185** |
+| N2S_20 + C2 | 0.1088 | 0.1199 |
+| H24 trio final / 6 pieces | 0.1304 / 0.1204 | 0.1260 / 0.1446 |
+| H48 trio final / 6 pieces | 0.1256 / 0.1073 | 0.1178 / 0.1276 |
+| C2 on the 6 pieces (no memory) | 0.1473 | 0.1437 |
+| leaky C2 pieces, forgetting 3 / 10 / 30 s | 0.1131 / **0.1021** / 0.1050 | 0.1299 / 0.1214 / 0.1250 |
+| leaky C2 mean of pieces 3 / 10 / 30 s | 0.1169 / 0.1119 / 0.1192 | 0.1276 / 0.1201 / 0.1287 |
+| leaky10 pieces + H48 pieces | 0.0994 | 0.1210 |
+(note: with the fair mlp the H48 trio final 0.1178 already ties C2 0.1182 on mlp; lda still 0.009 behind.)
+
+Verdict idea 2 (input -> input STDP, learn only): **MATCH** with C2 (lda -0.004, mlp +0.0003), the first STDP system in
+this project to reach the professor's bar. Needed: rescale by the two input spike counts and subtract the chance
+level, then the symmetric part — done offline from the weights + counts (local quantities, but not yet one online
+rule). Lagged C2 still leads on mlp (0.1130), so "STDP = an online estimator of the window-weighted correlation table"
+is the honest reading, which is also the formula the professor asked for.
+Verdict idea 1 (reader sees the fingerprint over time): the gain is real (H48 lda 0.1256 -> 0.1073; not more PCA dims)
+but NOT STDP-specific: C2 with the same kind of memory (leaky, 10 s) read over the same pieces does as well or better
+(0.1021 / 0.1214). STDP adds 0.003 on lda on top of it, nothing on mlp. The general finding: reading a forgetting
+summary over time beats a frozen whole-clip summary, for STDP and C2 alike (mlp: only leaky C2 keeps it).
+Nothing running; machine free.
