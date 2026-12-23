@@ -109,6 +109,9 @@ DEFAULTS = dict(
     #  normalisation ticks (every pass, from pass 0); the snapmean readout "w" is then the sum of the per-pass sums from
     #  snap_from on (same ticks, summed per pass first: equal up to float rounding).
     snap_pass=0,
+    # lab_12 idea 1: snap_seg=n also returns w_seg (n, n_syn) = the snapshot mean over each of n equal time pieces of the
+    # LAST pass (piece ends on multiples of norm_dt); the last pass is then simulated in n calls (same state, same result)
+    snap_seg=0,
     # lab_12 centred STDP: cen=1 replaces the pre trace X_i in potentiation by X_i - Xbar_i and the post trace Y_j in
     #  depression by Y_j - Ybar_j (Xbar, Ybar = running means of the traces, time constant tau_bar ms, kept across passes,
     #  start 0). A negative potentiation term then depresses (factor w - lo), a positive depression term potentiates
@@ -568,6 +571,25 @@ class Network:
                 if snap_on:
                     snap_sum += ps[0]; snap_n += ps[1]; snap_sq += ps[2]; snap_isum += ps[3]
                 continue
+            if int(P.snap_seg) > 0 and last and snap_on and raster is None and not record:
+                ns_ = int(P.snap_seg)
+                nd = int(P.norm_dt)
+                cuts = [0] + [int(round(T_e * k / ns_ / nd)) * nd for k in range(1, ns_)] + [T_e]
+                w_seg = np.zeros((ns_, len(w)), np.float32)
+                for k in range(ns_):
+                    a, b = cuts[k], cuts[k + 1]
+                    ps = (np.zeros_like(w), np.zeros(1, np.int64), np.zeros_like(w), np.zeros_like(w_inh))
+                    fin_c = np.zeros((N, -(-(b - a) // frame_ms)), np.int32)
+                    fhid_c = np.zeros((H, fin_c.shape[1]), np.int32)
+                    _segment(np.ascontiguousarray(I_e[:, a:b]), b - a, g0 + a, True, False, rp, ri, plastic, False,
+                             op, oi, delays, *state, w, w_inh, wf, *syn,
+                             cin, chid, fin_c, fhid_c, frame_ms, last, *ps, *consts)
+                    o = a // frame_ms
+                    fin[:, o:o + fin_c.shape[1]] += fin_c[:, :fin.shape[1] - o]
+                    fhid[:, o:o + fhid_c.shape[1]] += fhid_c[:, :fhid.shape[1] - o]
+                    w_seg[k] = ps[0] / max(int(ps[1][0]), 1)
+                    snap_sum += ps[0]; snap_n += ps[1]; snap_sq += ps[2]; snap_isum += ps[3]
+                continue
             _segment(I_e, T_e, g0, snap_on, raster is not None, rp, ri, plastic, record and last, op, oi,
                      delays, *state, w, w_inh, wf, *syn,
                      cin, chid, fin, fhid, frame_ms, last, snap_sum, snap_n, snap_sq, snap_isum, *consts)
@@ -583,6 +605,8 @@ class Network:
                    in_frames=fin, hid_frames=fhid, T=T_e)      # T_e: length of the last pass (= T unless crop)
         if w_pass is not None:
             out["w_pass"] = w_pass
+        if int(P.snap_seg) > 0 and plastic and raster is None and not record:
+            out["w_seg"] = w_seg
         if record:
             out["raster"] = (op, oi[:op[-1]].copy(), T)
         return out

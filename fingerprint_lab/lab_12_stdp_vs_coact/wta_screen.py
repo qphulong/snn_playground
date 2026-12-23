@@ -100,6 +100,8 @@ def _one(e):
     r = _W["net"].run(_W["ex"].current(f, s), s)
     if "w_pass" in r:       # lab_08_pass_protocol: per-pass weights go straight to the memmap (row = clip idx)
         _W["wpass"][e["idx"]] = np.stack([_W["net"].dense(wp) for wp in r["w_pass"]])
+    if "w_seg" in r:        # lab_12 idea 1: weights over time within the last pass (row = clip idx, raw neuron order)
+        _W["wseg"][e["idx"]] = np.stack([_W["net"].dense(wp) for wp in r["w_seg"]])
     return e["idx"], (r["w"].astype(np.float32), r["in_counts"].astype(np.float32),
                       r["hid_counts"].astype(np.float32), r["T"], r["w_inh_mean"].astype(np.float32))
 
@@ -132,7 +134,7 @@ def main():
         over["apost"] *= fac
         over["a3post"] *= fac
         log(f"[{name}] mu {over['mu']}: depression amplitudes x{fac:.4f} (balance kept)")
-    for k in ("n_epochs", "snap_from", "norm_fixed", "dev_mean", "ashape", "snap_pass"):
+    for k in ("n_epochs", "snap_from", "norm_fixed", "dev_mean", "ashape", "snap_pass", "snap_seg"):
         if k in over:
             over[k] = int(over[k])
     entries = split()
@@ -187,6 +189,9 @@ def main():
     if over.get("snap_pass"):
         _W["wpass"] = np.lib.format.open_memmap(os.path.join(HERE, "runs", f"wpass_{name}.npy"), mode="w+",
                                                 dtype=np.float32, shape=(len(entries), int(over["n_epochs"]), 80, H))
+    if over.get("snap_seg"):
+        _W["wseg"] = np.lib.format.open_memmap(os.path.join(HERE, "runs", f"wseg_{name}.npy"), mode="w+",
+                                               dtype=np.float16, shape=(len(entries), int(over["snap_seg"]), 80, H))
     _one(entries[0])                                  # JIT before forking
     res, t1 = {}, time.time()
     with mp.get_context("fork").Pool(os.cpu_count() or 2, _init, (H, inh, exc, over, w0, cal, alpha, cache, ms, in_gain)) as pool:
@@ -197,6 +202,8 @@ def main():
                 log(f"[{name}] {n}/{len(entries)} clips {time.time() - t1:.0f}s")
     if "wpass" in _W:
         _W["wpass"].flush()
+    if "wseg" in _W:
+        _W["wseg"].flush()
     keep = sorted(res)
     ent = [entries[i] for i in keep]
     net = _W["net"]
