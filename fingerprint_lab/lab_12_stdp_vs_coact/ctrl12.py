@@ -6,7 +6,11 @@
   clip    idea 2: N2S (rate-normalised pair STDP minus chance, symmetric part) is good on lda, bad on mlp: outliers from
           small counts? Same features clipped per feature to the train 1st..99th percentile.
 
-  python ctrl12.py dims | clip        -> results/ctrl12_<cmd>.json
+  pcamlp  the mlp reads raw features (BatchNorm, no PCA), so 69k-dim pieces overfit. Fair reader for every set: the
+          lda reader's own front (per block: standardise, 200 PCA dims whitened, fit on train) feeds the mlp.
+          Sets: final trios, 6 pieces (SG24, SG48), C2, C2 pieces, lagged C2, kernel C2, N2S_20, pieces48 + N2S_20.
+
+  python ctrl12.py dims | clip | pcamlp        -> results/ctrl12_<cmd>.json
 """
 import json
 import os
@@ -104,5 +108,64 @@ def clip():
     run_sets(d, sets, os.path.join(HERE, "results", "ctrl12_clip.json"), mlp=tuple(sets))
 
 
+def n2s(f, p, tau):
+    n = f["in_counts"].astype(np.float64)
+    Tms = np.load(os.path.join(HERE, "runs", "wta_H48_s0.npz"))["T"].astype(np.float64)
+    F = np.zeros((len(n), 80, 80)); F[:, IP.OFF] = p[f"F{tau}"] * (Tms[:, None] / 1000.0)
+    dd = np.exp(-1.0 / tau)
+    F -= n[:, :, None] * n[:, None, :] / Tms[:, None, None] * dd / (1 - dd)
+    F /= np.sqrt(n[:, :, None] * n[:, None, :]) + 1e-9
+    W = IP.APRE * F + IP.APOST * F.transpose(0, 2, 1)
+    return (W + W.transpose(0, 2, 1))[:, IP.IU[0], IP.IU[1]].astype(np.float32)
+
+
+def pcamlp():
+    import seq12 as SQ
+    f, d = base()
+    p = np.load(IP.NPZ)
+    g = np.load(os.path.join(HERE, "runs", "lag_M20.npz"))
+    assert np.array_equal(f["idx"], p["idx"]) and np.array_equal(f["idx"], g["idx"])
+    tr = (d["split"] == "train") & ~d["aug"]
+    te = (d["split"] == "test") & ~d["aug"]
+    allm = np.ones(len(d["pid"]), bool)
+    out = dict(dims={}, lda={}, mlp={})
+    path = os.path.join(HERE, "results", "ctrl12_pcamlp.json")
+
+    def score(name, blk):
+        r = EV.LDAReader().fit(d, blk, tr)
+        e, sd = EV.eer_with_floor(r.embed(d, te), d["pid"][te], d["sid"][te])
+        dz = dict(Z=r._pca(d, allm).astype(np.float32), pid=d["pid"], sid=d["sid"], split=d["split"], aug=d["aug"])
+        v = [EV.mlp_eer(dz, ("Z",), s) for s in (1, 2, 3)]
+        out["dims"][name] = int(dz["Z"].shape[1])
+        out["lda"][name] = dict(eer=e, sd=sd)
+        out["mlp"][name] = dict(eer=float(np.mean(v)), sd=float(np.std(v, ddof=1)), seeds=v)
+        print(time.strftime("%H:%M:%S"), f"[pcamlp] {name:16s} reader dims {out['dims'][name]:5d} lda {e:.4f} (±{sd:.4f})  "
+              f"mlp {np.mean(v):.4f} ± {np.std(v, ddof=1):.4f} {np.round(v, 4).tolist()}", flush=True)
+        json.dump(out, open(path, "w"), indent=1)
+    for k in ("C0all", "L1", "K20", "N2S20"):
+        EV.PCA_DIMS[k] = 200
+    d.update(L1=g["L1"].astype(np.float32), K20=p["K20"], N2S20=n2s(f, p, 20))
+    SEG = p["SEG"].astype(np.float32)
+    for k in range(6):
+        d[f"CS{k}"] = SEG[:, k]; EV.PCA_DIMS[f"CS{k}"] = 200
+    del SEG
+    score("c2", ("IA", "C0all"))
+    score("c2_lag1", ("IA", "C0all", "L1"))
+    score("kernel_c2_20", ("K20", "IA"))
+    score("N2S_20", ("N2S20", "IA"))
+    score("c2_pieces", ("IA",) + tuple(f"CS{k}" for k in range(6)))
+    for tag in ("SG24", "SG48"):
+        runs = [f"{tag}_s{k}" for k in range(3)]
+        _, d["WJ"] = C0.trio_weights(runs); EV.PCA_DIMS["WJ"] = 200
+        score(f"{tag}_final", ("WJ",))
+        WS = SQ.pieces(runs)
+        for k in range(6):
+            d[f"WS{k}"] = np.ascontiguousarray(WS[:, k]); EV.PCA_DIMS[f"WS{k}"] = 200
+        del WS
+        score(f"{tag}_pieces", tuple(f"WS{k}" for k in range(6)))
+    score("SG48_pieces_N2S", tuple(f"WS{k}" for k in range(6)) + ("N2S20", "IA"))
+    score("SG48_pieces_c2", tuple(f"WS{k}" for k in range(6)) + ("IA", "C0all"))
+
+
 if __name__ == "__main__":
-    {"dims": dims, "clip": clip}[sys.argv[1]]()
+    {"dims": dims, "clip": clip, "pcamlp": pcamlp}[sys.argv[1]]()

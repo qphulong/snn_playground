@@ -163,3 +163,28 @@ N1_10 0.1613 / 0.1556, N2_10 0.1585 / 0.1576, N2S_10 (symmetric part of N2) 0.11
 N2_20 0.1533 / 0.1431. N2S_10 lda beats C2 (0.1165) but its mlp is far off: outliers from small counts suspected (mlp
 standardises raw features with BatchNorm). Queued: ctrl12 clip (same features clipped to the train 1..99th percentile).
 Note: inpair12 norm ran 40 min per set next to the trio runs (I started it in parallel; should have queued it).
+
+## 2026-12-23 12:37 — phase H controls: idea 2 rate-normalised pair STDP MATCHES C2; idea 1 pieces gain is not "more dims"
+Idea 2, N2 = (F - chance) / sqrt(n_A n_B), symmetric part (W_AB + W_BA), + input rates (inpair12 norm, ctrl12 clip):
+| set | lda | mlp |
+|---|---|---|
+| C2 | 0.1165 | 0.1223 |
+| N2S_10 / clipped | 0.1140 / 0.1125 | 0.1792 / 0.1798 |
+| **N2S_20** / clipped | **0.1123** / 0.1123 | **0.1228** / 0.1273 |
+| N2S_40 / clipped | 0.1156 / 0.1142 | 0.1230 / 0.1254 |
+| N1 (no chance subtraction) 10/20/40 | 0.1613 / 0.1562 / 0.1541 | 0.1556 / 0.1449 / 0.1428 |
+| N2 full (both directions) 20/40 | 0.1533 / 0.1529 | 0.1431 / 0.1431 |
+| kernel C2 K20 (matched control) | 0.1133 | 0.1191 |
+| C2 + 10 ms lag | 0.1115 | 0.1158 |
+N2S_20 vs C2: lda -0.0042, mlp +0.0005 -> MATCH by the PLAN rule (within 0.003 on both), not WIN. It ties its matched
+kernel-C2 control on lda and is 0.004 behind on mlp; lagged C2 still leads on mlp. Clipping does not help (the 10 ms mlp
+failure is not outliers; unexplained). The chance subtraction is what makes it work (N1 -> N2S); the full
+two-direction N2 is poor although it holds the same numbers (the symmetric part is what the readers can use; the
+antisymmetric "who fires first" part was weak in phase A too).
+Caveat: the rate rescale and chance subtraction are done after learning from the weights + the two input spike counts;
+a synapse can track both locally, but this is not yet one online rule.
+Idea 1 dims control (ctrl12 dims, lda only): final trio at ONE block of 1200 PCA dims: SG24 0.1343 (200 dims 0.1304),
+SG48 0.1227 (0.1256); C2 at 1200 dims 0.1177 (0.1165). So more dims do not explain the pieces gain.
+SG48 6 pieces: lda **0.1073** (final 0.1256; C2 0.1165; lagged C2 0.1115), mlp raw 0.1647 (69k raw dims overfit).
+C2 on the same pieces got worse (0.1473): the gain is specific to the STDP weights over time.
+Running: ctrl12 pcamlp = the mlp fed by the lda reader's own per-block PCA front, for every set (fair mlp for pieces).
