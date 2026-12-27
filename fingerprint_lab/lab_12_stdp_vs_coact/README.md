@@ -14,3 +14,7 @@ Question: why does C2 beat the STDP fingerprint, and can a change to STDP close 
 - `snnfp/network.py`: `cen=1` centred STDP (pre trace minus its running mean in potentiation, post trace minus its
   running mean in depression; `tau_bar` ms, default 1000; sign decides the soft-bound factor). `cen=0` default is
   bit-identical to the kernel at 2ec34ea (`test_cen_exact.py`: 2 clips, w / w_last / counts equal).
+
+## 2026-12-27 cleanup
+- `runs/` deleted (4.9 GB, user decision): re-scoring lab_12 needs a rebuild. Results JSONs, logs and DIARY kept.
+- lab_13_online_pair_rule continues idea 2 (online version of the fix). lab_12 stays OPEN.

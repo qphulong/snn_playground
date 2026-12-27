@@ -19,3 +19,7 @@ cochlea? The cochlea's physical meaning is mostly gone after framing/pooling/ZCA
 - New: `calib_in.py` (input-rate match), `run_screen.sh` (phase 1), `summary.py`, `test_fronts.py` (smoke checks).
 
 Status: open, prepared; phase 1 waits for the user's go.
+
+## 2026-12-27 cleanup
+- Deleted (user decision): `cache_j6x8000` (cochlea), `cache_j6x8000_gtfft20`, `cache_j6x8000_mel80p` (30 GB).
+  Kept `cache_j6x8000_mel20` (used by lab_12 and lab_13). Re-running the cochlea / gammatone / mel80p screens needs a cache rebuild.
